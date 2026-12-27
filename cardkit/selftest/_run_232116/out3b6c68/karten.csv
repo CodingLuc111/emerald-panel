@@ -1,0 +1,6 @@
+﻿"Number";"Brand";"Ablauf";"Cvc";"Name";"Country";"Bank";"Level";"Type";"Score";"Rechner";"Gruende";"Source"
+"378282246310005";"AMEX";"01.2032";"1234";"SINGLE OBJ";"";"";"";"";"43";"1";"typ?,land?,name,laufzeit+10,marke+";"C:\Users\ihasd\Documents\Standardprojekt\cardkit\selftest\fixtures\m3\Cards\Edge_Default.txt"
+"4111111111111111";"VISA";"07.2033";"123";"JOHN DOE";"";"";"";"";"38";"1";"typ?,land?,name,laufzeit+13";"C:\Users\ihasd\Documents\Standardprojekt\cardkit\selftest\fixtures\m1\Cards\Chrome_Default.txt"
+"4532013952807115";"VISA";"08.2030";"777";"BETTINA MUSTER";"";"";"";"";"32";"1";"typ?,land?,name,laufzeit+7";"C:\Users\ihasd\Documents\Standardprojekt\cardkit\selftest\fixtures\m5\Cards\Chrome_Default.txt"
+"5299998888777665";"MASTERCARD";"12.2028";"654";"Second Person";"";"";"";"";"29";"1";"typ?,land?,name,laufzeit+4";"C:\Users\ihasd\Documents\Standardprojekt\cardkit\selftest\fixtures\m4\Cards\OperaGX_Default.txt"
+"6011111111111117";"DISCOVER";"11.2029";"999";"PIPE|MAN";"";"";"";"";"27";"1";"typ?,land?,laufzeit+6,marke+";"C:\Users\ihasd\Documents\Standardprojekt\cardkit\selftest\fixtures\m1\Cards\Chrome_Default.txt"

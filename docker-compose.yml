@@ -1,0 +1,128 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: emerald
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d emerald"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: emerald
+      MINIO_ROOT_PASSWORD: emerald-secret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 emerald emerald-secret &&
+      mc mb --ignore-existing local/emerald &&
+      mc anonymous set download local/emerald"
+
+  app:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/emerald?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:-change-me-in-production}
+      AUTH_TRUST_HOST: "true"
+      AUTH_URL: ${APP_URL:-http://localhost:3000}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      NEXT_PUBLIC_APP_URL: ${APP_URL:-http://localhost:3000}
+      NEXT_PUBLIC_WS_URL: ${WS_PUBLIC_URL:-ws://localhost:3001}
+      NEXT_PUBLIC_TOOLS_DOMAIN: ${TOOLS_DOMAIN:-localhost:3000}
+      NEXT_PUBLIC_BRAND: ${BRAND:-Emerald}
+      NEXT_PUBLIC_IMPRINT: ${IMPRINT:-Emerald Labs}
+      WS_PORT: "3001"
+      REDIS_URL: redis://redis:6379
+      STORAGE_DRIVER: s3
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: emerald
+      S3_ACCESS_KEY_ID: emerald
+      S3_SECRET_ACCESS_KEY: emerald-secret
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://localhost:9000/emerald}
+      RUN_SEED: ${RUN_SEED:-true}
+    volumes:
+      - storage:/app/.storage
+
+  ws:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    command: ["ws"]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/emerald?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:-change-me-in-production}
+      WS_PORT: "3001"
+      REDIS_URL: redis://redis:6379
+      STORAGE_DRIVER: s3
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: emerald
+      S3_ACCESS_KEY_ID: emerald
+      S3_SECRET_ACCESS_KEY: emerald-secret
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://localhost:9000/emerald}
+    volumes:
+      - storage:/app/.storage
+
+volumes:
+  pgdata:
+  minio:
+  storage:

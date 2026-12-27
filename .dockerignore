@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.tools
+.pgdata
+.storage
+build-tmp
+*.log
+assets/pe-test.exe
+rootstub.exe

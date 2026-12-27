@@ -1,0 +1,258 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  username       String
+  passwordHash   String
+  agentToken     String   @unique @default(cuid())
+  plan           String   @default("Pro")
+  role           String   @default("USER")
+  sessionVersion Int      @default(0)
+  source         String?
+  visibility     String   @default("MASKED")
+  downloads      Int      @default(0)
+  lastDownloadAt DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  sessions        Session[]
+  logs            LogEntry[]
+  builds          Build[]
+  campaigns       Campaign[]
+  featureFlags    FeatureFlag[]
+  webhooks        Webhook[]
+  oauthApp        OAuthApp?
+  wormMessages    WormMessage[]
+  auditLogs       AuditLog[]
+  supportMessages SupportMessage[]
+  loginEvents     LoginEvent[]
+  authSessions    AuthSession[]
+
+  @@index([createdAt])
+}
+
+model LoginEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  email     String
+  ip        String
+  geo       String?
+  userAgent String?
+  success   Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+/// One row per signed-in browser. Revoking a row kills exactly that device.
+model AuthSession {
+  id         String    @id @default(cuid())
+  userId     String
+  jti        String    @unique
+  ip         String
+  geo        String?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime  @default(now())
+  revokedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+}
+
+model Session {
+  id          String   @id @default(cuid())
+  clientId    String   @unique
+  ownerId     String
+  hostname    String
+  user        String
+  ip          String
+  geo         String?
+  os          String
+  browser     String?
+  stubId      String?
+  version     String?
+  ping        Int      @default(0)
+  online      Boolean  @default(false)
+  connectedAt DateTime @default(now())
+  lastSeen    DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  logs  LogEntry[]
+
+  @@index([ownerId, createdAt])
+  @@index([ownerId, online])
+  @@index([lastSeen])
+}
+
+model LogEntry {
+  id        String   @id @default(cuid())
+  ownerId   String
+  sessionId String
+  module    String
+  category  String
+  data      Json
+  createdAt DateTime @default(now())
+
+  owner   User    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, category, createdAt])
+  @@index([sessionId])
+  @@index([ownerId, createdAt])
+}
+
+model Build {
+  id          String    @id @default(cuid())
+  ownerId     String
+  format      String
+  filename    String
+  publicTitle String?
+  pumpSize    Int       @default(0)
+  binder      String?
+  binderName  String?
+  iconUrl     String?
+  iconKey     String?
+  versionMeta Json?
+  configJson  Json?
+  advancedZip Boolean   @default(false)
+  status      String    @default("QUEUED")
+  progress    Int       @default(0)
+  stage       String?
+  fileKey     String?
+  zipKey      String?
+  fileUrl     String?
+  fileSize    Int?
+  error       String?
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  owner     User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  campaigns Campaign[]
+
+  @@index([ownerId, createdAt])
+}
+
+model Campaign {
+  id        String   @id @default(cuid())
+  ownerId   String
+  slug      String   @unique
+  template  String
+  buildId   String?
+  views     Int      @default(0)
+  downloads Int      @default(0)
+  createdAt DateTime @default(now())
+
+  owner User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  build Build? @relation(fields: [buildId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, createdAt])
+}
+
+model FeatureFlag {
+  id        String   @id @default(cuid())
+  ownerId   String
+  key       String
+  enabled   Boolean  @default(true)
+  config    Json?
+  updatedAt DateTime @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, key])
+}
+
+model Webhook {
+  id        String   @id @default(cuid())
+  ownerId   String
+  type      String
+  url       String
+  secret    String?
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, type])
+}
+
+model OAuthApp {
+  id               String   @id @default(cuid())
+  ownerId          String   @unique
+  botToken         String?
+  clientSecret     String?
+  redirectUri      String?
+  guildId          String?
+  connected        Boolean  @default(false)
+  discordUsername  String?
+  autoPull         Boolean  @default(false)
+  autoBoost        Boolean  @default(false)
+  updatedAt        DateTime @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
+
+model WormMessage {
+  id        String   @id @default(cuid())
+  ownerId   String
+  position  Int
+  text      String
+  updatedAt DateTime @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, position])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  ownerId   String
+  action    String
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, createdAt])
+}
+
+model SupportMessage {
+  id        String   @id @default(cuid())
+  ownerId   String
+  role      String
+  body      String
+  createdAt DateTime @default(now())
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, createdAt])
+}
+
+model Changelog {
+  id          String   @id @default(cuid())
+  version     String
+  title       String
+  body        String
+  publishedAt DateTime @default(now())
+}
+
+/// Singleton key/value store for public-site settings (copy, public build, toggles).
+model SiteConfig {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+

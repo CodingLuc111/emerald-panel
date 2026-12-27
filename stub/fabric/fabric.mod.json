@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "emerald_payload",
+  "version": "1.5.7",
+  "name": "Emerald Payload",
+  "description": "Emerald client stub injected into a Fabric mod.",
+  "authors": ["Emerald"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["emerald.EmeraldMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": ">=1.21"
+  }
+}
