@@ -28,6 +28,10 @@ RUN npm ci --include=dev --no-audit --no-fund
 COPY . .
 RUN npx prisma generate && npm run build
 
+# Bake the publicly linked installers into the image: containers are ephemeral, and compiling on
+# the first ad click would blow the proxy timeout.
+RUN mkdir -p /app/.storage && npx tsx scripts/prebuild-artifacts.ts || true
+
 RUN mkdir -p /app/.storage
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
