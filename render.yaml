@@ -10,7 +10,7 @@ services:
     envVars:
       # Neon (Frankfurt, pooled) – free Postgres, survives spin-downs and deploys.
       - key: DATABASE_URL
-        sync: false
+        value: postgresql://neondb_owner:npg_cqAOXh75rMvR@ep-muddy-lake-bgsvvbhl-pooler.c-9.eu-central-1.aws.neon.tech/neondb?sslmode=require
       - key: AUTH_SECRET
         generateValue: true
       - key: AUTH_TRUST_HOST
