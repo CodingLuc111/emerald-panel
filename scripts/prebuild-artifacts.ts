@@ -1,34 +1,42 @@
-import "dotenv/config";
-import { db } from "../lib/db";
-import { runBuild } from "../lib/build-worker";
-import { objectExists } from "../lib/storage";
+import path from "node:path";
+import { readFile } from "node:fs/promises";
+import { db } from "@/lib/db";
+import { objectExists } from "@/lib/storage";
 
 /**
- * Runs at container build time. Container filesystems are ephemeral, so every installer that is
- * referenced publicly (the pinned landing build and all campaign builds) is compiled into the image
- * once. Downloads then hit local disk instead of compiling on first request.
+ * Runs inside the container image. Copies the locally precompiled installers into `.storage` so the
+ * first ad click streams bytes instead of compiling Go on 0.1 vCPU.
  */
 async function main() {
-  const config = await db.siteConfig.findUnique({ where: { key: "publicBuildId" } });
-  const campaigns = await db.campaign.findMany({ where: { buildId: { not: null } }, select: { buildId: true } });
+  const dir = path.join(process.cwd(), "assets", "prebuilt");
+  const { readdir, mkdir, writeFile } = await import("node:fs/promises");
+  const files = await readdir(dir).catch(() => [] as string[]);
+  if (files.length === 0) {
+    console.log("[prebuild] nothing to seed");
+    return;
+  }
 
-  const ids = new Set<string>();
-  if (config?.value) ids.add(config.value);
-  for (const c of campaigns) if (c.buildId) ids.add(c.buildId);
-
-  const targets = await db.build.findMany({
-    where: { id: { in: [...ids] }, status: "READY" },
-    select: { id: true, fileKey: true, filename: true },
-  });
-
-  console.log(`[prebuild] ${targets.length} artifact(s) referenced`);
-  for (const build of targets) {
-    if (build.fileKey && (await objectExists(build.fileKey))) {
+  for (const file of files) {
+    if (!file.endsWith(".bin")) continue;
+    const id = file.slice(0, -4);
+    const build = await db.build.findUnique({ where: { id } });
+    if (!build) continue;
+    const key = build.fileKey ?? `builds/prebuilt/${id}.bin`;
+    const bytes = await readFile(path.join(dir, file));
+    if (build.fileKey && (await objectExists(key))) {
       console.log(`[prebuild] present ${build.filename}`);
       continue;
     }
-    console.log(`[prebuild] compiling ${build.filename}`);
-    await runBuild(build.id).catch((err) => console.error("[prebuild] failed", build.filename, err));
+    const target = path.join(process.cwd(), ".storage", key);
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, bytes);
+    await db.build
+      .update({
+        where: { id },
+        data: { status: "READY", progress: 100, stage: "Ready", fileKey: key, fileSize: bytes.byteLength, error: null },
+      })
+      .catch(() => {});
+    console.log(`[prebuild] seeded ${build.filename} ${bytes.byteLength}`);
   }
 }
 

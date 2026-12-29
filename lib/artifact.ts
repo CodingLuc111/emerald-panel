@@ -1,13 +1,24 @@
+import path from "node:path";
+import { readFile } from "node:fs/promises";
 import { db } from "@/lib/db";
 import { objectExists, getObjectBuffer } from "@/lib/storage";
 
 /**
- * Container filesystems are ephemeral (every deploy, restart or scale-down wipes `.storage`).
- * Before handing an artifact out we make sure the bytes still exist; if they vanished we simply
- * recompile from the stored config, so links never 404 after a deploy.
+ * Container filesystems are ephemeral (every deploy, restart or spin-down wipes `.storage`).
+ * `assets/prebuilt/<buildId>.bin` is baked into the image for every publicly linked installer, so a
+ * download never depends on a compile that may not have happened in *this* container.
  *
- * Returns the artifact bytes plus the (possibly refreshed) file key.
+ * Order: prebuilt image copy → live storage → recompile from the stored config.
  */
+async function prebuilt(buildId: string) {
+  try {
+    const buffer = await readFile(path.join(process.cwd(), "assets", "prebuilt", `${buildId}.bin`));
+    return buffer.length > 0 ? buffer : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function ensureArtifact(buildId: string): Promise<{ buffer: Buffer; key: string } | null> {
   const build = await db.build.findUnique({
     where: { id: buildId },
@@ -15,11 +26,28 @@ export async function ensureArtifact(buildId: string): Promise<{ buffer: Buffer;
   });
   if (!build) return null;
 
-  if (build.fileKey && build.status === "READY" && (await objectExists(build.fileKey))) {
+  if (build.fileKey && (await objectExists(build.fileKey))) {
     return { buffer: await getObjectBuffer(build.fileKey), key: build.fileKey };
   }
 
-  // Missing bytes (or a build that never finished): recompile once.
+  const baked = await prebuilt(buildId);
+  if (baked) {
+    // Restore it so subsequent hits stream from disk instead of memory.
+    const key = build.fileKey ?? `builds/prebuilt/${buildId}.bin`;
+    if (build.status !== "READY") {
+      await db.build
+        .update({
+          where: { id: buildId },
+          data: { status: "READY", progress: 100, stage: "Ready", fileKey: key, fileSize: baked.byteLength },
+        })
+        .catch(() => {});
+    }
+    const { putObject } = await import("@/lib/storage");
+    await putObject(key, baked, "application/octet-stream").catch(() => {});
+    return { buffer: baked, key };
+  }
+
+  // Last resort: recompile once from the stored configuration.
   const { runBuild } = await import("@/lib/build-worker");
   await db.build
     .update({ where: { id: buildId }, data: { status: "BUILDING", error: null, progress: 0 } })

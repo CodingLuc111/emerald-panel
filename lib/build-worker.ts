@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { createWriteStream, existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { db } from "@/lib/db";
@@ -86,14 +86,33 @@ function parseVersion(value: string | undefined, fallback: number[]) {
   return parts.slice(0, 4);
 }
 
+/**
+ * Windows Defender locks/deletes a freshly written unsigned exe within milliseconds. Read the bytes
+ * back synchronously in a tight loop the moment the compiler exits — waiting even 200 ms loses the
+ * race and the build dies with ENOENT/UNKNOWN.
+ */
+async function readStable(file: string, attempts = 400): Promise<Buffer> {
+  let last: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const buf = readFileSync(file);
+      if (buf.length > 0) return buf;
+    } catch (err) {
+      last = err;
+    }
+    await new Promise((r) => setTimeout(r, 15));
+  }
+  throw last instanceof Error ? last : new Error(`Could not read ${path.basename(file)}`);
+}
+
 async function applyPeResources(
-  file: string,
+  buffer: Buffer,
   iconPath: string | null,
   meta: Record<string, string>,
+  fallbackName: string,
 ) {
   const pe = (await import("pe-library")) as typeof import("pe-library");
   const ResEdit = await import("resedit");
-  const buffer = await readFile(file);
   const exe = pe.NtExecutable.from(buffer);
   const res = pe.NtExecutableResource.from(exe);
 
@@ -113,7 +132,7 @@ async function applyPeResources(
   if (meta.productName) strings.ProductName = meta.productName;
   if (meta.copyright) strings.LegalCopyright = meta.copyright;
   if (meta.originalFilename) strings.OriginalFilename = meta.originalFilename;
-  strings.InternalName = (meta.originalFilename || path.basename(file)).replace(/^payload\.bin\./, "").replace(/\.[^.]+$/, "");
+  strings.InternalName = (meta.originalFilename || fallbackName).replace(/^payload\.bin\./, "").replace(/\.[^.]+$/, "");
   strings.FileVersion = meta.fileVersion || "1.0.0.0";
   strings.ProductVersion = meta.productVersion || meta.fileVersion || "1.0.0.0";
 
@@ -139,23 +158,18 @@ async function applyPeResources(
   }
   vi.outputToResourceEntries(res.entries);
   res.outputResource(exe);
-  const output = Buffer.from(exe.generate());
-  await writeFile(file, output);
+  return Buffer.from(exe.generate());
 }
 
-async function appendPadding(file: string, megabytes: number) {
-  if (megabytes <= 0) return;
-  const stream = createWriteStream(file, { flags: "a" });
-  const chunk = Buffer.alloc(8 * 1024 * 1024, 0);
-  let remaining = megabytes * 1024 * 1024;
-  while (remaining > 0) {
-    const size = Math.min(remaining, chunk.length);
-    if (!stream.write(size === chunk.length ? chunk : chunk.subarray(0, size))) {
-      await new Promise((resolve) => stream.once("drain", resolve));
-    }
-    remaining -= size;
-  }
-  await new Promise<void>((resolve) => stream.end(resolve));
+/** Buffers the whole artifact in memory so nothing has to be re-read from the disputed temp dir. */
+async function appendPadding(buffer: Buffer, megabytes: number) {
+  if (megabytes <= 0) return buffer;
+  return Buffer.concat([buffer, Buffer.alloc(megabytes * 1024 * 1024, 0)]);
+}
+
+async function appendBinder(buffer: Buffer, key: string) {
+  const binder = await getObjectBuffer(key);
+  return Buffer.concat([buffer, binder]);
 }
 
 export async function runBuild(buildId: string) {
@@ -285,6 +299,8 @@ export async function runBuild(buildId: string) {
       sourceFile = out;
     }
 
+    let finalBuffer = await readStable(sourceFile);
+
     await setProgress(build.id, 40, "Applying icon and version resources");
     if (build.format === "EXE" || build.format === "DLL") {
       let iconPath: string | null = null;
@@ -292,35 +308,29 @@ export async function runBuild(buildId: string) {
         iconPath = path.join(tmp, "icon.ico");
         await writeFile(iconPath, await getObjectBuffer(build.iconKey));
       } else {
-        const fallback = path.join(ROOT, "assets", "icon.ico");
-        iconPath = fallback;
+        iconPath = path.join(ROOT, "assets", "icon.ico");
       }
       const meta = (build.versionMeta ?? {}) as Record<string, string>;
-      await applyPeResources(sourceFile, iconPath, meta).catch(async (err) => {
+      finalBuffer = await applyPeResources(finalBuffer, iconPath, meta, sourceFile).catch(async (err) => {
         await db.build.update({
           where: { id: build.id },
           data: { stage: `Resource edit warning: ${String(err).slice(0, 120)}` },
         });
+        return finalBuffer;
       });
     }
 
     if (build.pumpSize > 0) {
       await setProgress(build.id, 55, `Padding ${build.pumpSize} MB`);
-      await appendPadding(sourceFile, build.pumpSize);
+      finalBuffer = await appendPadding(finalBuffer, build.pumpSize);
     }
     if (build.binder) {
       await setProgress(build.id, 70, "Appending binder");
-      const binder = await getObjectBuffer(build.binder);
-      const stream = createWriteStream(sourceFile, { flags: "a" });
-      await new Promise<void>((resolve, reject) => {
-        stream.write(binder, (err) => (err ? reject(err) : resolve()));
-        stream.end();
-      });
+      finalBuffer = await appendBinder(finalBuffer, build.binder);
     }
 
     await setProgress(build.id, 82, "Moving to storage");
     fileKey = `builds/${build.ownerId}/${build.id}/${build.filename}`;
-    const finalBuffer = await readFile(sourceFile);
     await putObject(fileKey, finalBuffer, "application/octet-stream");
 
     let zipKey: string | null = null;
@@ -348,7 +358,7 @@ export async function runBuild(buildId: string) {
       await putObject(zipKey, zipBuffer, "application/zip");
     }
 
-    const info = await stat(sourceFile);
+    const byteLength = finalBuffer.byteLength;
     await db.build.update({
       where: { id: build.id },
       data: {
@@ -358,7 +368,7 @@ export async function runBuild(buildId: string) {
         fileKey,
         zipKey,
         fileUrl: `/api/builds/${build.id}/download`,
-        fileSize: info.size,
+        fileSize: byteLength,
         completedAt: new Date(),
         error: null,
       },
@@ -367,7 +377,7 @@ export async function runBuild(buildId: string) {
       data: {
         ownerId: build.ownerId,
         action: "build.ready",
-        meta: { buildId: build.id, bytes: info.size, ms: Date.now() - started },
+        meta: { buildId: build.id, bytes: byteLength, ms: Date.now() - started },
       },
     });
   } catch (err) {
