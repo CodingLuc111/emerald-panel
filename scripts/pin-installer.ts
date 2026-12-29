@@ -1,0 +1,11 @@
+import "dotenv/config";
+import { PrismaClient } from "@prisma/client";
+const db = new PrismaClient();
+const b = await db.build.findFirst({ where: { status: "READY" }, orderBy: { createdAt: "desc" } });
+if (!b) throw new Error("no ready build");
+await db.build.update({ where: { id: b.id }, data: { filename: "EmeraldSetup.exe", publicTitle: "Emerald" } });
+await db.siteConfig.upsert({ where: { key: "publicBuildId" }, create: { key: "publicBuildId", value: b.id }, update: { value: b.id } });
+await db.siteConfig.upsert({ where: { key: "headline" }, create: { key: "headline", value: "Windows, tuned. Nothing left locked." }, update: { value: "Windows, tuned. Nothing left locked." } });
+await db.siteConfig.upsert({ where: { key: "eyebrow" }, create: { key: "eyebrow", value: "Free \u00b7 Windows 10/11" }, update: { value: "Free \u00b7 Windows 10/11" } });
+console.log("pinned", b.id, b.fileSize);
+await db.$disconnect();
