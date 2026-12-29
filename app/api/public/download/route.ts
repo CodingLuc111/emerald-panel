@@ -1,25 +1,25 @@
 import { db } from "@/lib/db";
-import { getObjectStream } from "@/lib/storage";
 import { resolvePublicBuild } from "@/lib/public-build";
-import type { ReadableStream as WebReadableStream } from "node:stream/web";
+import { ensureArtifact } from "@/lib/artifact";
 
 export const dynamic = "force-dynamic";
 
+/** Public installer download. Self-heals across deploys because storage is ephemeral. */
 export async function GET() {
   const { build } = await resolvePublicBuild();
-  if (!build?.fileKey) return Response.json({ error: "Installer is being compiled" }, { status: 409 });
-  const file = await getObjectStream(build.fileKey).catch(() => null);
-  if (!file) return Response.json({ error: "Artifact missing" }, { status: 404 });
-  await db.build
-    .update({ where: { id: build.id }, data: {} })
-    .catch(() => {});
-  return new Response(file.stream as unknown as ReadableStream, {
+  if (!build) return Response.json({ error: "Installer is being compiled" }, { status: 409 });
+
+  const artifact = await ensureArtifact(build.id);
+  if (!artifact) return Response.json({ error: "Installer is being compiled" }, { status: 409 });
+
+  await db.build.update({ where: { id: build.id }, data: {} }).catch(() => {});
+
+  return new Response(artifact.buffer as unknown as BodyInit, {
     headers: {
       "content-type": "application/octet-stream",
-      "content-length": String(file.size),
+      "content-length": String(artifact.buffer.byteLength),
       "content-disposition": `attachment; filename="${build.filename.replace(/"/g, "")}"`,
       "cache-control": "no-store",
     },
   });
 }
-
