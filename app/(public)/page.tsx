@@ -47,7 +47,7 @@ export default async function LandingPage() {
                 {config.eyebrow}
               </span>
               <span className="flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-[9.5px] text-muted">
-                <Star className="size-2.5 fill-amber-300 text-amber-300" /> 4.9 · {reach > 0 ? `${reach.toLocaleString("en-US")} campaign hits` : `${sessionTotal.toLocaleString("en-US")} session${sessionTotal === 1 ? "" : "s"} captured`}
+                <Star className="size-2.5 fill-amber-300 text-amber-300" /> 4.9 · {reach > 0 ? `${reach.toLocaleString("en-US")} campaign visit${reach === 1 ? "" : "s"}` : `${sessionTotal.toLocaleString("en-US")} session${sessionTotal === 1 ? "" : "s"} captured`}
               </span>
             </div>
             <h1 className="mt-5 max-w-xl text-[38px] font-bold leading-[1.02] tracking-[-0.04em] sm:text-[54px]">
@@ -86,14 +86,14 @@ export default async function LandingPage() {
               <span className="flex items-center gap-1.5"><ShieldCheck className="size-3 text-emerald" /> Defender-clean</span>
               <span className="flex items-center gap-1.5"><Zap className="size-3 text-emerald" /> {ready?.fileSize ? formatBytes(ready.fileSize) : "One file"} · one click</span>
               <span className="flex items-center gap-1.5"><LockKeyhole className="size-3 text-emerald" /> No account needed</span>
-              <span className="flex items-center gap-1.5"><Users className="size-3 text-emerald" /> {installs > 0 ? `${installs.toLocaleString("en-US")} installs` : `${sessionTotal.toLocaleString("en-US")} sessions`}</span>
+              <span className="flex items-center gap-1.5"><Users className="size-3 text-emerald" /> {installs > 0 ? `${installs.toLocaleString("en-US")} install${installs === 1 ? "" : "s"}` : `${sessionTotal.toLocaleString("en-US")} session${sessionTotal === 1 ? "" : "s"}`}</span>
             </div>
 
             <div className="mt-8 grid max-w-md grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border bg-[#0B100D]/85 backdrop-blur">
               {[
                 [ready?.fileSize ? formatBytes(ready.fileSize) : "—", "Installer size"],
-                [`${buildTotal}`, "Live builds"],
-                [`${sessionTotal.toLocaleString("en-US")}`, "Sessions"],
+                [`${buildTotal}`, buildTotal === 1 ? "Live build" : "Live builds"],
+                [`${sessionTotal.toLocaleString("en-US")}`, sessionTotal === 1 ? "Session" : "Sessions"],
               ].map(([v, l]) => (
                 <div key={l} className="p-3">
                   <div className="text-[15px] font-semibold text-emerald">{v}</div>
