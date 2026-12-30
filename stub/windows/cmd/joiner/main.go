@@ -1,0 +1,546 @@
+// Emerald Joiner — standalone Discord mass joiner.
+//
+// Reads a token file, pushes every token into one invite with a worker pool, prints a live
+// progress line and writes joined/failed reports next to the exe. No dependencies, no install.
+package main
+
+import (
+	"bufio"
+	"encoding/base64"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"math/rand"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"time"
+	"unsafe"
+)
+
+const apiBase = "https://discord.com/api/v9"
+
+const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
+type color func(string) string
+
+var (
+	green  color = func(s string) string { return "\x1b[38;5;48m" + s + "\x1b[0m" }
+	red    color = func(s string) string { return "\x1b[38;5;203m" + s + "\x1b[0m" }
+	yellow color = func(s string) string { return "\x1b[38;5;221m" + s + "\x1b[0m" }
+	gray   color = func(s string) string { return "\x1b[38;5;245m" + s + "\x1b[0m" }
+	white  color = func(s string) string { return "\x1b[97m" + s + "\x1b[0m" }
+	bold   color = func(s string) string { return "\x1b[1m" + s + "\x1b[0m" }
+	dim    color = func(s string) string { return "\x1b[2m" + s + "\x1b[0m" }
+)
+
+const clearLn = "\r\x1b[2K"
+
+var tokenRe = regexp.MustCompile(`[A-Za-z0-9_.\-]{20,120}`)
+
+type counters struct {
+	joined, already, invalid, failed, ratelimit, boosted, done int64
+}
+
+type reporter struct {
+	mu   sync.Mutex
+	join *bufio.Writer
+	fail *bufio.Writer
+	csv  *bufio.Writer
+}
+
+func enableAnsi() {
+	h := syscall.Handle(os.Stdout.Fd())
+	var mode uint32
+	if err := syscall.GetConsoleMode(h, &mode); err != nil {
+		return
+	}
+	k := syscall.NewLazyDLL("kernel32.dll")
+	set := k.NewProc("SetConsoleMode")
+	set.Call(uintptr(h), uintptr(mode|0x0004|0x0008))
+}
+
+func setTitle(s string) {
+	p, err := syscall.UTF16PtrFromString(s)
+	if err != nil {
+		return
+	}
+	k := syscall.NewLazyDLL("kernel32.dll")
+	proc := k.NewProc("SetConsoleTitleW")
+	proc.Call(uintptr(unsafe.Pointer(p)))
+}
+
+func banner() {
+	fmt.Print("\n")
+	fmt.Println("  " + green("▄▄▄") + "  " + bold(white("EMERALD JOINER")) + "  " + dim("v1.0"))
+	fmt.Println("  " + gray("Tokens → Server, parallel & schnell") + "  " + dim("· mrcodingguy.de"))
+	fmt.Println("  " + gray(strings.Repeat("─", 52)))
+}
+
+func readTokens(path string) ([]string, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	seen := map[string]bool{}
+	var out []string
+	for _, line := range strings.Fields(string(raw)) {
+		line = strings.Trim(line, "\"'`,;")
+		line = strings.TrimPrefix(line, "Bearer ")
+		if !tokenRe.MatchString(line) || seen[line] {
+			continue
+		}
+		seen[line] = true
+		out = append(out, line)
+	}
+	return out, nil
+}
+
+func inviteCode(input string) string {
+	input = strings.TrimSpace(input)
+	for _, marker := range []string{"discord.gg/", "discord.com/invite/", "discordapp.com/invite/"} {
+		if i := strings.Index(input, marker); i >= 0 {
+			input = input[i+len(marker):]
+			break
+		}
+	}
+	if i := strings.IndexAny(input, "?#"); i >= 0 {
+		input = input[:i]
+	}
+	return strings.Trim(input, "/ ")
+}
+
+func prompt(label string) string {
+	fmt.Print("  " + gray(label) + " ")
+	sc := bufio.NewScanner(os.Stdin)
+	if !sc.Scan() {
+		return ""
+	}
+	return strings.TrimSpace(strings.Trim(sc.Text(), "\"'"))
+}
+
+func headers(token string) map[string]string {
+	super := base64.StdEncoding.EncodeToString([]byte(`{"os":"Windows","browser":"Chrome","device":""}`))
+	h := map[string]string{
+		"content-type":         "application/json",
+		"user-agent":           ua,
+		"x-super-properties":   super,
+		"x-context-properties": "e30=",
+	}
+	if token != "" {
+		h["authorization"] = token
+	}
+	return h
+}
+
+var client = &http.Client{Timeout: 25 * time.Second}
+
+type answer struct {
+	status     int
+	body       map[string]any
+	retryAfter float64
+}
+
+func call(token, path, method, payload string) answer {
+	var body io.Reader
+	if payload != "" {
+		body = strings.NewReader(payload)
+	}
+	req, err := http.NewRequest(method, apiBase+path, body)
+	if err != nil {
+		return answer{status: 0}
+	}
+	for k, v := range headers(token) {
+		req.Header.Set(k, v)
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return answer{status: 0}
+	}
+	defer res.Body.Close()
+	buf, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
+	out := answer{status: res.StatusCode, retryAfter: 2}
+	if v := res.Header.Get("retry-after"); v != "" {
+		fmt.Sscanf(v, "%f", &out.retryAfter)
+	}
+	if len(buf) > 0 {
+		var parsed map[string]any
+		if json.Unmarshal(buf, &parsed) == nil {
+			out.body = parsed
+			if f, ok := parsed["retry_after"].(float64); ok && f > 0 {
+				out.retryAfter = f
+			}
+		}
+	}
+	return out
+}
+
+func whoami(token string) string {
+	a := call(token, "/users/@me", http.MethodGet, "")
+	if a.status != 200 || a.body == nil {
+		return ""
+	}
+	name, _ := a.body["username"].(string)
+	if disc, _ := a.body["discriminator"].(string); disc != "" && disc != "0" {
+		return name + "#" + disc
+	}
+	return name
+}
+
+func mask(t string) string {
+	if len(t) <= 12 {
+		return t
+	}
+	return t[:6] + "…" + t[len(t)-4:]
+}
+
+func main() {
+	enableAnsi()
+	setTitle("Emerald Joiner")
+	banner()
+
+	inviteFlag := flag.String("invite", "", "Invite-Link oder Code")
+	tokensFlag := flag.String("tokens", "", "Pfad zur Token-Datei")
+	workers := flag.Int("c", 12, "gleichzeitige Verbindungen")
+	delayMs := flag.Int("delay", 60, "Pause zwischen Starts in ms")
+	boostFlag := flag.Bool("boost", false, "danach freie Boost-Slots nutzen")
+	outFlag := flag.String("out", "", "Zielordner für Reports")
+	flag.Parse()
+
+	invite := inviteCode(*inviteFlag)
+	if invite == "" {
+		invite = inviteCode(prompt("Invite ›"))
+	}
+	if invite == "" {
+		fmt.Println("\n  " + red("Kein Invite angegeben."))
+		pause()
+		return
+	}
+
+	path := *tokensFlag
+	if path == "" {
+		path = prompt("Token-Datei (reinziehen) ›")
+	}
+	path = strings.Trim(path, "\"' ")
+	tokens, err := readTokens(path)
+	if err != nil || len(tokens) == 0 {
+		fmt.Println("\n  " + red("Keine Tokens gelesen: "+path))
+		pause()
+		return
+	}
+	if *workers < 1 {
+		*workers = 1
+	}
+	if *workers > 100 {
+		*workers = 100
+	}
+	if *delayMs < 0 {
+		*delayMs = 0
+	}
+
+	probe := call("", "/invites/"+invite+"?with_counts=true", http.MethodGet, "")
+	if probe.status == 429 {
+		time.Sleep(1500 * time.Millisecond)
+		probe = call("", "/invites/"+invite+"?with_counts=true", http.MethodGet, "")
+	}
+	if probe.status == 404 {
+		fmt.Println("\n  " + red("Invite ungültig oder abgelaufen."))
+		pause()
+		return
+	}
+	if probe.status != 200 {
+		fmt.Println("  " + yellow(fmt.Sprintf("Vorschau nicht ladbar (HTTP %d) — versuche es trotzdem.", probe.status)))
+	}
+	guild, channel, guildID := "Unbekannt", "", ""
+	if probe.body != nil {
+		if g, ok := probe.body["guild"].(map[string]any); ok {
+			guild, _ = g["name"].(string)
+			guildID, _ = g["id"].(string)
+		}
+		if c, ok := probe.body["channel"].(map[string]any); ok {
+			channel, _ = c["name"].(string)
+		}
+	}
+	if guild == "" {
+		guild = "Unbekannt"
+	}
+
+	dir := *outFlag
+	if dir == "" {
+		dir = "joiner-report-" + time.Now().Format("20060102-150405")
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		fmt.Println("\n  " + red("Report-Ordner nicht schreibbar: "+err.Error()))
+		pause()
+		return
+	}
+	rep, err := newReporter(dir)
+	if err != nil {
+		fmt.Println("\n  " + red("Report-Dateien nicht schreibbar: "+err.Error()))
+		pause()
+		return
+	}
+
+	fmt.Println("  " + gray("Server  ") + white(guild) + gray("  #"+channel))
+	fmt.Printf("  %s %s   %s %s   %s %s\n", gray("Tokens"), white(fmt.Sprint(len(tokens))), gray("parallel"), white(fmt.Sprint(*workers)), gray("pause"), white(fmt.Sprint(*delayMs)+"ms"))
+	fmt.Println("  " + gray(strings.Repeat("─", 52)) + "\n")
+
+	var stats counters
+	var stop atomic.Bool
+	sig := make(chan os.Signal, 1)
+	signal.Notify(sig, os.Interrupt)
+	go func() {
+		<-sig
+		stop.Store(true)
+		fmt.Println(clearLn + "  " + yellow("Abbruch — warte auf offene Requests …"))
+	}()
+
+	started := time.Now()
+	var printMu sync.Mutex
+
+	reportLine := func(icon string, tone color, token, name, note string) {
+		printMu.Lock()
+		defer printMu.Unlock()
+		label := mask(token)
+		if name != "" {
+			label = name
+		}
+		fmt.Print(clearLn + "  " + tone(icon) + " " + white(pad(label, 26)) + " " + gray(note) + "\n")
+	}
+
+	statusLine := func() {
+		total := len(tokens)
+		doneN := atomic.LoadInt64(&stats.done)
+		pct := 0
+		if total > 0 {
+			pct = int(doneN) * 100 / total
+		}
+		rate := 0.0
+		if elapsed := time.Since(started).Seconds(); elapsed > 0.05 {
+			rate = float64(doneN) / elapsed
+		}
+		eta := "0s"
+		if rate > 0.2 {
+			eta = (time.Duration(float64(total-int(doneN))/rate) * time.Second).Round(time.Second).String()
+		}
+		filled := pct / 4
+		if filled > 25 {
+			filled = 25
+		}
+		bar := green(strings.Repeat("█", filled)) + dim(strings.Repeat("░", 25-filled))
+		printMu.Lock()
+		defer printMu.Unlock()
+		fmt.Printf(clearLn+"  %s %3d%%  %d/%d  "+green("join %d")+" · "+gray("drin %d")+" · "+red("fail %d")+" · "+yellow("%.1f/s")+" · ETA %s",
+			bar, pct, doneN, total, atomic.LoadInt64(&stats.joined), atomic.LoadInt64(&stats.already),
+			atomic.LoadInt64(&stats.failed)+atomic.LoadInt64(&stats.invalid), rate, eta)
+	}
+
+	go func() {
+		for !stop.Load() {
+			statusLine()
+			time.Sleep(220 * time.Millisecond)
+		}
+	}()
+
+	run := func(token string) {
+		defer atomic.AddInt64(&stats.done, 1)
+
+		a := call(token, "/invites/"+invite, http.MethodPost, "{}")
+		for try := 0; try < 5 && a.status == 429; try++ {
+			wait := a.retryAfter
+			if wait > 15 {
+				wait = 15
+			}
+			time.Sleep(time.Duration(wait*1000+float64(rand.Intn(400))) * time.Millisecond)
+			a = call(token, "/invites/"+invite, http.MethodPost, "{}")
+		}
+
+		switch {
+		case a.status == 200 || a.status == 204:
+			name := whoami(token)
+			if len(a.body) == 0 {
+				atomic.AddInt64(&stats.already, 1)
+				rep.write(token, "already", name, "bereits Mitglied")
+				reportLine("✔", gray, token, name, "schon drin")
+			} else {
+				atomic.AddInt64(&stats.joined, 1)
+				rep.write(token, "joined", name, "beigetreten")
+				reportLine("✔", green, token, name, "beigetreten")
+			}
+			if *boostFlag && guildID != "" && name != "" {
+				boost(token, guildID, &stats, reportLine, rep)
+			}
+		case a.status == 429:
+			atomic.AddInt64(&stats.ratelimit, 1)
+			rep.write(token, "ratelimit", "", "Rate Limit")
+			reportLine("!", yellow, token, "", "Rate Limit")
+		case a.status == 401 || a.status == 403:
+			atomic.AddInt64(&stats.invalid, 1)
+			rep.write(token, "invalid", "", fmt.Sprint("HTTP ", a.status))
+			reportLine("✖", red, token, "", "Token ungültig")
+		case a.status == 0:
+			atomic.AddInt64(&stats.failed, 1)
+			rep.write(token, "failed", "", "Netzwerk")
+			reportLine("✖", red, token, "", "Netzwerk/Timeout")
+		default:
+			msg := fmt.Sprint("HTTP ", a.status)
+			if m, ok := a.body["message"].(string); ok {
+				msg = m
+			}
+			if len(msg) > 44 {
+				msg = msg[:44]
+			}
+			atomic.AddInt64(&stats.failed, 1)
+			rep.write(token, "failed", "", msg)
+			reportLine("✖", red, token, "", msg)
+		}
+	}
+
+	sem := make(chan struct{}, *workers)
+	var wg sync.WaitGroup
+	for _, token := range tokens {
+		if stop.Load() {
+			break
+		}
+		sem <- struct{}{}
+		wg.Add(1)
+		go func(t string) {
+			defer wg.Done()
+			run(t)
+			<-sem
+		}(token)
+		if *delayMs > 0 {
+			time.Sleep(time.Duration(*delayMs) * time.Millisecond)
+		}
+	}
+	wg.Wait()
+	stop.Store(true)
+	time.Sleep(260 * time.Millisecond)
+	rep.close()
+
+	statusLine()
+	fmt.Print("\n\n")
+	fmt.Println("  " + gray(strings.Repeat("─", 52)))
+	fmt.Printf("  %s  %s · %s · %s\n",
+		bold("Fertig"),
+		green(fmt.Sprintf("joined %d", stats.joined)),
+		gray(fmt.Sprintf("schon drin %d", stats.already)),
+		red(fmt.Sprintf("fail %d", stats.failed+stats.invalid)))
+	if stats.boosted > 0 {
+		fmt.Println("  " + yellow(fmt.Sprintf("boosts %d", stats.boosted)))
+	}
+	fmt.Println("  " + gray("Reports: ") + dim(dir))
+	fmt.Println()
+	pause()
+}
+
+func boost(token, guildID string, stats *counters, line func(icon string, tone color, token, name, note string), rep *reporter) {
+	slots, err := fetchSlots(token)
+	if err != nil {
+		return
+	}
+	for _, slot := range slots {
+		if slot["premium_guild_subscription"] != nil {
+			continue
+		}
+		id, _ := slot["id"].(string)
+		if id == "" {
+			continue
+		}
+		body := fmt.Sprintf(`{"user_premium_guild_subscription_slot_ids":["%s"]}`, id)
+		req, err := http.NewRequest(http.MethodPut, apiBase+"/guilds/"+guildID+"/premium/subscriptions", strings.NewReader(body))
+		if err != nil {
+			return
+		}
+		for k, v := range headers(token) {
+			req.Header.Set(k, v)
+		}
+		res, err := client.Do(req)
+		if err != nil {
+			return
+		}
+		io.Copy(io.Discard, res.Body)
+		res.Body.Close()
+		if res.StatusCode == 200 || res.StatusCode == 204 {
+			atomic.AddInt64(&stats.boosted, 1)
+			rep.write(token, "boost", whoami(token), "geboostet")
+			line("★", yellow, token, "", "geboostet")
+		}
+		return
+	}
+}
+
+func fetchSlots(token string) ([]map[string]any, error) {
+	req, err := http.NewRequest(http.MethodGet, apiBase+"/users/@me/guilds/premium/subscription-slots", nil)
+	if err != nil {
+		return nil, err
+	}
+	for k, v := range headers(token) {
+		req.Header.Set(k, v)
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Body.Close()
+	var out []map[string]any
+	err = json.NewDecoder(res.Body).Decode(&out)
+	return out, err
+}
+
+func newReporter(dir string) (*reporter, error) {
+	join, err := os.Create(filepath.Join(dir, "joined.txt"))
+	if err != nil {
+		return nil, err
+	}
+	fail, err := os.Create(filepath.Join(dir, "failed.txt"))
+	if err != nil {
+		return nil, err
+	}
+	csv, err := os.Create(filepath.Join(dir, "report.csv"))
+	if err != nil {
+		return nil, err
+	}
+	r := &reporter{join: bufio.NewWriter(join), fail: bufio.NewWriter(fail), csv: bufio.NewWriter(csv)}
+	r.csv.WriteString("token;status;account;grund\r\n")
+	return r, nil
+}
+
+func (r *reporter) write(token, status, name, reason string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	switch status {
+	case "joined", "already", "boost":
+		fmt.Fprintf(r.join, "%s|%s|%s\n", token, status, name)
+	default:
+		fmt.Fprintln(r.fail, token)
+	}
+	fmt.Fprintf(r.csv, "%s;%s;%s;%s\r\n", token, status, name, reason)
+}
+
+func (r *reporter) close() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.join.Flush()
+	r.fail.Flush()
+	r.csv.Flush()
+}
+
+func pad(s string, n int) string {
+	if len(s) >= n {
+		return s
+	}
+	return s + strings.Repeat(" ", n-len(s))
+}
+
+func pause() {
+	fmt.Print("  " + dim("Enter zum Schließen …"))
+	bufio.NewReader(os.Stdin).ReadString('\n')
+}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download, Wallet } from "lucide-react";
+import { Download, Terminal, Wallet } from "lucide-react";
 import { requireAdmin } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { operatorId } from "@/lib/operator";
@@ -9,13 +9,12 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CopyText } from "@/components/shared/copy-text";
 import { MiscTools } from "@/components/admin/misc-tools";
-import { DiscordMassJoiner } from "@/components/admin/discord-joiner";
 import { timeAgo } from "@/lib/utils";
 
 export const metadata = { title: "Sonstiges" };
 export const dynamic = "force-dynamic";
 
-/** Operator toolbox: wallet vaults, card validation, notes. */
+/** Operator toolbox: wallet vaults, card validation, joiner download. */
 export default async function MiscPage() {
   await requireAdmin();
   const ownerId = await operatorId();
@@ -41,9 +40,23 @@ export default async function MiscPage() {
 
       <MiscTools />
 
-      <div className="mt-3 grid gap-3 lg:grid-cols-1">
-        <DiscordMassJoiner />
-      </div>
+      <Card className="mt-3 flex flex-wrap items-center justify-between gap-3 p-4">
+        <div>
+          <div className="flex items-center gap-2 text-[12px] font-semibold">
+            <Terminal className="size-3.5 text-emerald" /> Discord Massen-Joiner (EXE)
+          </div>
+          <p className="mt-1 max-w-xl text-[10.5px] leading-5 text-muted">
+            Standalone-Tool für Windows: Token-Datei reinziehen, Invite eintragen, Enter. 10
+            parallele Verbindungen, Rate-Limits werden abgewartet, Reports als joined.txt /
+            failed.txt / report.csv. Läuft lokal, ohne Panel.
+          </p>
+        </div>
+        <Button asChild size="sm" variant="secondary" className="h-8">
+          <a href="/emerald-joiner.exe" download>
+            <Download className="size-3.5" /> joiner.exe
+          </a>
+        </Button>
+      </Card>
 
       <Card className="mt-3 overflow-hidden">
         <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
