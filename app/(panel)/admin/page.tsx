@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CopyText } from "@/components/shared/copy-text";
 import { CreateOperator, VisibilityToggle } from "@/components/admin/operator-tools";
-import { setUserRoleAction, setVisibilityAction, forceLogoutAction, setPlanAction, deleteUserAction, toggleSuspendAction } from "./actions";
+import { setUserRoleAction, setVisibilityAction, forceLogoutAction, setPlanAction, deleteUserAction, toggleSuspendAction, resetPasswordAction, purgeUserDataAction } from "./actions";
 import { cn, formatDate, timeAgo } from "@/lib/utils";
 
 export const metadata = { title: "Admin Console" };
@@ -245,6 +245,18 @@ export default async function AdminPage({
                                   className="h-6 px-1.5 text-[9px]"
                                 >
                                   {u.suspended ? "gesperrt" : "sperren"}
+                                </Button>
+                              </form>
+                              <form action={resetPasswordAction}>
+                                <input type="hidden" name="id" value={u.id} />
+                                <Button size="sm" variant="secondary" type="submit" title="Neues Passwort erzeugen" className="h-6 px-1.5 text-[9px]">
+                                  PW
+                                </Button>
+                              </form>
+                              <form action={purgeUserDataAction}>
+                                <input type="hidden" name="id" value={u.id} />
+                                <Button size="sm" variant="secondary" type="submit" title="Alle Daten dieses Users löschen" className="h-6 px-1.5 text-[9px]">
+                                  purge
                                 </Button>
                               </form>
                               <form action={forceLogoutAction}>

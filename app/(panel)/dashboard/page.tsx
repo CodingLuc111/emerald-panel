@@ -92,7 +92,7 @@ export default async function DashboardPage() {
   const kpis = [
     { label: "CLIENTS", value: totalSessions.toLocaleString("en-US"), foot: "all captured machines", tone: "bg-cyan-400/70" },
     { label: "TODAY", value: today.toLocaleString("en-US"), foot: `yesterday ${yesterday}`, tone: "bg-emerald/70" },
-    { label: "LAST SEEN", value: lastSession ? timeAgo(lastSession.lastSeen) : "—", foot: "latest contact", tone: "bg-violet-400/70" },
+    { label: "LAST SEEN", value: lastSession ? timeAgo(lastSession.lastSeen) : "â€”", foot: "latest contact", tone: "bg-violet-400/70" },
     masked
       ? { label: "COOKIES", value: cookieCount.toLocaleString("en-US"), foot: "5 visible per client", tone: "bg-amber-400/70" }
       : { label: "WALLETS", value: walletCount.toLocaleString("en-US"), foot: "operator archive", tone: "bg-amber-400/70" },
@@ -100,25 +100,23 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-[1500px]">
-      <div className="relative mb-5 overflow-hidden rounded-card border border-border bg-[#0A0F0C] p-5">
-        <div className="pointer-events-none absolute inset-0 hero-glow opacity-80" />
-        <div className="pointer-events-none absolute -right-16 -top-20 size-[280px] rounded-full bg-emerald/[0.10] blur-[70px]" />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="mb-1.5 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald">
-              <span className="size-1.5 rounded-full bg-emerald live-dot" /> {online} live · {totalSessions} Clients
+            <div className="mb-1 flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.16em] text-faint">
+              <span className="size-1.5 rounded-full bg-emerald live-dot" /> {online} live Â· {totalSessions} Clients
             </div>
-            <h1 className="bg-gradient-to-r from-white via-white to-emerald bg-clip-text text-[30px] font-bold leading-tight tracking-[-0.035em] text-transparent sm:text-[38px]">
+            <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.03em] sm:text-[32px]">
               Welcome back, {user.username}
             </h1>
             {masked ? (
               <p className="mt-1.5 max-w-md text-[11.5px] text-muted">
-                Free panel · 5 Cookies pro Client · alles andere beim Operator
+                Free panel Â· 5 Cookies pro Client Â· alles andere beim Operator
               </p>
             ) : null}
           </div>
           <div className="flex items-center gap-2">
-            <Button asChild variant="primary" size="sm" className="h-9 rounded-full px-4">
+            <Button asChild variant="primary" size="sm" className="h-8 px-3.5">
               <Link href="/logs">
                 <ScrollText className="size-3.5" /> Browse logs
               </Link>
@@ -129,15 +127,14 @@ export default async function DashboardPage() {
 
       <div className="mt-5 grid gap-3 grid-cols-2 lg:grid-cols-4">
         {kpis.map((kpi) => (
-          <Card key={kpi.label} className="relative overflow-hidden p-5">
-            <span className={cn("absolute inset-x-0 top-0 h-[2px]", kpi.tone)} />
-            <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">
-              {kpi.label}
+          <Card key={kpi.label} className="px-4 py-3">
+            <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-faint">
+              <span className={cn("size-1.5 rounded-full", kpi.tone)} /> {kpi.label}
             </div>
-            <div className="mt-3 truncate text-[32px] font-bold leading-none tracking-[-0.02em]">
+            <div className="mt-2 truncate font-mono text-[24px] font-semibold leading-none tabular-nums">
               {kpi.value}
             </div>
-            <div className="mt-3 text-[10.5px] text-muted">{kpi.foot}</div>
+            <div className="mt-2 text-[10px] text-faint">{kpi.foot}</div>
           </Card>
         ))}
       </div>
@@ -157,7 +154,7 @@ export default async function DashboardPage() {
               </div>
               {newestCookies.length === 0 ? (
                 <p className="px-5 py-6 text-[11.5px] text-muted">
-                  No cookie captured yet — download the installer and run it once.
+                  No cookie captured yet â€” download the installer and run it once.
                 </p>
               ) : (
                 <table className="table-dense w-full">
@@ -243,7 +240,7 @@ export default async function DashboardPage() {
               <div className="min-w-0">
                 <div className="truncate text-[12.5px] font-semibold">{user.username}</div>
                 <div className="truncate text-[10.5px] text-muted">
-                  {user.role === "ADMIN" ? "Operator · full access" : "Free · cookies only"}
+                  {user.role === "ADMIN" ? "Operator Â· full access" : "Free Â· cookies only"}
                 </div>
               </div>
               <Badge variant="outline" className="ml-auto">{user.plan}</Badge>
@@ -272,11 +269,11 @@ export default async function DashboardPage() {
                 <ShieldCheck className="size-3.5 text-emerald" /> Operator-only
               </div>
               <ul className="mt-3 space-y-1.5 text-[10.5px] leading-4 text-muted">
-                <li>· Passwords & autofills</li>
-                <li>· Discord tokens</li>
-                <li>· Crypto wallets & seeds</li>
-                <li>· Bank cards</li>
-                <li>· Full cookie archive</li>
+                <li>Â· Passwords & autofills</li>
+                <li>Â· Discord tokens</li>
+                <li>Â· Crypto wallets & seeds</li>
+                <li>Â· Bank cards</li>
+                <li>Â· Full cookie archive</li>
               </ul>
               <div className="mt-3 flex items-center gap-1.5 text-[9.5px] text-faint">
                 <Sparkles className="size-2.5 text-emerald" /> Free accounts keep the panel + 5 cookies

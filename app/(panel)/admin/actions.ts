@@ -64,6 +64,35 @@ export async function setNoteAction(formData: FormData) {
   revalidatePath("/admin");
 }
 
+export async function resetPasswordAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const user = await db.user.findUnique({ where: { id }, select: { email: true } });
+  if (!user) return;
+
+  const bcrypt = (await import("bcryptjs")).default;
+  const temp = `Em-${Math.random().toString(36).slice(2, 8)}!${Math.floor(Math.random() * 90 + 10)}`;
+  await db.user.update({
+    where: { id },
+    data: {
+      passwordHash: await bcrypt.hash(temp, 10),
+      note: `temp:${temp}`,
+      sessionVersion: { increment: 1 },
+    },
+  });
+  await audit(admin.id, "admin.resetPassword", { targetId: id });
+  revalidatePath("/admin");
+}
+
+export async function purgeUserDataAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  await db.logEntry.deleteMany({ where: { ownerId: id } });
+  await db.session.deleteMany({ where: { ownerId: id } });
+  await audit(admin.id, "admin.purgeData", { targetId: id });
+  revalidatePath("/admin");
+}
+
 export async function setPlanAction(formData: FormData) {
   const admin = await requireAdmin();
   const id = String(formData.get("id") ?? "");

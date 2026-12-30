@@ -31,7 +31,7 @@ const TABS = [
 const PAGE_SIZE = 20;
 type Params = Promise<{ tab?: string; q?: string; time?: string; page?: string }>;
 
-/** Agents resend profiles every cycle ÃƒÂ¢Ã¢â€šÂ¬Ã¢€Å“ collapse to the newest row per cookie/login/card. */
+/** Agents resend profiles every cycle ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢â‚¬Ã…â€œ collapse to the newest row per cookie/login/card. */
 function dedupeRows(rows: LogRow[]): LogRow[] {
   const seen = new Set<string>();
   return rows.filter((row) => {
@@ -152,7 +152,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
     apps: apps.get(r.sessionId) ?? 0,
   }));
 
-  // One synthetic "hit" row per machine — the PC itself, with its latest contact time.
+  // One synthetic "hit" row per machine â€” the PC itself, with its latest contact time.
   const hitRows: LogRow[] = hitSessions.map((s) => ({
     id: `pc-${s.id}`,
     category: "hits",
@@ -175,8 +175,8 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           createdAt: new Date(Date.now() - i * 3600000).toISOString(),
           data: c as unknown as Record<string, unknown>,
           session: {
-            id: "preview", hostname: "PENDING", user: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢€Â", ip: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢€Â",
-            os: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢€Â", browser: c.browser, version: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢€Â", stubId: null,
+            id: "preview", hostname: "PENDING", user: "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢â‚¬Ã‚Â", ip: "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢â‚¬Ã‚Â",
+            os: "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢â‚¬Ã‚Â", browser: c.browser, version: "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢â‚¬Ã‚Â", stubId: null,
           },
           wallets: 0,
           apps: 0,
@@ -202,16 +202,16 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
     <div className="mx-auto max-w-[1500px]">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">
+          <div className="mb-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-faint">
             Captured data
           </div>
-            <h1 className="bg-gradient-to-r from-white via-white to-emerald bg-clip-text text-[28px] font-bold tracking-[-0.035em] text-transparent sm:text-[34px]">
+            <h1 className="text-[26px] font-semibold tracking-[-0.03em] sm:text-[30px]">
               Logs
             </h1>
           <p className="mt-1 text-[11.5px] text-muted">
             {masked
               ? "Deine 5 neuesten Cookies pro Client."
-              : `${total.toLocaleString("en-US")} Treffer · ${counts.get("cookies") ?? 0} Cookies gesamt`}
+              : `${total.toLocaleString("en-US")} Treffer Â· ${counts.get("cookies") ?? 0} Cookies gesamt`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -273,7 +273,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
             <input
               name="q"
               defaultValue={q}
-              placeholder="Search hostname, user, IP…"
+              placeholder="Search hostname, user, IPâ€¦"
               className="h-11 w-full rounded-input border border-border bg-[#0B100D] pl-10 pr-4 text-[12px] outline-none focus:ring-2 focus:ring-emerald/40"
               aria-label="Search logs"
             />
@@ -305,7 +305,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           <EmptyState
             icon={FileSearch}
             title="No logs to show."
-            description="Create a build, run it on a test PC, then refresh — or adjust your filters."
+            description="Create a build, run it on a test PC, then refresh â€” or adjust your filters."
             action="Build"
             href="/build"
           />

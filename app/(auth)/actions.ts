@@ -37,6 +37,15 @@ export async function loginAction(_: AuthState, formData: FormData): Promise<Aut
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Check your credentials." };
   }
+
+  const existing = await db.user.findUnique({
+    where: { email: parsed.data.email.toLowerCase() },
+    select: { suspended: true },
+  });
+  if (existing?.suspended) {
+    return { error: "Account gesperrt — der Betreiber muss dich erst wieder freigeben." };
+  }
+
   try {
     await signIn("credentials", {
       email: parsed.data.email.toLowerCase(),
