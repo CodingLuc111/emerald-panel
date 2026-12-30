@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Braces, Check, ChevronRight, Clipboard, Copy, Cookie, Download, ExternalLink, FileJson,
-  KeyRound, Search, Settings2, Wallet, X,
+  KeyRound, Loader2, Search, Trash2, Wallet, X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -71,9 +72,24 @@ function DataRows({ data }: { data: Record<string, unknown> }) {
   );
 }
 
-export function LogsTable({ rows }: { rows: LogRow[] }) {
+export function LogsTable({
+  rows,
+  canManage,
+  filter,
+}: {
+  rows: LogRow[];
+  canManage: boolean;
+  filter: { category: string; q: string; time: string };
+}) {
+  const router = useRouter();
   const [selected, setSelected] = useState<LogRow | null>(null);
   const [view, setView] = useState<"data" | "json">("data");
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState<"row" | "bulk" | null>(null);
+
+  useEffect(() => {
+    setPicked(new Set());
+  }, [rows]);
 
   useEffect(() => {
     if (!selected) return;
@@ -88,21 +104,111 @@ export function LogsTable({ rows }: { rows: LogRow[] }) {
     };
   }, [selected]);
 
+  const allPicked = rows.length > 0 && picked.size === rows.length;
+
+  function toggle(id: string) {
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function removeRow(row: LogRow) {
+    setBusy("row");
+    const res = await fetch(`/api/logs/${row.id}`, { method: "DELETE" });
+    setBusy(null);
+    if (!res.ok) {
+      toast.error("Delete failed");
+      return;
+    }
+    toast.success("Entry deleted");
+    setSelected(null);
+    router.refresh();
+  }
+
+  async function bulk(payload: Record<string, unknown>, label: string) {
+    setBusy("bulk");
+    const res = await fetch("/api/logs/bulk-delete", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = (await res.json().catch(() => ({}))) as { deleted?: number; error?: string };
+    setBusy(null);
+    if (!res.ok) {
+      toast.error(data.error ?? "Delete failed");
+      return;
+    }
+    toast.success(`${data.deleted ?? 0} ${label} deleted`);
+    setPicked(new Set());
+    router.refresh();
+  }
+
   return (
     <>
+      {canManage ? (
+        <div className="flex flex-wrap items-center gap-2 border-b border-border bg-[#0B100D]/60 px-3 py-2 text-[10.5px] text-muted">
+          <span className="flex items-center gap-2">
+            <span className="size-1.5 rounded-full bg-emerald" />
+            {picked.size ? `${picked.size} selected` : "Delete rows, clients or whole categories"}
+          </span>
+          <div className="ml-auto flex flex-wrap items-center gap-1.5">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7"
+              disabled={busy !== null}
+              onClick={() => setPicked(allPicked ? new Set() : new Set(rows.map((r) => r.id)))}
+            >
+              {allPicked ? "Clear" : "Select page"}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="h-7"
+              disabled={busy !== null || picked.size === 0}
+              onClick={() => bulk({ ids: [...picked] }, "entries")}
+            >
+              {busy === "bulk" ? <Loader2 className="size-3 animate-spin" /> : <Trash2 className="size-3" />}
+              Selected
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="h-7"
+              disabled={busy !== null}
+              onClick={() => bulk({ category: filter.category }, `${humanCategory(filter.category).toLowerCase()} entries`)}
+            >
+              <Trash2 className="size-3" /> This tab
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              className="h-7"
+              disabled={busy !== null}
+              onClick={() => bulk({ q: filter.q, time: filter.time }, "matching")}
+            >
+              <Trash2 className="size-3" /> All filtered
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
       <div className="overflow-x-auto">
-        <table className="table-dense w-full min-w-[980px]">
+        <table className="table-dense w-full min-w-[1020px]">
           <thead>
             <tr>
+              {canManage ? <th className="w-8" /> : null}
               <th>Client</th>
               <th>IP Address</th>
               <th>Environment</th>
               <th>Stub</th>
               <th>Browser</th>
               <th>Wallets</th>
-              <th>Apps</th>
               <th>Time</th>
-              <th className="w-24 text-right">Actions</th>
+              <th className="w-32 text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -112,8 +218,24 @@ export function LogsTable({ rows }: { rows: LogRow[] }) {
                 tabIndex={0}
                 onClick={() => { setSelected(row); setView("data"); }}
                 onKeyDown={(e) => { if (e.key === "Enter") { setSelected(row); setView("data"); } }}
-                className="cursor-pointer"
+                className={cn("cursor-pointer", picked.has(row.id) && "bg-emerald/[0.045]")}
               >
+                {canManage ? (
+                  <td onClick={(e) => { e.stopPropagation(); toggle(row.id); }}>
+                    <span
+                      role="checkbox"
+                      aria-checked={picked.has(row.id)}
+                      className={cn(
+                        "grid size-4 place-items-center rounded border transition-colors",
+                        picked.has(row.id)
+                          ? "border-emerald bg-emerald text-[#04120C]"
+                          : "border-border hover:border-emerald/50",
+                      )}
+                    >
+                      {picked.has(row.id) ? <Check className="size-2.5" /> : null}
+                    </span>
+                  </td>
+                ) : null}
                 <td>
                   <div className="flex items-center gap-2.5">
                     <span className="grid size-7 shrink-0 place-items-center rounded-md border border-border bg-[#0D1210] text-[9px] font-bold text-emerald">
@@ -130,7 +252,7 @@ export function LogsTable({ rows }: { rows: LogRow[] }) {
                 <td><span className="font-mono text-[11px] text-muted">{row.session.ip}</span></td>
                 <td><div className="max-w-[180px] truncate text-[11px] text-ink/80">{row.session.os}</div></td>
                 <td><Badge variant="outline" className="font-mono normal-case">v{row.session.version ?? "—"}</Badge></td>
-                <td><div className="max-w-[150px] truncate text-[11px] text-muted">{row.session.browser ?? "—"}</div></td>
+                <td><div className="max-w-[130px] truncate text-[11px] text-muted">{row.session.browser ?? "—"}</div></td>
                 <td>
                   {row.wallets > 0 ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald"><Wallet className="size-3" /> {row.wallets}</span>
@@ -138,16 +260,31 @@ export function LogsTable({ rows }: { rows: LogRow[] }) {
                     <span className="text-[11px] text-faint">0</span>
                   )}
                 </td>
-                <td><span className="text-[11px] text-muted">{row.apps}</span></td>
                 <td className="whitespace-nowrap text-[10.5px] text-faint">{formatDate(row.createdAt)}</td>
                 <td>
-                  <div className="flex items-center justify-end gap-0.5">
+                  <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
                     <CopyButton value={JSON.stringify(row.data, null, 2)} label="Copy raw JSON" />
+                    <Button asChild variant="ghost" size="icon-sm" title="Download this entry">
+                      <a href={`/api/logs/${row.id}/download`}>
+                        <Download />
+                      </a>
+                    </Button>
                     {row.category === "cookies" ? (
-                      <Button asChild variant="ghost" size="icon-sm" title="Download cookie jar">
-                        <a href={`/api/cookies/export?session=${row.session.id}`} onClick={(e) => e.stopPropagation()}>
-                          <Download />
+                      <Button asChild variant="ghost" size="icon-sm" title="Download cookie jar for this client">
+                        <a href={`/api/cookies/export?session=${row.session.id}`}>
+                          <Cookie />
                         </a>
+                      </Button>
+                    ) : null}
+                    {canManage ? (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        title="Delete entry"
+                        className="text-danger hover:text-danger"
+                        onClick={() => removeRow(row)}
+                      >
+                        <Trash2 />
                       </Button>
                     ) : null}
                     <ChevronRight className="size-3.5 text-faint" />
@@ -201,9 +338,17 @@ export function LogsTable({ rows }: { rows: LogRow[] }) {
                 }}>
                   <Copy className="size-3.5" /> JSON
                 </Button>
+                <Button asChild variant="outline" size="sm">
+                  <a href={`/api/logs/${selected.id}/download`}><Download className="size-3.5" /> File</a>
+                </Button>
                 {selected.category === "cookies" ? (
                   <Button asChild variant="outline" size="sm">
                     <a href={`/api/cookies/export?session=${selected.session.id}`}><Cookie className="size-3.5" /> Jar</a>
+                  </Button>
+                ) : null}
+                {canManage ? (
+                  <Button variant="outline" size="sm" className="border-danger/40 text-danger" onClick={() => removeRow(selected)}>
+                    {busy === "row" ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />} Delete
                   </Button>
                 ) : null}
               </div>

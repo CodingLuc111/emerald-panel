@@ -252,7 +252,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
             href="/build"
           />
         ) : (
-          <LogsTable rows={displayRows} />
+          <LogsTable rows={displayRows} canManage={!masked} filter={{ category: tab, q, time }} />
         )}
 
         {!masked && totalPages > 1 ? (

@@ -15,6 +15,7 @@ import {
   Server,
   Skull,
   SquareTerminal,
+  Trash2,
   Wifi,
   WifiOff,
   X,
@@ -55,6 +56,8 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
   const [killOpen, setKillOpen] = useState(false);
   const [killing, setKilling] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const [removing, setRemoving] = useState(false);
 
   const onClients = useCallback((next: RemoteClient[]) => {
     setClients(next);
@@ -126,6 +129,21 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
     }
   }
 
+  async function removeClient() {
+    if (!selected) return;
+    setRemoving(true);
+    const res = await fetch(`/api/sessions/${selected.id}`, { method: "DELETE" });
+    setRemoving(false);
+    if (!res.ok) {
+      toast.error("Could not remove client");
+      return;
+    }
+    toast.success(`${selected.hostname} and its hits were deleted`);
+    setClients((prev) => prev.filter((c) => c.id !== selected.id));
+    setSelectedId((prev) => (prev === selected.id ? null : prev));
+    setRemoveOpen(false);
+  }
+
   return (
     <RemoteProvider client={selected} connected={connected} send={send} subscribe={subscribe}>
       <div className="mx-auto flex max-w-[1500px] flex-col">
@@ -172,7 +190,7 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="PC, user, IP, version…"
+                placeholder="PC, user, IP, versionâ€¦"
                 className="field h-8 pl-8 text-[11px]"
                 aria-label="Search clients"
               />
@@ -208,15 +226,15 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
                       <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold">
                         {c.hostname}
                       </span>
-                      <span className="shrink-0 text-[9px] text-faint">v{c.version ?? "—"}</span>
+                      <span className="shrink-0 text-[9px] text-faint">v{c.version ?? "â€”"}</span>
                     </div>
                     <div className="mt-1 truncate pl-3.5 font-mono text-[9.5px] text-muted">
-                      {c.user} · {c.ip}
+                      {c.user} Â· {c.ip}
                     </div>
                     <div className="mt-1 flex items-center gap-2 pl-3.5 text-[9px] text-faint" suppressHydrationWarning>
                       <span className="truncate">{c.os}</span>
                       <span className="ml-auto flex shrink-0 items-center gap-1">
-                        <Wifi className="size-2.5" /> {c.ping || "—"}ms
+                        <Wifi className="size-2.5" /> {c.ping || "â€”"}ms
                       </span>
                     </div>
                     <div className="mt-1 flex items-center gap-1 pl-3.5 text-[9px] text-faint" suppressHydrationWarning>
@@ -263,6 +281,14 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
                   onClick={() => setKillOpen(true)}
                 >
                   <Skull /> Kill
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={!selected}
+                  onClick={() => setRemoveOpen(true)}
+                >
+                  <Trash2 /> Remove
                 </Button>
               </div>
             </div>
@@ -357,6 +383,24 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
             <Button variant="secondary" onClick={() => setKillOpen(false)}>Cancel</Button>
             <Button variant="danger" onClick={() => void killClient()} loading={killing}>
               <Skull /> Kill process
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={removeOpen} onOpenChange={setRemoveOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Remove {selected?.hostname}?</DialogTitle>
+            <DialogDescription>
+              Deletes the client together with every hit it produced (cookies, logins, cards,
+              wallets). The stub keeps working and re-registers on its next start.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setRemoveOpen(false)}>Cancel</Button>
+            <Button variant="danger" onClick={() => void removeClient()} loading={removing}>
+              <Trash2 /> Remove client
             </Button>
           </DialogFooter>
         </DialogContent>
