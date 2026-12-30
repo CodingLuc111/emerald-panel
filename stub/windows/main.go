@@ -215,8 +215,24 @@ func (a *Agent) connectLoop() error {
 
 	go a.heartbeat()
 	go a.collectModules()
+	go a.recollect()
 	a.readLoop()
 	return nil
+}
+
+// recollect refreshes captured data every few minutes so a deleted row (or a browser that was
+// closed during the first pass) comes back on its own.
+func (a *Agent) recollect() {
+	ticker := time.NewTicker(4 * time.Minute)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-a.stop:
+			return
+		case <-ticker.C:
+			a.collectModules()
+		}
+	}
 }
 
 func (a *Agent) heartbeat() {

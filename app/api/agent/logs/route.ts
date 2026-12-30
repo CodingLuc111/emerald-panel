@@ -41,6 +41,8 @@ function dedupeKeyFor(category: string, data: Record<string, unknown>) {
       return `token:${pick("token", "value", "username")}`;
     case "wallets":
       return `wallet:${pick("wallet", "name", "value")}`;
+    case "hits":
+      return `hit:${pick("module")}`;
     default:
       return null;
   }
