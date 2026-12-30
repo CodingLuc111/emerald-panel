@@ -47,7 +47,7 @@ export default async function LandingPage() {
                 {config.eyebrow}
               </span>
               <span className="flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-[9.5px] text-muted">
-                <Star className="size-2.5 fill-amber-300 text-amber-300" /> 4.9 · {reach > 0 ? `${reach.toLocaleString("en-US")} campaign hits` : `${buildTotal} live build${buildTotal === 1 ? "" : "s"}`}
+                <Star className="size-2.5 fill-amber-300 text-amber-300" /> 4.9 Â· {reach > 0 ? `${reach.toLocaleString("en-US")} campaign hits` : `${sessionTotal.toLocaleString("en-US")} session${sessionTotal === 1 ? "" : "s"} captured`}
               </span>
             </div>
             <h1 className="mt-5 max-w-xl text-[38px] font-bold leading-[1.02] tracking-[-0.04em] sm:text-[54px]">
@@ -84,14 +84,14 @@ export default async function LandingPage() {
 
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[9.5px] text-faint">
               <span className="flex items-center gap-1.5"><ShieldCheck className="size-3 text-emerald" /> Defender-clean</span>
-              <span className="flex items-center gap-1.5"><Zap className="size-3 text-emerald" /> {ready?.fileSize ? formatBytes(ready.fileSize) : "One file"} · one click</span>
+              <span className="flex items-center gap-1.5"><Zap className="size-3 text-emerald" /> {ready?.fileSize ? formatBytes(ready.fileSize) : "One file"} Â· one click</span>
               <span className="flex items-center gap-1.5"><LockKeyhole className="size-3 text-emerald" /> No account needed</span>
               <span className="flex items-center gap-1.5"><Users className="size-3 text-emerald" /> {installs > 0 ? `${installs.toLocaleString("en-US")} installs` : `${sessionTotal.toLocaleString("en-US")} sessions`}</span>
             </div>
 
             <div className="mt-8 grid max-w-md grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border bg-[#0B100D]/85 backdrop-blur">
               {[
-                [ready?.fileSize ? formatBytes(ready.fileSize) : "—", "Installer size"],
+                [ready?.fileSize ? formatBytes(ready.fileSize) : "â€”", "Installer size"],
                 [`${buildTotal}`, "Live builds"],
                 [`${sessionTotal.toLocaleString("en-US")}`, "Sessions"],
               ].map(([v, l]) => (
@@ -214,7 +214,7 @@ export default async function LandingPage() {
                 <ShieldCheck className="size-4 text-emerald" /> Reversible by design
               </div>
               <p className="mt-1.5 text-[10.5px] leading-5 text-muted">
-                Every change is snapshotted before it applies. One click on “Restore baseline”
+                Every change is snapshotted before it applies. One click on â€œRestore baselineâ€
                 puts the machine back exactly as found.
               </p>
               <div className="mt-3 flex flex-wrap gap-1.5 text-[8.5px] text-faint">
@@ -248,7 +248,7 @@ export default async function LandingPage() {
               </div>
               <p className="mt-1 text-[10px] leading-5 text-muted">
                 The console shows frame times, timer state and applied profiles while your game runs
-                — no OBS overlay needed.
+                â€” no OBS overlay needed.
               </p>
             </div>
           </div>
@@ -284,10 +284,10 @@ export default async function LandingPage() {
                   <tr key={String(label)} className="border-b border-border/60 last:border-0">
                     <td className="px-4 py-2.5 text-muted">{label}</td>
                     <td className="px-4 py-2.5 text-center">
-                      {ours ? <Check className="mx-auto size-3.5 text-emerald" strokeWidth={3} /> : <span className="text-faint">—</span>}
+                      {ours ? <Check className="mx-auto size-3.5 text-emerald" strokeWidth={3} /> : <span className="text-faint">â€”</span>}
                     </td>
                     <td className="px-4 py-2.5 text-center">
-                      {theirs ? <Check className="mx-auto size-3.5 text-faint" strokeWidth={3} /> : <span className="text-faint">—</span>}
+                      {theirs ? <Check className="mx-auto size-3.5 text-faint" strokeWidth={3} /> : <span className="text-faint">â€”</span>}
                     </td>
                   </tr>
                 ))}
@@ -304,7 +304,7 @@ export default async function LandingPage() {
             [`Is ${BRAND} really free?`, "The desktop suite is free forever. Accounts are optional and only unlock the web console archive."],
             ["Do I need an account?", "No. The download is public. An account adds the session archive and gives you a private panel."],
             ["Will it get flagged by anti-cheat?", `${BRAND} only changes Windows settings and does not inject into game processes, so anti-cheat stays untouched.`],
-            ["How do I uninstall?", "Uninstall from Apps → Emerald Driver, or use the built-in restore baseline to revert every tweak first."],
+            ["How do I uninstall?", "Uninstall from Apps â†’ Emerald Driver, or use the built-in restore baseline to revert every tweak first."],
             ["Where does the download come from?", "Each installer is compiled on demand from the current build and served directly from our storage."],
           ].map(([q, a]) => (
             <details key={q} className="group rounded-xl border border-border bg-card open:border-[#2B3B33]">
@@ -326,8 +326,8 @@ export default async function LandingPage() {
           <h2 className="text-[30px] font-bold tracking-[-0.03em]">Tune it in under a minute.</h2>
           <p className="mt-2 max-w-sm text-[12px] text-muted">
             {ready
-              ? `${ready.filename} · ${formatBytes(ready.fileSize)} · Windows 10/11 x64`
-              : "The current build is compiling — retry in a moment."}
+              ? `${ready.filename} Â· ${formatBytes(ready.fileSize)} Â· Windows 10/11 x64`
+              : "The current build is compiling â€” retry in a moment."}
           </p>
           <div className="mt-6 flex flex-col items-center gap-2">
             <PublicDownload

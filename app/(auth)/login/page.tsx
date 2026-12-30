@@ -37,13 +37,13 @@ export default async function LoginPage({
           Account created. Sign in to open your panel.
         </div>
       ) : null}
-      <LoginForm next={params.next} hint={process.env.ADMIN_HINT} />
+      <LoginForm next={params.next} />
       <div className="mt-6 flex items-center justify-between rounded-lg border border-border bg-[#0C110E] px-3 py-2 text-[9.5px] text-faint">
         <span className="flex items-center gap-1.5"><ShieldCheck className="size-3 text-emerald" /> Sign-in IP logged</span>
         <span className="font-mono">{ip}</span>
       </div>
       <p className="mt-4 text-center text-[10px] leading-4 text-faint">
-        Protected by Auth.js · HttpOnly session cookie · version-stamped invalidation
+        Protected by Auth.js Â· HttpOnly session cookie Â· version-stamped invalidation
       </p>
     </>
   );
