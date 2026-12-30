@@ -170,7 +170,7 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
           </span>
         </div>
 
-        <div className="grid min-h-[620px] grid-cols-1 gap-3 lg:grid-cols-[290px_1fr]">
+        <div className="grid min-h-[660px] grid-cols-1 gap-3 lg:grid-cols-[268px_1fr]">
           <section className="flex min-h-[420px] flex-col overflow-hidden rounded-card border border-border bg-card">
             <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
               <div className="flex items-center gap-2">

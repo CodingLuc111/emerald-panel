@@ -134,14 +134,14 @@ export function ScreenView() {
         </div>
       </div>
 
-      <div ref={frameRef} className="relative flex flex-1 items-center justify-center overflow-hidden bg-[#050706] p-3">
+      <div ref={frameRef} className="relative flex flex-1 items-center justify-center overflow-hidden bg-[#050706] p-1">
         <div className="pointer-events-none absolute inset-0 grid-bg opacity-20" />
         {frame ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={frame}
             alt={`Live screen of ${client.hostname}`}
-            className="relative max-h-full max-w-full rounded-md border border-border object-contain shadow-pop"
+            className="relative h-full w-full rounded-md object-contain"
           />
         ) : (
           <div className="relative">

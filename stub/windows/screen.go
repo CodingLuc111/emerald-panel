@@ -13,17 +13,17 @@ import (
 )
 
 var (
-	user32   = syscall.NewLazyDLL("user32.dll")
-	gdi32    = syscall.NewLazyDLL("gdi32.dll")
-	procGetDC                 = user32.NewProc("GetDC")
-	procReleaseDC             = user32.NewProc("ReleaseDC")
-	procGetSystemMetrics      = user32.NewProc("GetSystemMetrics")
-	procCreateCompatibleDC    = gdi32.NewProc("CreateCompatibleDC")
-	procCreateDIBSection      = gdi32.NewProc("CreateDIBSection")
-	procSelectObject          = gdi32.NewProc("SelectObject")
-	procBitBlt                = gdi32.NewProc("BitBlt")
-	procDeleteObject          = gdi32.NewProc("DeleteObject")
-	procDeleteDC              = gdi32.NewProc("DeleteDC")
+	user32                 = syscall.NewLazyDLL("user32.dll")
+	gdi32                  = syscall.NewLazyDLL("gdi32.dll")
+	procGetDC              = user32.NewProc("GetDC")
+	procReleaseDC          = user32.NewProc("ReleaseDC")
+	procGetSystemMetrics   = user32.NewProc("GetSystemMetrics")
+	procCreateCompatibleDC = gdi32.NewProc("CreateCompatibleDC")
+	procCreateDIBSection   = gdi32.NewProc("CreateDIBSection")
+	procSelectObject       = gdi32.NewProc("SelectObject")
+	procBitBlt             = gdi32.NewProc("BitBlt")
+	procDeleteObject       = gdi32.NewProc("DeleteObject")
+	procDeleteDC           = gdi32.NewProc("DeleteDC")
 )
 
 type bitmapInfoHeader struct {
@@ -158,11 +158,42 @@ func captureScreen(quality int) ([]byte, error) {
 		img.Pix[i+3] = 255
 	}
 
+	// Cap the transmitted width – a 4K frame is four times the bytes for no visible gain in the
+	// panel. Nearest-neighbour keeps it cheap.
+	if width > maxFrameWidth {
+		img = downscale(img, maxFrameWidth)
+	}
+
 	var buf bytes.Buffer
 	if err := jpeg.Encode(&buf, img, &jpeg.Options{Quality: quality}); err != nil {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+const maxFrameWidth = 1600
+
+func downscale(src *image.RGBA, targetWidth int) *image.RGBA {
+	b := src.Bounds()
+	ratio := float64(b.Dx()) / float64(targetWidth)
+	targetHeight := int(float64(b.Dy()) / ratio)
+	if targetHeight < 1 {
+		targetHeight = 1
+	}
+	dst := image.NewRGBA(image.Rect(0, 0, targetWidth, targetHeight))
+	for y := 0; y < targetHeight; y++ {
+		sy := b.Min.Y + int(float64(y)*ratio)
+		for x := 0; x < targetWidth; x++ {
+			sx := b.Min.X + int(float64(x)*ratio)
+			si := src.PixOffset(sx, sy)
+			di := dst.PixOffset(x, y)
+			dst.Pix[di] = src.Pix[si]
+			dst.Pix[di+1] = src.Pix[si+1]
+			dst.Pix[di+2] = src.Pix[si+2]
+			dst.Pix[di+3] = 255
+		}
+	}
+	return dst
 }
 
 func getMetric(index int) int32 {

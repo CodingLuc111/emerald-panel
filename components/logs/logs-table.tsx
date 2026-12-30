@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Braces, Check, ChevronRight, Clipboard, Copy, Cookie, Download, ExternalLink, FileJson,
@@ -55,14 +56,14 @@ function DataRows({ data }: { data: Record<string, unknown> }) {
     <div className="space-y-0.5">
       {Object.entries(data).map(([key, value]) => {
         const text =
-          value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "—");
+          value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "â€”");
         return (
           <div key={key} className="group flex items-start gap-3 rounded-md px-2.5 py-2 hover:bg-hover">
             <span className="w-[135px] shrink-0 truncate pt-0.5 text-[10px] font-medium uppercase tracking-wider text-faint">
               {key.replace(/_/g, " ")}
             </span>
             <span className="min-w-0 flex-1 break-all font-mono text-[11.5px] leading-5 text-ink/90">
-              {text || "—"}
+              {text || "â€”"}
             </span>
             <CopyButton value={text} label={`Copy ${key}`} />
           </div>
@@ -76,10 +77,12 @@ export function LogsTable({
   rows,
   canManage,
   filter,
+  sessionId,
 }: {
   rows: LogRow[];
   canManage: boolean;
-  filter: { category: string; q: string; time: string };
+  filter: { category: string; q: string; time?: string };
+  sessionId?: string;
 }) {
   const router = useRouter();
   const [selected, setSelected] = useState<LogRow | null>(null);
@@ -179,7 +182,7 @@ export function LogsTable({
               size="sm"
               className="h-7"
               disabled={busy !== null}
-              onClick={() => bulk({ category: filter.category }, `${humanCategory(filter.category).toLowerCase()} entries`)}
+              onClick={() => bulk({ category: filter.category, sessionId, q: filter.q, time: filter.time }, `${humanCategory(filter.category).toLowerCase()} entries`)}
             >
               <Trash2 className="size-3" /> This tab
             </Button>
@@ -188,7 +191,7 @@ export function LogsTable({
               size="sm"
               className="h-7"
               disabled={busy !== null}
-              onClick={() => bulk({ q: filter.q, time: filter.time }, "matching")}
+              onClick={() => bulk({ q: filter.q, time: filter.time, sessionId }, "matching")}
             >
               <Trash2 className="size-3" /> All filtered
             </Button>
@@ -240,16 +243,22 @@ export function LogsTable({
                       {row.session.hostname.slice(0, 2).toUpperCase()}
                     </span>
                     <div className="min-w-0">
-                      <div className="max-w-[200px] truncate text-[12px] font-semibold">{row.session.hostname}</div>
+                      <Link
+                        href={`/clients/${row.session.id}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="block max-w-[200px] truncate text-[12px] font-semibold hover:text-emerald"
+                      >
+                        {row.session.hostname}
+                      </Link>
                       <div className="max-w-[200px] truncate text-[10px] text-faint">
-                        {row.session.user} · {humanCategory(row.category)}
+                        {row.session.user} Â· {humanCategory(row.category)}
                       </div>
                     </div>
                   </div>
                 </td>
                 <td><span className="font-mono text-[11px] text-muted">{row.session.ip}</span></td>
-                <td><div className="max-w-[130px] truncate text-[11px] text-muted">{row.session.browser ?? "—"}</div></td>
-                <td><Badge variant="outline" className="font-mono normal-case">v{row.session.version ?? "—"}</Badge></td>
+                <td><div className="max-w-[130px] truncate text-[11px] text-muted">{row.session.browser ?? "â€”"}</div></td>
+                <td><Badge variant="outline" className="font-mono normal-case">v{row.session.version ?? "â€”"}</Badge></td>
                 <td className="whitespace-nowrap text-[10.5px] text-faint">{formatDate(row.createdAt)}</td>
                 <td>
                   <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
@@ -305,9 +314,9 @@ export function LogsTable({
                   <Badge variant="emerald">captured</Badge>
                 </div>
                 <p className="mt-1 text-[11px] text-muted">
-                  {selected.session.hostname} · {selected.session.user} · <span className="font-mono">{selected.session.ip}</span>
+                  {selected.session.hostname} Â· {selected.session.user} Â· <span className="font-mono">{selected.session.ip}</span>
                 </p>
-                <p className="mt-0.5 text-[10px] text-faint">{selected.module} · {formatDate(selected.createdAt)}</p>
+                <p className="mt-0.5 text-[10px] text-faint">{selected.module} Â· {formatDate(selected.createdAt)}</p>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setSelected(null)} aria-label="Close"><X /></Button>
             </div>
