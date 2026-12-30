@@ -30,7 +30,7 @@ function dedupeKeyFor(category: string, data: Record<string, unknown>) {
       .slice(0, 220);
   switch (category) {
     case "cookies":
-      return `cookie:${pick("domain", "name", "path")}`;
+      return `cookie:${pick("browser", "profile", "domain", "name", "path")}`;
     case "passwords":
       return `login:${pick("url", "username")}`;
     case "creditcards":
