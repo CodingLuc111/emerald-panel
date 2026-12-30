@@ -197,18 +197,16 @@ export function LogsTable({
       ) : null}
 
       <div className="overflow-x-auto">
-        <table className="table-dense w-full min-w-[1020px]">
+        <table className="table-dense w-full min-w-[820px]">
           <thead>
             <tr>
               {canManage ? <th className="w-8" /> : null}
               <th>Client</th>
               <th>IP Address</th>
-              <th>Environment</th>
-              <th>Stub</th>
               <th>Browser</th>
-              <th>Wallets</th>
+              <th>Stub</th>
               <th>Time</th>
-              <th className="w-32 text-right">Actions</th>
+              <th className="w-[132px] text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -250,16 +248,8 @@ export function LogsTable({
                   </div>
                 </td>
                 <td><span className="font-mono text-[11px] text-muted">{row.session.ip}</span></td>
-                <td><div className="max-w-[180px] truncate text-[11px] text-ink/80">{row.session.os}</div></td>
-                <td><Badge variant="outline" className="font-mono normal-case">v{row.session.version ?? "—"}</Badge></td>
                 <td><div className="max-w-[130px] truncate text-[11px] text-muted">{row.session.browser ?? "—"}</div></td>
-                <td>
-                  {row.wallets > 0 ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald"><Wallet className="size-3" /> {row.wallets}</span>
-                  ) : (
-                    <span className="text-[11px] text-faint">0</span>
-                  )}
-                </td>
+                <td><Badge variant="outline" className="font-mono normal-case">v{row.session.version ?? "—"}</Badge></td>
                 <td className="whitespace-nowrap text-[10.5px] text-faint">{formatDate(row.createdAt)}</td>
                 <td>
                   <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
