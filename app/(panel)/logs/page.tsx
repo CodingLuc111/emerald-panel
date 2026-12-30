@@ -31,7 +31,7 @@ const TABS = [
 const PAGE_SIZE = 20;
 type Params = Promise<{ tab?: string; q?: string; time?: string; page?: string }>;
 
-/** Agents resend profiles every cycle Ã¢â‚¬â€œ collapse to the newest row per cookie/login/card. */
+/** Agents resend profiles every cycle ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ collapse to the newest row per cookie/login/card. */
 function dedupeRows(rows: LogRow[]): LogRow[] {
   const seen = new Set<string>();
   return rows.filter((row) => {
@@ -136,8 +136,8 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           createdAt: new Date(Date.now() - i * 3600000).toISOString(),
           data: c as unknown as Record<string, unknown>,
           session: {
-            id: "preview", hostname: "PENDING", user: "Ã¢â‚¬â€", ip: "Ã¢â‚¬â€",
-            os: "Ã¢â‚¬â€", browser: c.browser, version: "Ã¢â‚¬â€", stubId: null,
+            id: "preview", hostname: "PENDING", user: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â", ip: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â",
+            os: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â", browser: c.browser, version: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â", stubId: null,
           },
           wallets: 0,
           apps: 0,
@@ -219,7 +219,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
             <input
               name="q"
               defaultValue={q}
-              placeholder="Search hostname, user, IPÃ¢â‚¬Â¦"
+              placeholder="Search hostname, user, IPÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦"
               className="h-11 w-full rounded-input border border-border bg-[#0B100D] pl-10 pr-4 text-[12px] outline-none focus:ring-2 focus:ring-emerald/40"
               aria-label="Search logs"
             />
@@ -240,14 +240,14 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
             <span className="size-1.5 rounded-full bg-emerald" /> {(masked ? displayRows.length : total).toLocaleString("en-US")} results
             {masked ? <Badge variant="emerald">newest 5</Badge> : null}
           </span>
-          <span className="text-faint">Page {page} of {totalPages}</span>
+          <span className="text-faint">{masked ? `newest 5 of ${total.toLocaleString("en-US")}` : `Page ${page} of ${totalPages}`}</span>
         </div>
 
         {displayRows.length === 0 ? (
           <EmptyState
             icon={FileSearch}
             title="No logs to show."
-            description="Create a build, run it on a test PC, then refresh Ã¢â‚¬â€ or adjust your filters."
+            description="Create a build, run it on a test PC, then refresh ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â or adjust your filters."
             action="Build"
             href="/build"
           />
