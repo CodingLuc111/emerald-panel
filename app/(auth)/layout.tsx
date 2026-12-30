@@ -1,8 +1,23 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { db } from "@/lib/db";
 import { Activity, ArrowUpRight, Globe2, LockKeyhole, ShieldCheck, Zap } from "lucide-react";
 
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export const dynamic = "force-dynamic";
+
+/** Split-screen auth shell. The left side mirrors the real fleet instead of a static mock. */
+export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+  const [users, sessions, online, recent] = await Promise.all([
+    db.user.count(),
+    db.session.count(),
+    db.session.count({ where: { online: true, lastSeen: { gte: new Date(Date.now() - 120000) } } }),
+    db.session.findMany({
+      orderBy: { lastSeen: "desc" },
+      take: 2,
+      select: { hostname: true, user: true, geo: true },
+    }),
+  ]);
+
   return (
     <div className="relative grid min-h-screen grid-cols-1 lg:grid-cols-[1.08fr_1fr]">
       <div className="relative hidden overflow-hidden border-r border-border bg-[#070A08] p-10 lg:flex lg:flex-col lg:justify-between">
@@ -23,14 +38,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </span>
           </Link>
           <span className="flex items-center gap-1.5 rounded-full border border-emerald/20 bg-emerald/[0.05] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wider text-emerald">
-            <span className="size-1.5 rounded-full bg-emerald live-dot" /> All systems live
+            <span className="size-1.5 rounded-full bg-emerald live-dot" /> {online} live
           </span>
         </div>
 
         <div className="relative max-w-md py-10">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-[#0C120F] px-3 py-1.5 text-[9.5px] font-medium text-muted">
             <ShieldCheck className="size-3 text-emerald" />
-            Trusted by 1,842 operators
+            {users} operator{users === 1 ? "" : "s"}
             <span className="h-3 w-px bg-border" />
             <span className="text-emerald">v1.5.7</span>
           </div>
@@ -52,7 +67,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               <span className="size-1.5 rounded-full bg-[#3A352A]" />
               <span className="size-1.5 rounded-full bg-[#2A3A2E]" />
               <span className="ml-2 flex items-center gap-1.5 text-[9px] text-faint">
-                <LockKeyhole className="size-2.5" /> emerald.panel/dashboard
+                <LockKeyhole className="size-2.5" /> panel/dashboard
               </span>
               <span className="ml-auto flex items-center gap-1 text-[8.5px] text-emerald">
                 <span className="size-1 rounded-full bg-emerald" /> live
@@ -62,10 +77,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-[9px] uppercase tracking-[0.12em] text-faint">Session volume</div>
-                  <div className="mt-1 text-[21px] font-semibold">24,891</div>
+                  <div className="mt-1 text-[21px] font-semibold">
+                    {sessions.toLocaleString("en-US")}
+                  </div>
                 </div>
                 <span className="rounded-md border border-emerald/20 bg-emerald/[0.06] px-2 py-1 text-[9px] text-emerald">
-                  +18.4% today
+                  {online} online
                 </span>
               </div>
               <div className="mt-4 flex h-24 items-end gap-1.5">
@@ -78,26 +95,31 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 ))}
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                {[
-                  ["DESKTOP-RTX4090", "marcus · Hamburg, DE", true],
-                  ["LAPTOP-7H2K9Q", "sophie · Vienna, AT", true],
-                ].map(([host, meta, online]) => (
-                  <div key={String(host)} className="rounded-lg border border-border bg-[#0C110E] p-2">
-                    <div className="flex items-center gap-1.5">
-                      <span className={`size-1 rounded-full ${online ? "bg-emerald" : "bg-faint"}`} />
-                      <span className="truncate text-[9px] font-semibold">{host}</span>
+                {(recent.length ? recent : [{ hostname: "no sessions yet", user: "—", geo: null }]).map(
+                  (row) => (
+                    <div
+                      key={row.hostname}
+                      className="rounded-lg border border-border bg-[#0C110E] p-2"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span className="size-1 rounded-full bg-emerald" />
+                        <span className="truncate text-[9px] font-semibold">{row.hostname}</span>
+                      </div>
+                      <div className="mt-0.5 truncate text-[8px] text-faint">
+                        {row.user}
+                        {row.geo ? ` · ${row.geo}` : ""}
+                      </div>
                     </div>
-                    <div className="mt-0.5 truncate text-[8px] text-faint">{meta}</div>
-                  </div>
-                ))}
+                  ),
+                )}
               </div>
             </div>
           </div>
 
           <div className="mt-6 flex items-center gap-5 text-[9.5px] text-faint">
-            <span className="flex items-center gap-1.5"><Zap className="size-3 text-emerald" /> 12 ms socket</span>
-            <span className="flex items-center gap-1.5"><Globe2 className="size-3 text-emerald" /> 140 countries</span>
-            <span className="flex items-center gap-1.5"><Activity className="size-3 text-emerald" /> 99.98% uptime</span>
+            <span className="flex items-center gap-1.5"><Zap className="size-3 text-emerald" /> 30 s command timeout</span>
+            <span className="flex items-center gap-1.5"><Globe2 className="size-3 text-emerald" /> IP logged</span>
+            <span className="flex items-center gap-1.5"><Activity className="size-3 text-emerald" /> live socket</span>
           </div>
         </div>
 
@@ -123,4 +145,3 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     </div>
   );
 }
-
