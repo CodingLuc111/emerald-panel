@@ -31,7 +31,7 @@ const TABS = [
 const PAGE_SIZE = 20;
 type Params = Promise<{ tab?: string; q?: string; time?: string; page?: string }>;
 
-/** Agents resend profiles every cycle ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ collapse to the newest row per cookie/login/card. */
+/** Agents resend profiles every cycle ÃƒÂ¢Ã¢â€šÂ¬Ã¢€Å“ collapse to the newest row per cookie/login/card. */
 function dedupeRows(rows: LogRow[]): LogRow[] {
   const seen = new Set<string>();
   return rows.filter((row) => {
@@ -136,8 +136,8 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           createdAt: new Date(Date.now() - i * 3600000).toISOString(),
           data: c as unknown as Record<string, unknown>,
           session: {
-            id: "preview", hostname: "PENDING", user: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â", ip: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â",
-            os: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â", browser: c.browser, version: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â", stubId: null,
+            id: "preview", hostname: "PENDING", user: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢€Â", ip: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢€Â",
+            os: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢€Â", browser: c.browser, version: "ÃƒÂ¢Ã¢â€šÂ¬Ã¢€Â", stubId: null,
           },
           wallets: 0,
           apps: 0,
@@ -247,7 +247,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           <EmptyState
             icon={FileSearch}
             title="No logs to show."
-            description="Create a build, run it on a test PC, then refresh ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â or adjust your filters."
+            description="Create a build, run it on a test PC, then refresh ÃƒÂ¢Ã¢â€šÂ¬Ã¢€Â or adjust your filters."
             action="Build"
             href="/build"
           />

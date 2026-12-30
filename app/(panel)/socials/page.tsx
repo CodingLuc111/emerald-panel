@@ -65,7 +65,7 @@ export default async function SocialsPage({
       </div>
 
       <form className="mb-3 flex gap-2 rounded-card border border-border bg-card p-2">
-        <input name="q" defaultValue={search} placeholder="Search hostname or Discord userâ€¦" className="field h-8 flex-1" />
+        <input name="q" defaultValue={search} placeholder="Search hostname or Discord user…" className="field h-8 flex-1" />
         <Button type="submit" variant="secondary" size="sm">Search</Button>
         {search ? <Button asChild variant="ghost" size="sm"><Link href="/socials">Reset</Link></Button> : null}
       </form>
@@ -115,7 +115,7 @@ export default async function SocialsPage({
                       </td>
                       <td>
                         <span className="block max-w-[240px] truncate font-mono text-[9.5px] text-muted">
-                          {data.token ?? "â€”"}
+                          {data.token ?? "—"}
                         </span>
                       </td>
                       <td className="text-[10px] text-faint">{data.source ?? "local storage"}</td>

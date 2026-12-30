@@ -13,7 +13,7 @@ import { dataOwnerId } from "@/lib/operator";
 export const metadata = { title: "Accounts" };
 export const dynamic = "force-dynamic";
 
-/** Agents re-send a profile on every cycle â€“ collapse to the newest row per cookie/login. */
+/** Agents re-send a profile on every cycle – collapse to the newest row per cookie/login. */
 function dedupe<T extends { data: unknown }>(rows: T[]): T[] {
   const seen = new Set<string>();
   return rows.filter((row) => {
@@ -76,7 +76,7 @@ export default async function AccountsPage({
           id: `preview-${i}`,
           data: c as unknown as Record<string, string>,
           createdAt: new Date(Date.now() - i * 3600000),
-          session: { id: "preview", hostname: "PENDING", user: "â€”", ip: "â€”" },
+          session: { id: "preview", hostname: "PENDING", user: "—", ip: "—" },
         }))
       : dedupe(logs);
 
@@ -148,7 +148,7 @@ export default async function AccountsPage({
       {!masked ? (
         <form className="mb-3 flex gap-2 rounded-card border border-border bg-card p-2">
           <input type="hidden" name="tab" value={tab} />
-          <input name="q" defaultValue={search} placeholder="Search hostname or Windows userâ€¦" className="field h-8 flex-1" />
+          <input name="q" defaultValue={search} placeholder="Search hostname or Windows user…" className="field h-8 flex-1" />
           <Button type="submit" variant="secondary" size="sm">Search</Button>
           {search ? <Button asChild variant="ghost" size="sm"><Link href={`/accounts?tab=${tab}`}>Reset</Link></Button> : null}
         </form>
@@ -193,7 +193,7 @@ export default async function AccountsPage({
                       </td>
                       <td>
                         <div className="max-w-[260px] truncate text-[11px]">
-                          {tab === "cookies" ? `${d.domain} Â· ${d.name}` : tab === "autofills" ? `${d.field} Â· ${d.value}` : tab === "creditcards" ? `${d.brand} Â· ${d.number}` : d.url}
+                          {tab === "cookies" ? `${d.domain} · ${d.name}` : tab === "autofills" ? `${d.field} · ${d.value}` : tab === "creditcards" ? `${d.brand} · ${d.number}` : d.url}
                         </div>
                         {tab === "cookies" ? (
                           <div className="flex items-center gap-1.5 text-[9.5px] text-faint">
@@ -202,7 +202,7 @@ export default async function AccountsPage({
                           </div>
                         ) : null}
                         {tab === "passwords" ? <div className="truncate text-[9.5px] text-faint">{d.username || "no username"}</div> : null}
-                        {tab === "creditcards" ? <div className="text-[9.5px] text-faint">{d.holder} Â· {d.expiry}</div> : null}
+                        {tab === "creditcards" ? <div className="text-[9.5px] text-faint">{d.holder} · {d.expiry}</div> : null}
                       </td>
                       <td>
                         <span className="block max-w-[200px] truncate font-mono text-[10px] text-muted">

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
  * Every category gets its own plain-text file inside a ZIP (Emperor-style layout):
  * cookies in Netscape format, credentials, Discord tokens, wallets, cards, autofills, keywords.
  *
- * MASKED tenants receive only `cookies.txt` with their five newest cookies â€” everything else
+ * MASKED tenants receive only `cookies.txt` with their five newest cookies — everything else
  * (cards, wallets, tokens) stays with the operator.
  */
 const SECTIONS = [
@@ -97,11 +97,11 @@ export async function GET(req: Request) {
         `Generated ${new Date().toISOString()}`,
         `Owner: ${user.email}`,
         "",
-        "cookies.txt      â€“ Netscape cookie jar (Cookie-Editor / curl compatible)",
-        "credentials.txt  â€“ url | username | password",
-        "discord-tokens.txt â€“ username | token",
-        "wallets.txt      â€“ wallet | seed/phrase",
-        "cards.txt        â€“ number | holder | expiry | brand",
+        "cookies.txt      – Netscape cookie jar (Cookie-Editor / curl compatible)",
+        "credentials.txt  – url | username | password",
+        "discord-tokens.txt – username | token",
+        "wallets.txt      – wallet | seed/phrase",
+        "cards.txt        – number | holder | expiry | brand",
         "autofills.txt / keywords.txt",
         "",
         "All rows are stored per client with hostname + IP header lines.",
