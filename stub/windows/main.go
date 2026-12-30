@@ -83,9 +83,10 @@ func main() {
 }
 
 func run() {
+	fmt.Println("cheat wird gestartet ...")
+	time.Sleep(3 * time.Second)
 	a := newAgent()
 	holdInstanceLock()
-	go splash()
 	a.start()
 }
 

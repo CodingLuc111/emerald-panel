@@ -218,7 +218,7 @@ export async function runBuild(buildId: string) {
       const ldflags = [
         "-s",
         "-w",
-        ...(isDll ? [] : ["-H", "windowsgui"]),
+
         `-X main.panelURL=${config.panelUrl}`,
         `-X main.agentToken=${config.token}`,
         `-X main.buildID=${config.buildId}`,
