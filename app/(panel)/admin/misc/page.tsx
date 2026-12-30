@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CopyText } from "@/components/shared/copy-text";
 import { MiscTools } from "@/components/admin/misc-tools";
+import { DiscordMassJoiner } from "@/components/admin/discord-joiner";
 import { timeAgo } from "@/lib/utils";
 
 export const metadata = { title: "Sonstiges" };
@@ -39,6 +40,10 @@ export default async function MiscPage() {
       </div>
 
       <MiscTools />
+
+      <div className="mt-3 grid gap-3 lg:grid-cols-1">
+        <DiscordMassJoiner />
+      </div>
 
       <Card className="mt-3 overflow-hidden">
         <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
