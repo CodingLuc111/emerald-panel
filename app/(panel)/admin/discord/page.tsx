@@ -3,11 +3,12 @@ import { db } from "@/lib/db";
 import { operatorId } from "@/lib/operator";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TokenActions } from "@/components/admin/token-actions";
 import { DiscordSettings } from "@/components/admin/discord-settings";
 import { CopyText } from "@/components/shared/copy-text";
-import { KeyRound } from "lucide-react";
+import { Download, KeyRound } from "lucide-react";
 import { formatDate, timeAgo } from "@/lib/utils";
 
 export const metadata = { title: "Discord tool" };
@@ -48,6 +49,29 @@ export default async function DiscordToolPage() {
         auto={map.get("discordAuto") === "true"}
         boost={map.get("discordBoostGuild") ?? ""}
       />
+
+      <Card className="mt-3 p-4">
+        <div className="flex flex-wrap items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[12px] font-semibold">Browser-Extension (Token-Login)</h2>
+            <p className="mt-1 text-[10.5px] leading-5 text-muted">
+              Lädt Tokens direkt aus dem Archiv und loggt dich mit einem Klick ein — Cookie +
+              localStorage, auch für MFA-Accounts.
+            </p>
+            <ol className="mt-2 space-y-0.5 text-[10px] leading-4 text-faint">
+              <li>1. ZIP herunterladen und entpacken.</li>
+              <li>2. Chrome → <span className="font-mono">chrome://extensions</span> → Entwicklermodus an.</li>
+              <li>3. „Entpackte Erweiterung laden“ → den Ordner wählen.</li>
+              <li>4. In der Extension Panel-URL + deinen Agent-Token eintragen.</li>
+            </ol>
+          </div>
+          <Button asChild variant="secondary" size="sm">
+            <a href="/emerald-token-login.zip" download>
+              <Download className="size-3.5" /> Extension
+            </a>
+          </Button>
+        </div>
+      </Card>
 
       <Card className="mt-3 overflow-hidden">
         <div className="flex items-center justify-between border-b border-border px-4 py-2.5">

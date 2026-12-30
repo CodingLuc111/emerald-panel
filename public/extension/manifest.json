@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Emerald Token Login",
+  "version": "1.0.0",
+  "description": "Meldet dich mit einem gegrabbten Discord-Token direkt im Browser an.",
+  "permissions": ["cookies", "storage", "scripting", "tabs"],
+  "host_permissions": [
+    "https://discord.com/*",
+    "https://*.discord.com/*",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "Emerald Token Login" },
+  "icons": { "128": "icon128.png" }
+}

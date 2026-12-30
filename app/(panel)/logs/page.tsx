@@ -294,7 +294,11 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
             <span className="size-1.5 rounded-full bg-emerald" /> {(masked ? displayRows.length : total).toLocaleString("en-US")} results
             {masked ? <Badge variant="emerald">newest 5</Badge> : null}
           </span>
-          <span className="text-faint">{masked ? `newest 5 of ${total.toLocaleString("en-US")}` : `Page ${page} of ${totalPages}`}</span>
+          <span className="text-faint">
+            {masked
+              ? "newest 5 of " + total.toLocaleString("en-US")
+              : "Page " + page + " of " + totalPages}
+          </span>
         </div>
 
         {displayRows.length === 0 ? (

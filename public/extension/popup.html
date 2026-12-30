@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        width: 320px;
+        margin: 0;
+        padding: 12px;
+        background: #0a0c0b;
+        color: #e7f5ee;
+        font: 12px/1.5 "Inter", system-ui, sans-serif;
+      }
+      h1 { font-size: 12px; margin: 0 0 8px; letter-spacing: .1em; text-transform: uppercase; color: #7e9087; }
+      label { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: .12em; color: #7e9087; margin: 8px 0 3px; }
+      input, textarea, select {
+        width: 100%;
+        padding: 7px 9px;
+        border: 1px solid #1e2a24;
+        border-radius: 8px;
+        background: #111614;
+        color: #e7f5ee;
+        font: inherit;
+      }
+      textarea { height: 62px; font-family: ui-monospace, monospace; font-size: 10px; resize: vertical; }
+      button {
+        width: 100%;
+        margin-top: 8px;
+        padding: 9px;
+        border: 0;
+        border-radius: 8px;
+        background: #34d399;
+        color: #04120c;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button.ghost { background: #111614; color: #e7f5ee; border: 1px solid #1e2a24; font-weight: 500; }
+      #status { margin-top: 8px; font-size: 10.5px; color: #7e9087; min-height: 15px; }
+      .ok { color: #34d399; }
+      .err { color: #ef4444; }
+      .row { display: flex; gap: 6px; }
+      .row > * { flex: 1; }
+    </style>
+  </head>
+  <body>
+    <h1>Emerald · Token Login</h1>
+
+    <label for="panel">Panel-URL</label>
+    <input id="panel" placeholder="https://deine-domain.de" />
+
+    <label for="key">Agent-Token (Panel → Account)</label>
+    <input id="key" placeholder="cxxxxxxxxxxxxxxxxxxxx" />
+
+    <button class="ghost" id="load">Tokens laden</button>
+
+    <label for="list">Gefundene Accounts</label>
+    <select id="list"><option value="">— erst laden —</option></select>
+
+    <label for="token">Token</label>
+    <textarea id="token" spellcheck="false" placeholder="Hier einfügen oder oben auswählen"></textarea>
+
+    <div class="row">
+      <button id="login">Einloggen</button>
+      <button class="ghost" id="save" style="max-width:90px">Merken</button>
+    </div>
+    <div id="status"></div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

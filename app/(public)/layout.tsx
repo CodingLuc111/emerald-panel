@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { BRAND, IMPRINT } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "Emerald Driver — free Windows optimizer",
+  title: "Emerald Driver â€” free Windows optimizer",
   description:
     "Free Windows driver and optimizer with audio profiles, latency tuning and unlocked overlays. One installer, no account required.",
 };
@@ -30,6 +30,7 @@ export default async function PublicLayout({ children }: { children: React.React
           <nav className="hidden items-center gap-5 text-[11.5px] text-muted md:flex">
             <Link href="/#features" className="hover:text-ink">Features</Link>
             <Link href="/#compare" className="hover:text-ink">Compare</Link>
+            <Link href="/pricing" className="hover:text-ink">Preise</Link>
             <Link href="/#faq" className="hover:text-ink">FAQ</Link>
           </nav>
           <div className="ml-auto flex items-center gap-2">
@@ -81,13 +82,14 @@ export default async function PublicLayout({ children }: { children: React.React
               <Link href="/#features" className="hover:text-ink">Features</Link>
               <Link href="/register" className="hover:text-ink">Create account</Link>
               <Link href="/login" className="hover:text-ink">Sign in</Link>
-              <Link href="/#faq" className="hover:text-ink">FAQ</Link>
+              <Link href="/pricing" className="hover:text-ink">Preise</Link>
+            <Link href="/#faq" className="hover:text-ink">FAQ</Link>
               <span className="flex items-center gap-1">Status <span className="size-1.5 rounded-full bg-emerald" /></span>
               <span className="flex items-center gap-1"><Code2 className="size-3" /> Source</span>
             </div>
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4 text-[9px] text-faint">
-            <span>© {new Date().getFullYear()} {IMPRINT}. Not affiliated with any vendor named above.</span>
+            <span>Â© {new Date().getFullYear()} {IMPRINT}. Not affiliated with any vendor named above.</span>
             <span className="flex items-center gap-3">
               <span>Privacy</span><span>Terms</span><span>DMCA</span><span>v1.5.7</span>
             </span>
