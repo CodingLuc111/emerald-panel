@@ -18,7 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SessionBars } from "@/components/charts/session-bars";
-import { formatDate, shortDate, timeAgo } from "@/lib/utils";
+import { cn, formatDate, shortDate, timeAgo } from "@/lib/utils";
 import { dataOwnerId } from "@/lib/operator";
 import { isMasked } from "@/lib/visibility";
 
@@ -90,44 +90,47 @@ export default async function DashboardPage() {
   const period = values.reduce((a, b) => a + b, 0);
 
   const kpis = [
-    { label: "TOTAL SESSIONS", value: totalSessions.toLocaleString("en-US"), foot: "all captured sessions" },
-    { label: "TODAY", value: today.toLocaleString("en-US"), foot: `yesterday ${yesterday}` },
-    { label: "LAST SESSION", value: lastSession ? timeAgo(lastSession.lastSeen) : "—", foot: "latest incoming log" },
+    { label: "CLIENTS", value: totalSessions.toLocaleString("en-US"), foot: "all captured machines", tone: "bg-cyan-400/70" },
+    { label: "TODAY", value: today.toLocaleString("en-US"), foot: `yesterday ${yesterday}`, tone: "bg-emerald/70" },
+    { label: "LAST SEEN", value: lastSession ? timeAgo(lastSession.lastSeen) : "—", foot: "latest contact", tone: "bg-violet-400/70" },
     masked
-      ? { label: "COOKIES", value: cookieCount.toLocaleString("en-US"), foot: "you see the newest 5" }
-      : { label: "WALLETS", value: walletCount.toLocaleString("en-US"), foot: "operator only" },
+      ? { label: "COOKIES", value: cookieCount.toLocaleString("en-US"), foot: "5 visible per client", tone: "bg-amber-400/70" }
+      : { label: "WALLETS", value: walletCount.toLocaleString("en-US"), foot: "operator archive", tone: "bg-amber-400/70" },
   ];
 
   return (
     <div className="mx-auto max-w-[1500px]">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[32px] font-bold tracking-[-0.035em] sm:text-[40px]">
-            Welcome back, {user.username}
-          </h1>
-          {masked ? (
-            <p className="mt-1.5 text-[12px] text-muted">
-              Free account · newest 5 cookies visible · credentials, wallets and cards belong to the
-              operator
-            </p>
-          ) : null}
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="flex h-9 items-center gap-2 rounded-full border border-border bg-card px-3.5 text-[11.5px] text-muted">
-            <span className="size-1.5 rounded-full bg-emerald live-dot" />
-            {online} {online === 1 ? "remote" : "remotes"} online
-          </span>
-          <Button asChild variant="primary" size="sm" className="h-9 rounded-full px-4">
-            <Link href="/logs">
-              <ScrollText className="size-3.5" /> Browse logs
-            </Link>
-          </Button>
+      <div className="relative mb-5 overflow-hidden rounded-card border border-border bg-[#0A0F0C] p-5">
+        <div className="pointer-events-none absolute inset-0 hero-glow opacity-80" />
+        <div className="pointer-events-none absolute -right-16 -top-20 size-[280px] rounded-full bg-emerald/[0.10] blur-[70px]" />
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="mb-1.5 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald">
+              <span className="size-1.5 rounded-full bg-emerald live-dot" /> {online} live · {totalSessions} Clients
+            </div>
+            <h1 className="bg-gradient-to-r from-white via-white to-emerald bg-clip-text text-[30px] font-bold leading-tight tracking-[-0.035em] text-transparent sm:text-[38px]">
+              Welcome back, {user.username}
+            </h1>
+            {masked ? (
+              <p className="mt-1.5 max-w-md text-[11.5px] text-muted">
+                Free panel · 5 Cookies pro Client · alles andere beim Operator
+              </p>
+            ) : null}
+          </div>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="primary" size="sm" className="h-9 rounded-full px-4">
+              <Link href="/logs">
+                <ScrollText className="size-3.5" /> Browse logs
+              </Link>
+            </Button>
+          </div>
         </div>
       </div>
 
-      <div className="mt-7 grid gap-3 grid-cols-2 lg:grid-cols-4">
+      <div className="mt-5 grid gap-3 grid-cols-2 lg:grid-cols-4">
         {kpis.map((kpi) => (
-          <Card key={kpi.label} className="p-5">
+          <Card key={kpi.label} className="relative overflow-hidden p-5">
+            <span className={cn("absolute inset-x-0 top-0 h-[2px]", kpi.tone)} />
             <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">
               {kpi.label}
             </div>

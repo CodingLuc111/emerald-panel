@@ -18,14 +18,14 @@ export const metadata = { title: "Session Logs" };
 export const dynamic = "force-dynamic";
 
 const TABS = [
-  { key: "hits", label: "Hits", icon: LayoutGrid },
-  { key: "discord", label: "Discord Tokens", icon: KeyRound },
-  { key: "passwords", label: "Passwords", icon: KeyRound },
-  { key: "wallets", label: "Wallets", icon: Wallet },
-  { key: "cookies", label: "Cookies", icon: Cookie },
-  { key: "autofills", label: "Autofills", icon: FormInput },
-  { key: "creditcards", label: "Credit Cards", icon: CreditCard },
-  { key: "keywords", label: "Keywords", icon: ScrollText },
+  { key: "hits", label: "Hits", icon: LayoutGrid, tone: "text-cyan-300" },
+  { key: "discord", label: "Discord", icon: KeyRound, tone: "text-violet-300" },
+  { key: "passwords", label: "Passwords", icon: KeyRound, tone: "text-rose-300" },
+  { key: "wallets", label: "Wallets", icon: Wallet, tone: "text-amber-300" },
+  { key: "cookies", label: "Cookies", icon: Cookie, tone: "text-emerald" },
+  { key: "autofills", label: "Autofills", icon: FormInput, tone: "text-sky-300" },
+  { key: "creditcards", label: "Cards", icon: CreditCard, tone: "text-orange-300" },
+  { key: "keywords", label: "Keywords", icon: ScrollText, tone: "text-teal-300" },
 ] as const;
 
 const PAGE_SIZE = 20;
@@ -205,7 +205,9 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">
             Captured data
           </div>
-          <h1 className="text-[28px] font-bold tracking-[-0.035em] sm:text-[34px]">Logs</h1>
+            <h1 className="bg-gradient-to-r from-white via-white to-emerald bg-clip-text text-[28px] font-bold tracking-[-0.035em] text-transparent sm:text-[34px]">
+              Logs
+            </h1>
           <p className="mt-1 text-[11.5px] text-muted">
             {masked
               ? "Deine 5 neuesten Cookies pro Client."
@@ -248,14 +250,14 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
               className={cn(
                 "flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[11.5px] font-medium transition-colors",
                 active
-                  ? "border-emerald/35 bg-emerald/10 text-emerald"
-                  : "border-border bg-card text-muted hover:border-[#2B3B33] hover:text-ink",
+                  ? "border-white/15 bg-white/[0.07] text-ink"
+                  : "border-border bg-card text-muted hover:border-white/15 hover:text-ink",
                 locked && "opacity-70",
               )}
             >
-              <t.icon className="size-3.5" />
+              <t.icon className={cn("size-3.5", active ? t.tone : "text-faint")} />
               {t.label}
-              <span className={cn("rounded-full px-1.5 py-0.5 text-[9px] font-semibold", active ? "bg-emerald/15 text-emerald" : "bg-[#18211C] text-faint")}>
+              <span className={cn("rounded-full px-1.5 py-0.5 text-[9px] font-semibold", active ? "bg-white/10 text-ink" : "bg-[#18211C] text-faint")}>
                 {locked ? <Lock className="size-2" /> : (counts.get(t.key) ?? 0)}
               </span>
             </Link>
