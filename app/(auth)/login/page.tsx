@@ -43,7 +43,7 @@ export default async function LoginPage({
         <span className="font-mono">{ip}</span>
       </div>
       <p className="mt-4 text-center text-[10px] leading-4 text-faint">
-        Protected by Auth.js Â· HttpOnly session cookie Â· version-stamped invalidation
+        Protected by Auth.js · HttpOnly session cookie · version-stamped invalidation
       </p>
     </>
   );
