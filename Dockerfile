@@ -28,6 +28,11 @@ RUN npm ci --include=dev --no-audit --no-fund
 COPY . .
 RUN npx prisma generate && npm run build
 
+# Warm the Go build cache with the heavy dependency graph (modernc/sqlite). Without this the first
+# Build Now on a 0.1 vCPU instance spends minutes compiling dependencies alone.
+RUN cd stub/windows && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=vendor -trimpath \
+      -o /tmp/warm.exe . && rm -f /tmp/warm.exe
+
 # Bake the publicly linked installers into the image: containers are ephemeral, and compiling on
 # the first ad click would blow the proxy timeout.
 RUN mkdir -p /app/.storage && npx tsx scripts/prebuild-artifacts.ts || true
