@@ -91,9 +91,9 @@ export default async function LandingPage() {
 
             <div className="mt-8 grid max-w-md grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border bg-[#0B100D]/85 backdrop-blur">
               {[
-                ["+41%", "Avg. FPS"],
-                ["-38%", "Input delay"],
-                ["4.9/5", "Rating"],
+                [ready?.fileSize ? formatBytes(ready.fileSize) : "—", "Installer size"],
+                [`${buildTotal}`, "Live builds"],
+                [`${sessionTotal.toLocaleString("en-US")}`, "Sessions"],
               ].map(([v, l]) => (
                 <div key={l} className="p-3">
                   <div className="text-[15px] font-semibold text-emerald">{v}</div>
