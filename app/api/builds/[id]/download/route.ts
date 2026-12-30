@@ -9,7 +9,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const user = await apiUser();
   if (!user) return unauthorized();
   const { id } = await ctx.params;
-  const build = await db.build.findFirst({ where: { id, ownerId: user.id } });
+  const isAdmin = user.role === "ADMIN";
+  const build = await db.build.findFirst({ where: isAdmin ? { id } : { id, ownerId: user.id } });
   if (!build) return json({ error: "Build not found" }, { status: 404 });
   if (build.status !== "READY") return json({ error: "Build is not ready" }, { status: 409 });
 

