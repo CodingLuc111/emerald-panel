@@ -200,22 +200,34 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
 
   return (
     <div className="mx-auto max-w-[1500px]">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-[32px] font-bold tracking-[-0.035em] sm:text-[40px]">Session Logs</h1>
-        <div className="flex items-center gap-2">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">
+            Captured data
+          </div>
+          <h1 className="text-[28px] font-bold tracking-[-0.035em] sm:text-[34px]">Logs</h1>
+          <p className="mt-1 text-[11.5px] text-muted">
+            {masked
+              ? "Deine 5 neuesten Cookies pro Client."
+              : `${total.toLocaleString("en-US")} Treffer · ${counts.get("cookies") ?? 0} Cookies gesamt`}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
           <Button asChild variant="primary" size="sm">
             <a href={`/api/export/all${q ? `?q=${encodeURIComponent(q)}` : ""}`}>
-              <Download className="size-3.5" /> {masked ? "Cookies" : "Download all"}
+              <Download className="size-3.5" /> {masked ? "Cookies" : "Archiv"}
             </a>
           </Button>
           <Button asChild variant="secondary" size="sm">
             <a href="/api/cookies/export">
-              <Cookie className="size-3.5" /> Cookie jar
+              <Cookie className="size-3.5" /> Jar
             </a>
           </Button>
           <Button asChild variant="secondary" size="sm">
-            <a href={`/api/logs/export?tab=${tab}&format=csv${q ? `&q=${encodeURIComponent(q)}` : ""}${time !== "all" ? `&time=${time}` : ""}`}>
-              <Download className="size-3.5" /> CSV
+            <a
+              href={`/api/logs/export?tab=${tab}&format=csv${q ? `&q=${encodeURIComponent(q)}` : ""}${time !== "all" ? `&time=${time}` : ""}`}
+            >
+              CSV
             </a>
           </Button>
           <Button asChild variant="secondary" size="sm">
