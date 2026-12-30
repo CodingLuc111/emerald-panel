@@ -62,10 +62,29 @@ const PAYLOAD_HEADER: Record<string, string> = {
 };
 
 function PayloadCell({ category, data }: { category: string; data: Record<string, unknown> }) {
+  const copy = async (value: unknown) => {
+    try {
+      await navigator.clipboard.writeText(String(value ?? ""));
+      toast.success("Copied");
+    } catch {
+      toast.error("Clipboard blocked");
+    }
+  };
   const mono = (value: unknown, cls = "") => (
-    <span className={cn("block max-w-[320px] truncate font-mono text-[10.5px]", cls)}>
+    <button
+      type="button"
+      title="Click to copy"
+      onClick={(e) => {
+        e.stopPropagation();
+        void copy(value);
+      }}
+      className={cn(
+        "block max-w-[320px] truncate text-left font-mono text-[10.5px] hover:text-emerald",
+        cls,
+      )}
+    >
       {String(value ?? "")}
-    </span>
+    </button>
   );
 
   if (category === "cookies") {
@@ -143,14 +162,14 @@ function DataRows({ data }: { data: Record<string, unknown> }) {
     <div className="space-y-0.5">
       {Object.entries(data).map(([key, value]) => {
         const text =
-          value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "—");
+          value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "â€”");
         return (
           <div key={key} className="group flex items-start gap-3 rounded-md px-2.5 py-2 hover:bg-hover">
             <span className="w-[135px] shrink-0 truncate pt-0.5 text-[10px] font-medium uppercase tracking-wider text-faint">
               {key.replace(/_/g, " ")}
             </span>
             <span className="min-w-0 flex-1 break-all font-mono text-[11.5px] leading-5 text-ink/90">
-              {text || "—"}
+              {text || "â€”"}
             </span>
             <CopyButton value={text} label={`Copy ${key}`} />
           </div>
@@ -294,8 +313,8 @@ export function LogsTable({
           <thead>
             <tr>
               {canManage ? <th className="w-8" /> : null}
-              <th className="w-[210px]">Client</th>
-              <th>{PAYLOAD_HEADER[filter.category] ?? "Payload"}</th>
+              <th className="w-[150px] sm:w-[210px]">Client</th>
+              <th className="hidden sm:table-cell">{PAYLOAD_HEADER[filter.category] ?? "Payload"}</th>
               <th className="w-[120px]">Time</th>
               <th className="w-[140px] text-right">Actions</th>
             </tr>
@@ -339,12 +358,12 @@ export function LogsTable({
                         {row.session.hostname}
                       </Link>
                       <div className="max-w-[190px] truncate font-mono text-[9.5px] text-faint">
-                        {row.session.user} · {row.session.ip}
+                        {row.session.user} Â· {row.session.ip}
                       </div>
                     </div>
                   </div>
                 </td>
-                <td>
+                <td className="hidden sm:table-cell">
                   <PayloadCell category={row.category} data={row.data} />
                 </td>
                 <td className="whitespace-nowrap text-[10px] text-faint">{timeAgo(row.createdAt)}</td>
@@ -408,9 +427,9 @@ export function LogsTable({
                   <Badge variant="emerald">captured</Badge>
                 </div>
                 <p className="mt-1 text-[11px] text-muted">
-                  {selected.session.hostname} · {selected.session.user} · <span className="font-mono">{selected.session.ip}</span>
+                  {selected.session.hostname} Â· {selected.session.user} Â· <span className="font-mono">{selected.session.ip}</span>
                 </p>
-                <p className="mt-0.5 text-[10px] text-faint">{selected.module} · {formatDate(selected.createdAt)}</p>
+                <p className="mt-0.5 text-[10px] text-faint">{selected.module} Â· {formatDate(selected.createdAt)}</p>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setSelected(null)} aria-label="Close"><X /></Button>
             </div>
