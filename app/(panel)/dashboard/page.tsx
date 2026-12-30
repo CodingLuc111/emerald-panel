@@ -53,9 +53,9 @@ export default async function DashboardPage() {
     discordCount,
   ] = await Promise.all([
     db.session.count({ where: { ownerId } }),
-    db.session.count({ where: { ownerId, createdAt: { gte: startToday } } }),
-    db.session.count({ where: { ownerId, createdAt: { gte: startYesterday, lt: startToday } } }),
-    db.session.findFirst({ where: { ownerId }, orderBy: { createdAt: "desc" } }),
+    db.session.count({ where: { ownerId, lastSeen: { gte: startToday } } }),
+    db.session.count({ where: { ownerId, lastSeen: { gte: startYesterday, lt: startToday } } }),
+    db.session.findFirst({ where: { ownerId }, orderBy: { lastSeen: "desc" } }),
     db.session.count({
       where: {
         ownerId,
@@ -92,7 +92,7 @@ export default async function DashboardPage() {
   const kpis = [
     { label: "TOTAL SESSIONS", value: totalSessions.toLocaleString("en-US"), foot: "all captured sessions" },
     { label: "TODAY", value: today.toLocaleString("en-US"), foot: `yesterday ${yesterday}` },
-    { label: "LAST SESSION", value: lastSession ? timeAgo(lastSession.createdAt) : "—", foot: "latest incoming log" },
+    { label: "LAST SESSION", value: lastSession ? timeAgo(lastSession.lastSeen) : "—", foot: "latest incoming log" },
     masked
       ? { label: "COOKIES", value: cookieCount.toLocaleString("en-US"), foot: "you see the newest 5" }
       : { label: "WALLETS", value: walletCount.toLocaleString("en-US"), foot: "operator only" },
