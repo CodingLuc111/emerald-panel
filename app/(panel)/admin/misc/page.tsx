@@ -46,9 +46,9 @@ export default async function MiscPage() {
             <Terminal className="size-3.5 text-emerald" /> Discord Massen-Joiner (EXE)
           </div>
           <p className="mt-1 max-w-xl text-[10.5px] leading-5 text-muted">
-            Standalone-Tool für Windows: Token-Datei reinziehen, Invite eintragen, Enter. 10
-            parallele Verbindungen, Rate-Limits werden abgewartet, Reports als joined.txt /
-            failed.txt / report.csv. Läuft lokal, ohne Panel.
+            Standalone-Tool für Windows: Token-Datei reinziehen, Invite eintragen, Enter. Parallele
+            Verbindungen, automatisches Backoff bei Rate-Limits. Reports pro Lauf: joined.txt,
+            failed.txt, retry.txt (Captcha/Ratelimit), limit.txt (100 Server voll), report.csv.
           </p>
         </div>
         <Button asChild size="sm" variant="secondary" className="h-8">

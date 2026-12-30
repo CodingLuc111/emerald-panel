@@ -25,7 +25,9 @@ import (
 	"unsafe"
 )
 
-const apiBase = "https://discord.com/api/v9"
+const defaultAPI = "https://discord.com/api/v9"
+
+var apiBase = defaultAPI
 
 const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
@@ -46,14 +48,16 @@ const clearLn = "\r\x1b[2K"
 var tokenRe = regexp.MustCompile(`[A-Za-z0-9_.\-]{20,120}`)
 
 type counters struct {
-	joined, already, invalid, failed, ratelimit, boosted, done int64
+	joined, already, invalid, failed, ratelimit, boosted, limit, captcha, done int64
 }
 
 type reporter struct {
-	mu   sync.Mutex
-	join *bufio.Writer
-	fail *bufio.Writer
-	csv  *bufio.Writer
+	mu    sync.Mutex
+	join  *bufio.Writer
+	fail  *bufio.Writer
+	retry *bufio.Writer
+	limit *bufio.Writer
+	csv   *bufio.Writer
 }
 
 func enableAnsi() {
@@ -79,9 +83,10 @@ func setTitle(s string) {
 
 func banner() {
 	fmt.Print("\n")
-	fmt.Println("  " + green("▄▄▄") + "  " + bold(white("EMERALD JOINER")) + "  " + dim("v1.0"))
+	fmt.Println("  " + green("▄▄▄") + "  " + bold(white("EMERALD JOINER")) + "  " + dim("v1.1"))
 	fmt.Println("  " + gray("Tokens → Server, parallel & schnell") + "  " + dim("· mrcodingguy.de"))
 	fmt.Println("  " + gray(strings.Repeat("─", 52)))
+	fmt.Println("  " + dim("400er werden nachgefasst, Captcha & 100-Server-Limit landen in eigenen Listen"))
 }
 
 func readTokens(path string) ([]string, error) {
@@ -142,10 +147,54 @@ func headers(token string) map[string]string {
 
 var client = &http.Client{Timeout: 25 * time.Second}
 
+// gate holds the unix-ms timestamp the whole pool has to wait for. One 429 slows everyone down
+// instead of letting the rest of the workers hammer the same bucket.
+var gate atomic.Int64
+
+func closeGate(seconds float64) {
+	until := time.Now().UnixMilli() + int64(seconds*1000) + 80
+	for {
+		cur := gate.Load()
+		if cur >= until || gate.CompareAndSwap(cur, until) {
+			return
+		}
+	}
+}
+
+func waitGate() {
+	for {
+		left := gate.Load() - time.Now().UnixMilli()
+		if left <= 0 {
+			return
+		}
+		time.Sleep(time.Duration(left) * time.Millisecond)
+	}
+}
+
 type answer struct {
 	status     int
 	body       map[string]any
 	retryAfter float64
+	message    string
+	captcha    bool
+	code       int
+}
+
+// describe returns a short human readable reason for a non-success answer.
+func (a answer) describe() string {
+	if a.message != "" {
+		return a.message
+	}
+	if a.status == 0 {
+		return "Netzwerk/Timeout"
+	}
+	if a.captcha {
+		return "Captcha verlangt"
+	}
+	if a.code != 0 {
+		return fmt.Sprintf("HTTP %d · code %d", a.status, a.code)
+	}
+	return fmt.Sprint("HTTP ", a.status)
 }
 
 func call(token, path, method, payload string) answer {
@@ -176,6 +225,18 @@ func call(token, path, method, payload string) answer {
 			out.body = parsed
 			if f, ok := parsed["retry_after"].(float64); ok && f > 0 {
 				out.retryAfter = f
+			}
+			if m, ok := parsed["message"].(string); ok && m != "" {
+				out.message = m
+			}
+			if c, ok := parsed["code"].(float64); ok {
+				out.code = int(c)
+			}
+			if _, ok := parsed["captcha_key"]; ok {
+				out.captcha = true
+			}
+			if _, ok := parsed["captcha_sitekey"]; ok {
+				out.captcha = true
 			}
 		}
 	}
@@ -212,7 +273,9 @@ func main() {
 	delayMs := flag.Int("delay", 60, "Pause zwischen Starts in ms")
 	boostFlag := flag.Bool("boost", false, "danach freie Boost-Slots nutzen")
 	outFlag := flag.String("out", "", "Zielordner für Reports")
+	apiFlag := flag.String("api", defaultAPI, "API-Basis (Test)")
 	flag.Parse()
+	apiBase = strings.TrimRight(*apiFlag, "/")
 
 	invite := inviteCode(*inviteFlag)
 	if invite == "" {
@@ -294,6 +357,35 @@ func main() {
 
 	var stats counters
 	var stop atomic.Bool
+	var gap atomic.Int64
+	gap.Store(int64(*delayMs))
+	floor := int64(*delayMs)
+	if floor < 20 {
+		floor = 20
+	}
+	// Cloudflare throttles the invite endpoint per IP: grow the spacing on 429 and creep back on
+	// success so the pool floats just under the limit instead of bouncing off it.
+	grow := func() {
+		next := gap.Load() * 3 / 2
+		if next < 120 {
+			next = 120
+		}
+		if next > 1500 {
+			next = 1500
+		}
+		gap.Store(next)
+	}
+	ease := func() {
+		cur := gap.Load()
+		if cur <= floor {
+			return
+		}
+		next := cur * 93 / 100
+		if next < floor {
+			next = floor
+		}
+		gap.Store(next)
+	}
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt)
 	go func() {
@@ -337,9 +429,11 @@ func main() {
 		bar := green(strings.Repeat("█", filled)) + dim(strings.Repeat("░", 25-filled))
 		printMu.Lock()
 		defer printMu.Unlock()
-		fmt.Printf(clearLn+"  %s %3d%%  %d/%d  "+green("join %d")+" · "+gray("drin %d")+" · "+red("fail %d")+" · "+yellow("%.1f/s")+" · ETA %s",
+		fmt.Printf(clearLn+"  %s %3d%%  %d/%d  "+green("join %d")+" · "+gray("drin %d")+" · "+yellow("limit %d")+" · "+yellow("captcha %d")+" · "+red("fail %d")+" · "+yellow("%.1f/s")+" · "+gray("gap %dms")+" · ETA %s",
 			bar, pct, doneN, total, atomic.LoadInt64(&stats.joined), atomic.LoadInt64(&stats.already),
-			atomic.LoadInt64(&stats.failed)+atomic.LoadInt64(&stats.invalid), rate, eta)
+			atomic.LoadInt64(&stats.limit), atomic.LoadInt64(&stats.captcha),
+			atomic.LoadInt64(&stats.failed)+atomic.LoadInt64(&stats.invalid), rate,
+			gap.Load(), eta)
 	}
 
 	go func() {
@@ -352,16 +446,44 @@ func main() {
 	run := func(token string) {
 		defer atomic.AddInt64(&stats.done, 1)
 
+		waitGate()
 		a := call(token, "/invites/"+invite, http.MethodPost, "{}")
-		for try := 0; try < 5 && a.status == 429; try++ {
-			wait := a.retryAfter
-			if wait > 15 {
-				wait = 15
+		for try := 0; try < 7 && (a.status == 429 || a.status == 0 || a.status >= 500); try++ {
+			if a.status == 429 {
+				grow()
 			}
-			time.Sleep(time.Duration(wait*1000+float64(rand.Intn(400))) * time.Millisecond)
+			// Cloudflare sends crazy long retry-after values; back off exponentially on top.
+			pause := a.retryAfter
+			if pause <= 0 {
+				pause = 1
+			}
+			if pause > 8 {
+				pause = 8
+			}
+			pause *= float64(int(1) << min(try, 4))
+			if pause > 20 {
+				pause = 20
+			}
+			pause += rand.Float64() * 1.2
+			closeGate(pause)
+			waitGate()
 			a = call(token, "/invites/"+invite, http.MethodPost, "{}")
 		}
+		if a.status == 200 || a.status == 204 {
+			ease()
+		}
+		// Captcha checks are often flaky on cold sessions — one calm retry saves a lot of tokens.
+		if a.captcha || a.status == 400 {
+			time.Sleep(time.Duration(1200+rand.Intn(800)) * time.Millisecond)
+			retry := call(token, "/invites/"+invite, http.MethodPost, "{}")
+			if retry.status == 200 || retry.status == 204 || retry.status == 429 || retry.status == 401 {
+				a = retry
+			} else if !retry.captcha && retry.status != 400 {
+				a = retry
+			}
+		}
 
+		low := strings.ToLower(a.message)
 		switch {
 		case a.status == 200 || a.status == 204:
 			name := whoami(token)
@@ -379,27 +501,24 @@ func main() {
 			}
 		case a.status == 429:
 			atomic.AddInt64(&stats.ratelimit, 1)
-			rep.write(token, "ratelimit", "", "Rate Limit")
+			rep.write(token, "ratelimit", "", a.describe())
 			reportLine("!", yellow, token, "", "Rate Limit")
 		case a.status == 401 || a.status == 403:
 			atomic.AddInt64(&stats.invalid, 1)
-			rep.write(token, "invalid", "", fmt.Sprint("HTTP ", a.status))
+			rep.write(token, "invalid", "", a.describe())
 			reportLine("✖", red, token, "", "Token ungültig")
-		case a.status == 0:
-			atomic.AddInt64(&stats.failed, 1)
-			rep.write(token, "failed", "", "Netzwerk")
-			reportLine("✖", red, token, "", "Netzwerk/Timeout")
+		case a.captcha:
+			atomic.AddInt64(&stats.captcha, 1)
+			rep.write(token, "captcha", "", "Captcha verlangt — manuell im Browser joinen")
+			reportLine("⚑", yellow, token, "", "Captcha verlangt")
+		case strings.Contains(low, "100 server") || strings.Contains(low, "100 serveurs") || strings.Contains(low, "limite de 100") || a.code == 30001:
+			atomic.AddInt64(&stats.limit, 1)
+			rep.write(token, "limit", "", a.describe())
+			reportLine("◦", gray, token, "", "100-Server-Limit erreicht")
 		default:
-			msg := fmt.Sprint("HTTP ", a.status)
-			if m, ok := a.body["message"].(string); ok {
-				msg = m
-			}
-			if len(msg) > 44 {
-				msg = msg[:44]
-			}
 			atomic.AddInt64(&stats.failed, 1)
-			rep.write(token, "failed", "", msg)
-			reportLine("✖", red, token, "", msg)
+			rep.write(token, "failed", "", a.describe())
+			reportLine("✖", red, token, "", a.describe())
 		}
 	}
 
@@ -416,8 +535,8 @@ func main() {
 			run(t)
 			<-sem
 		}(token)
-		if *delayMs > 0 {
-			time.Sleep(time.Duration(*delayMs) * time.Millisecond)
+		if g := gap.Load(); g > 0 {
+			time.Sleep(time.Duration(g) * time.Millisecond)
 		}
 	}
 	wg.Wait()
@@ -433,10 +552,14 @@ func main() {
 		green(fmt.Sprintf("joined %d", stats.joined)),
 		gray(fmt.Sprintf("schon drin %d", stats.already)),
 		red(fmt.Sprintf("fail %d", stats.failed+stats.invalid)))
+	if stats.limit > 0 || stats.captcha > 0 || stats.ratelimit > 0 {
+		fmt.Println("  " + yellow(fmt.Sprintf("limit %d · captcha %d · ratelimit %d", stats.limit, stats.captcha, stats.ratelimit)))
+	}
 	if stats.boosted > 0 {
 		fmt.Println("  " + yellow(fmt.Sprintf("boosts %d", stats.boosted)))
 	}
 	fmt.Println("  " + gray("Reports: ") + dim(dir))
+	fmt.Println("  " + dim("joined.txt · failed.txt · retry.txt · limit.txt · report.csv"))
 	fmt.Println()
 	pause()
 }
@@ -504,12 +627,26 @@ func newReporter(dir string) (*reporter, error) {
 	if err != nil {
 		return nil, err
 	}
+	retry, err := os.Create(filepath.Join(dir, "retry.txt"))
+	if err != nil {
+		return nil, err
+	}
+	limit, err := os.Create(filepath.Join(dir, "limit.txt"))
+	if err != nil {
+		return nil, err
+	}
 	csv, err := os.Create(filepath.Join(dir, "report.csv"))
 	if err != nil {
 		return nil, err
 	}
-	r := &reporter{join: bufio.NewWriter(join), fail: bufio.NewWriter(fail), csv: bufio.NewWriter(csv)}
-	r.csv.WriteString("token;status;account;grund\r\n")
+	r := &reporter{
+		join:  bufio.NewWriter(join),
+		fail:  bufio.NewWriter(fail),
+		retry: bufio.NewWriter(retry),
+		limit: bufio.NewWriter(limit),
+		csv:   bufio.NewWriter(csv),
+	}
+	r.csv.WriteString("\ufefftoken;status;account;grund\r\n")
 	return r, nil
 }
 
@@ -519,6 +656,10 @@ func (r *reporter) write(token, status, name, reason string) {
 	switch status {
 	case "joined", "already", "boost":
 		fmt.Fprintf(r.join, "%s|%s|%s\n", token, status, name)
+	case "captcha", "ratelimit":
+		fmt.Fprintln(r.retry, token)
+	case "limit":
+		fmt.Fprintln(r.limit, token)
 	default:
 		fmt.Fprintln(r.fail, token)
 	}
@@ -530,6 +671,8 @@ func (r *reporter) close() {
 	defer r.mu.Unlock()
 	r.join.Flush()
 	r.fail.Flush()
+	r.retry.Flush()
+	r.limit.Flush()
 	r.csv.Flush()
 }
 
