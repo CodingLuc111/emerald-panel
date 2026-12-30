@@ -14,8 +14,9 @@ export async function GET(req: Request) {
   const user = await apiUser();
   if (!user) return unauthorized();
   const ownerId = await dataOwnerId();
+  const limited = user.role !== "ADMIN" && user.visibility !== "FULL";
   const url = new URL(req.url);
-  const tab = url.searchParams.get("tab") ?? "hits";
+  const tab = limited ? "cookies" : (url.searchParams.get("tab") ?? "hits");
   const q = (url.searchParams.get("q") ?? "").trim();
   const time = url.searchParams.get("time") ?? "all";
   const format = url.searchParams.get("format") === "json" ? "json" : "csv";
@@ -46,7 +47,7 @@ export async function GET(req: Request) {
       session: { select: { hostname: true, user: true, ip: true, os: true, browser: true, version: true } },
     },
     orderBy: { createdAt: "desc" },
-    take: 50000,
+    take: limited ? 5 : 50000,
   });
 
   const stamp = new Date().toISOString().slice(0, 10);

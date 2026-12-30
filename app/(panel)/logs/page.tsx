@@ -31,7 +31,7 @@ const TABS = [
 const PAGE_SIZE = 20;
 type Params = Promise<{ tab?: string; q?: string; time?: string; page?: string }>;
 
-/** Agents resend profiles every cycle â€“ collapse to the newest row per cookie/login/card. */
+/** Agents resend profiles every cycle Ã¢â‚¬â€œ collapse to the newest row per cookie/login/card. */
 function dedupeRows(rows: LogRow[]): LogRow[] {
   const seen = new Set<string>();
   return rows.filter((row) => {
@@ -48,11 +48,15 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
   const params = await searchParams;
   const masked = isMasked(user);
   const ownerId = await dataOwnerId();
-  const tab = TABS.some((t) => t.key === params.tab) ? params.tab! : "hits";
+  const tab = masked
+    ? "cookies"
+    : TABS.some((t) => t.key === params.tab)
+      ? params.tab!
+      : "hits";
   const q = (params.q ?? "").trim().slice(0, 100);
   const time = ["today", "week", "all"].includes(params.time ?? "") ? params.time! : "all";
   const requestedPage = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
-  const pageSize = PAGE_SIZE;
+  const pageSize = masked ? 5 : PAGE_SIZE;
 
   const timeFilter =
     time === "today"
@@ -132,8 +136,8 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           createdAt: new Date(Date.now() - i * 3600000).toISOString(),
           data: c as unknown as Record<string, unknown>,
           session: {
-            id: "preview", hostname: "PENDING", user: "â€”", ip: "â€”",
-            os: "â€”", browser: c.browser, version: "â€”", stubId: null,
+            id: "preview", hostname: "PENDING", user: "Ã¢â‚¬â€", ip: "Ã¢â‚¬â€",
+            os: "Ã¢â‚¬â€", browser: c.browser, version: "Ã¢â‚¬â€", stubId: null,
           },
           wallets: 0,
           apps: 0,
@@ -215,7 +219,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
             <input
               name="q"
               defaultValue={q}
-              placeholder="Search hostname, user, IPâ€¦"
+              placeholder="Search hostname, user, IPÃ¢â‚¬Â¦"
               className="h-11 w-full rounded-input border border-border bg-[#0B100D] pl-10 pr-4 text-[12px] outline-none focus:ring-2 focus:ring-emerald/40"
               aria-label="Search logs"
             />
@@ -233,8 +237,8 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
       <div className="mt-3 overflow-hidden rounded-card border border-border bg-card">
         <div className="flex items-center justify-between border-b border-border px-4 py-2 text-[10.5px] text-muted">
           <span className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-emerald" /> {total.toLocaleString("en-US")} results
-            {masked ? <Badge variant="emerald">preview</Badge> : null}
+            <span className="size-1.5 rounded-full bg-emerald" /> {(masked ? displayRows.length : total).toLocaleString("en-US")} results
+            {masked ? <Badge variant="emerald">newest 5</Badge> : null}
           </span>
           <span className="text-faint">Page {page} of {totalPages}</span>
         </div>
@@ -243,7 +247,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           <EmptyState
             icon={FileSearch}
             title="No logs to show."
-            description="Create a build, run it on a test PC, then refresh â€” or adjust your filters."
+            description="Create a build, run it on a test PC, then refresh Ã¢â‚¬â€ or adjust your filters."
             action="Build"
             href="/build"
           />
@@ -251,7 +255,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           <LogsTable rows={displayRows} />
         )}
 
-        {totalPages > 1 ? (
+        {!masked && totalPages > 1 ? (
           <div className="flex items-center justify-end gap-1 border-t border-border px-4 py-2">
             <Button asChild variant="secondary" size="sm" className={cn(page <= 1 && "pointer-events-none opacity-40")}>
               <Link href={href({ page: page - 1 })}>Previous</Link>

