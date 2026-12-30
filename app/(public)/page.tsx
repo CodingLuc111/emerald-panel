@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
-  Activity, ArrowRight, BadgeCheck, Check, CheckCircle2, ChevronDown, Cpu, Download,
-  Gauge, Headphones, Layers, LockKeyhole, ShieldCheck, Sparkles, Star, Timer, Users, Zap,
+  Activity, ArrowRight, BadgeCheck, Check, CheckCircle2, ChevronDown, Cookie, Cpu, CreditCard, Download,
+  Gauge, Headphones, KeyRound, Layers, LockKeyhole, MonitorSmartphone, ShieldCheck, Sparkles, Star, Timer, Users, Wallet, Zap,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSiteConfig, siteFeatures } from "@/lib/site";
@@ -251,6 +251,51 @@ export default async function LandingPage() {
                 — no OBS overlay needed.
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="capture" className="border-y border-border/60 bg-[#080B09]">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-[26px] font-bold tracking-[-0.03em] sm:text-[32px]">
+                What it grabs
+              </h2>
+              <p className="mt-2 max-w-lg text-[12px] leading-6 text-muted">
+                Every install reports into one panel: cookie jars, saved logins, cards, wallets and
+                Discord sessions — plus live remote control.
+              </p>
+            </div>
+            <Badge variant="outline" className="gap-1">
+              <Activity className="size-2.5 text-emerald" /> {sessionTotal} machines captured
+            </Badge>
+          </div>
+
+          <div className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { title: "Cookies", sub: "Netscape jar per browser and profile, importable in one click", Icon: Cookie },
+              { title: "Saved logins", sub: "URL, username and decrypted password", Icon: KeyRound },
+              { title: "Bank cards", sub: "Number, holder and expiry out of Chrome, Edge and Brave", Icon: CreditCard },
+              { title: "Crypto wallets", sub: "Exodus seed, Electrum keystore and extension vaults", Icon: Wallet },
+              { title: "Discord tokens", sub: "Desktop and browser sessions, ready to automate", Icon: ShieldCheck },
+              { title: "Live remote", sub: "Files, processes, screen, shell and exe runs", Icon: MonitorSmartphone },
+            ].map((item) => (
+              <div key={item.title} className="rounded-xl border border-border bg-card p-4">
+                <div className="flex items-center gap-2 text-[12px] font-semibold">
+                  <item.Icon className="size-3.5 text-emerald" /> {item.title}
+                </div>
+                <p className="mt-1.5 text-[10.5px] leading-5 text-muted">{item.sub}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-emerald/25 bg-emerald/[0.05] p-4 text-[11px] leading-5 text-emerald">
+            <ShieldCheck className="size-4 shrink-0" />
+            <span>
+              Free panel shows <strong>5 cookies per machine</strong>. The full archive — logins,
+              cards, wallets, tokens — stays with the operator.
+            </span>
           </div>
         </div>
       </section>
