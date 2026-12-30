@@ -105,11 +105,13 @@ model LogEntry {
   module    String
   category  String
   data      Json
+  dedupeKey String?
   createdAt DateTime @default(now())
 
   owner   User    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
+  @@unique([sessionId, dedupeKey])
   @@index([ownerId, category, createdAt])
   @@index([sessionId])
   @@index([ownerId, createdAt])
@@ -255,4 +257,5 @@ model SiteConfig {
   value     String
   updatedAt DateTime @updatedAt
 }
+
 
