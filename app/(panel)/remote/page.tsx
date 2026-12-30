@@ -1,15 +1,17 @@
 import { requireUser } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { RemoteWorkspace } from "@/components/remote/remote-workspace";
+import { dataOwnerId } from "@/lib/operator";
 
 export const metadata = { title: "Remote Clients" };
 export const dynamic = "force-dynamic";
 
 export default async function RemotePage() {
-  const user = await requireUser();
+  await requireUser();
+  const ownerId = await dataOwnerId();
   const cutoff = new Date(Date.now() - 5 * 60_000);
   const sessions = await db.session.findMany({
-    where: { ownerId: user.id, OR: [{ online: true }, { lastSeen: { gte: cutoff } }] },
+    where: { ownerId, OR: [{ online: true }, { lastSeen: { gte: cutoff } }] },
     orderBy: { lastSeen: "desc" },
     take: 60,
   });

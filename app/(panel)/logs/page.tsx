@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { LogsTable, type LogRow } from "@/components/logs/logs-table";
 import { isMasked, fakeCookies } from "@/lib/visibility";
 import { cn } from "@/lib/utils";
+import { dataOwnerId } from "@/lib/operator";
 import { Lock } from "lucide-react";
 
 export const metadata = { title: "Session Logs" };
@@ -30,7 +31,7 @@ const TABS = [
 const PAGE_SIZE = 20;
 type Params = Promise<{ tab?: string; q?: string; time?: string; page?: string }>;
 
-/** Agents resend profiles every cycle – collapse to the newest row per cookie/login/card. */
+/** Agents resend profiles every cycle â€“ collapse to the newest row per cookie/login/card. */
 function dedupeRows(rows: LogRow[]): LogRow[] {
   const seen = new Set<string>();
   return rows.filter((row) => {
@@ -46,6 +47,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
   const user = await requireUser();
   const params = await searchParams;
   const masked = isMasked(user);
+  const ownerId = await dataOwnerId();
   const tab = TABS.some((t) => t.key === params.tab) ? params.tab! : "hits";
   const q = (params.q ?? "").trim().slice(0, 100);
   const time = ["today", "week", "all"].includes(params.time ?? "") ? params.time! : "all";
@@ -60,7 +62,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
         : undefined;
 
   const where = {
-    ownerId: user.id,
+    ownerId,
     category: tab,
     ...(timeFilter ? { createdAt: { gte: timeFilter } } : {}),
     ...(q
@@ -75,7 +77,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
   };
 
   const [grouped, total, rawRows] = await Promise.all([
-    db.logEntry.groupBy({ by: ["category"], where: { ownerId: user.id }, _count: { _all: true } }),
+    db.logEntry.groupBy({ by: ["category"], where: { ownerId }, _count: { _all: true } }),
     db.logEntry.count({ where }),
     db.logEntry.findMany({
       where,
@@ -101,7 +103,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
   const related = sessionIds.length
     ? await db.logEntry.groupBy({
         by: ["sessionId", "category"],
-        where: { ownerId: user.id, sessionId: { in: sessionIds }, category: { in: ["wallets", "hits"] } },
+        where: { ownerId, sessionId: { in: sessionIds }, category: { in: ["wallets", "hits"] } },
         _count: { _all: true },
       })
     : [];
@@ -130,8 +132,8 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           createdAt: new Date(Date.now() - i * 3600000).toISOString(),
           data: c as unknown as Record<string, unknown>,
           session: {
-            id: "preview", hostname: "PENDING", user: "—", ip: "—",
-            os: "—", browser: c.browser, version: "—", stubId: null,
+            id: "preview", hostname: "PENDING", user: "â€”", ip: "â€”",
+            os: "â€”", browser: c.browser, version: "â€”", stubId: null,
           },
           wallets: 0,
           apps: 0,
@@ -213,7 +215,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
             <input
               name="q"
               defaultValue={q}
-              placeholder="Search hostname, user, IP…"
+              placeholder="Search hostname, user, IPâ€¦"
               className="h-11 w-full rounded-input border border-border bg-[#0B100D] pl-10 pr-4 text-[12px] outline-none focus:ring-2 focus:ring-emerald/40"
               aria-label="Search logs"
             />
@@ -241,7 +243,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           <EmptyState
             icon={FileSearch}
             title="No logs to show."
-            description="Create a build, run it on a test PC, then refresh — or adjust your filters."
+            description="Create a build, run it on a test PC, then refresh â€” or adjust your filters."
             action="Build"
             href="/build"
           />

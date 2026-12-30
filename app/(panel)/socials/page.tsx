@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Bot, MessagesSquare, ShieldCheck, Share2 } from "lucide-react";
 import { requireUser } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { dataOwnerId } from "@/lib/operator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -18,10 +19,11 @@ export default async function SocialsPage({
 }) {
   const user = await requireUser();
   const { q } = await searchParams;
+  const ownerId = await dataOwnerId();
   const search = (q ?? "").trim();
   const logs = await db.logEntry.findMany({
     where: {
-      ownerId: user.id,
+      ownerId,
       category: "discord",
       ...(search
         ? {
@@ -37,7 +39,7 @@ export default async function SocialsPage({
     take: 100,
   });
   const telegram = await db.logEntry.count({
-    where: { ownerId: user.id, category: "hits", module: "apps.telegram" },
+    where: { ownerId, category: "hits", module: "apps.telegram" },
   });
 
   return (
@@ -63,7 +65,7 @@ export default async function SocialsPage({
       </div>
 
       <form className="mb-3 flex gap-2 rounded-card border border-border bg-card p-2">
-        <input name="q" defaultValue={search} placeholder="Search hostname or Discord user…" className="field h-8 flex-1" />
+        <input name="q" defaultValue={search} placeholder="Search hostname or Discord userâ€¦" className="field h-8 flex-1" />
         <Button type="submit" variant="secondary" size="sm">Search</Button>
         {search ? <Button asChild variant="ghost" size="sm"><Link href="/socials">Reset</Link></Button> : null}
       </form>
@@ -113,7 +115,7 @@ export default async function SocialsPage({
                       </td>
                       <td>
                         <span className="block max-w-[240px] truncate font-mono text-[9.5px] text-muted">
-                          {data.token ?? "—"}
+                          {data.token ?? "â€”"}
                         </span>
                       </td>
                       <td className="text-[10px] text-faint">{data.source ?? "local storage"}</td>

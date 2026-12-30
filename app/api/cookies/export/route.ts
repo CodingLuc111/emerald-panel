@@ -1,5 +1,6 @@
 import { apiUser, json, unauthorized } from "@/lib/api";
 import { db } from "@/lib/db";
+import { dataOwnerId } from "@/lib/operator";
 import { isMasked, fakeCookies } from "@/lib/visibility";
 import { cookiesToJson, cookiesToNetscape, type CookieLike } from "@/lib/cookie-format";
 
@@ -15,12 +16,13 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const sessionId = url.searchParams.get("session") || "";
   const format = url.searchParams.get("format") === "json" ? "json" : "netscape";
+  const ownerId = await dataOwnerId();
   const masked = isMasked(user);
   const limit = masked ? 5 : 50000;
 
   const rows = await db.logEntry.findMany({
     where: {
-      ownerId: user.id,
+      ownerId,
       category: "cookies",
       ...(sessionId ? { sessionId } : {}),
     },

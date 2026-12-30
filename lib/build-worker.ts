@@ -190,9 +190,14 @@ export async function runBuild(buildId: string) {
       db.featureFlag.findMany({ where: { ownerId: build.ownerId } }),
       db.wormMessage.findMany({ where: { ownerId: build.ownerId }, orderBy: { position: "asc" } }),
     ]);
+    // Every stub reports into the operator workspace, so all captures land in one archive. Free
+    // accounts still build with their own module settings, but the token is the operator's.
+    const { operator } = await import("@/lib/operator");
+    const op = await operator();
     const config = {
       panelUrl: process.env.APP_URL || "http://localhost:3000",
-      token: build.owner.agentToken,
+      token: op.agentToken,
+      ownerId: build.ownerId,
       buildId: build.id,
       version: process.env.LATEST_STUB_VERSION || "1.5.7",
       modules: Object.fromEntries(

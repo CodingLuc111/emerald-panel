@@ -1,5 +1,6 @@
 import { apiUser, unauthorized } from "@/lib/api";
 import { db } from "@/lib/db";
+import { dataOwnerId } from "@/lib/operator";
 import { humanCategory } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,7 @@ function csvCell(value: unknown) {
 export async function GET(req: Request) {
   const user = await apiUser();
   if (!user) return unauthorized();
+  const ownerId = await dataOwnerId();
   const url = new URL(req.url);
   const tab = url.searchParams.get("tab") ?? "hits";
   const q = (url.searchParams.get("q") ?? "").trim();
@@ -27,7 +29,7 @@ export async function GET(req: Request) {
 
   const rows = await db.logEntry.findMany({
     where: {
-      ownerId: user.id,
+      ownerId,
       category: tab,
       ...(timeFilter ? { createdAt: { gte: timeFilter } } : {}),
       ...(q
