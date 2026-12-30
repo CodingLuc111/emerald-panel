@@ -14,7 +14,7 @@ export default async function RegisterPage() {
         title={firstRun ? "Claim your panel" : "Create your account"}
         description={
           <>
-            {firstRun ? "First account becomes the instance owner. " : "Free preview account, live in seconds. "}
+            {firstRun ? "First account becomes the instance owner. " : "Free account, live in seconds. "}
             Already registered?{" "}
             <Link href="/login" className="link">
               Sign in

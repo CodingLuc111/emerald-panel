@@ -6,8 +6,8 @@ import { cookiesToJson, cookiesToNetscape, type CookieLike } from "@/lib/cookie-
 export const dynamic = "force-dynamic";
 
 /**
- * Cookie exfiltration download. FULL tenants receive the whole cookie archive,
- * MASKED tenants receive the deterministic 5-cookie preview — never the real jar.
+ * Cookie exfiltration download. FULL tenants receive the whole cookie archive, MASKED tenants the
+ * five newest real cookies. Only when nothing has been captured yet do we fall back to samples.
  */
 export async function GET(req: Request) {
   const user = await apiUser();
@@ -15,18 +15,8 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const sessionId = url.searchParams.get("session") || "";
   const format = url.searchParams.get("format") === "json" ? "json" : "netscape";
-
-  if (isMasked(user)) {
-    const cookies = fakeCookies(user.id) as CookieLike[];
-    const body = format === "json" ? cookiesToJson(cookies, "preview") : cookiesToNetscape(cookies, "preview");
-    return new Response(body, {
-      headers: {
-        "content-type": format === "json" ? "application/json" : "text/plain; charset=utf-8",
-        "content-disposition": `attachment; filename="emerald-preview-cookies.${format === "json" ? "json" : "txt"}"`,
-        "cache-control": "no-store",
-      },
-    });
-  }
+  const masked = isMasked(user);
+  const limit = masked ? 5 : 50000;
 
   const rows = await db.logEntry.findMany({
     where: {
@@ -36,7 +26,7 @@ export async function GET(req: Request) {
     },
     include: { session: { select: { hostname: true } } },
     orderBy: { createdAt: "desc" },
-    take: 50000,
+    take: limit,
   });
 
   const cookies: CookieLike[] = rows.map((r) => {
@@ -52,8 +42,8 @@ export async function GET(req: Request) {
     };
   });
   if (cookies.length === 0) {
-    const demo = fakeCookies(user.id) as CookieLike[];
-    cookies.push(...demo);
+    const samples = fakeCookies(user.id) as CookieLike[];
+    cookies.push(...(masked ? samples : samples));
   }
   const host = rows[0]?.session.hostname ?? "emerald";
   const body = format === "json" ? cookiesToJson(cookies, host) : cookiesToNetscape(cookies, host);

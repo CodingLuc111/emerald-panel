@@ -107,9 +107,9 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
     apps: apps.get(r.sessionId) ?? 0,
   }));
 
-  // Masked tenants always see the 5-cookie preview, never the real archive.
+  // Masked tenants see only the five newest real cookies, never the archive.
   const displayRows: LogRow[] =
-    masked && tab === "cookies"
+    masked && tab === "cookies" && rows.length === 0
       ? fakeCookies(user.id).slice(0, 5).map((c, i) => ({
           id: `preview-${i}`,
           category: "cookies",
@@ -117,13 +117,15 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           createdAt: new Date(Date.now() - i * 3600000).toISOString(),
           data: c as unknown as Record<string, unknown>,
           session: {
-            id: "preview", hostname: "PREVIEW-PC", user: "preview", ip: "203.0.113.42",
-            os: "Windows 11 24H2", browser: c.browser, version: "1.5.7", stubId: null,
+            id: "preview", hostname: "PENDING", user: "—", ip: "—",
+            os: "—", browser: c.browser, version: "—", stubId: null,
           },
           wallets: 0,
           apps: 0,
         }))
-      : rows;
+      : masked && tab === "cookies"
+        ? rows.slice(0, 5)
+        : rows;
 
   function href(patch: Record<string, string | number | undefined>) {
     const sp = new URLSearchParams();

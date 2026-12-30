@@ -57,12 +57,12 @@ export default async function AccountsPage({
   const countMap = new Map(counts.map((c) => [c.category, c._count._all]));
 
   const displayLogs =
-    masked && tab === "cookies"
+    masked && logs.length === 0
       ? fakeCookies(user.id).slice(0, 5).map((c, i) => ({
           id: `preview-${i}`,
           data: c as unknown as Record<string, string>,
           createdAt: new Date(Date.now() - i * 3600000),
-          session: { id: "preview", hostname: "PREVIEW-PC", user: "preview", ip: "203.0.113.42" },
+          session: { id: "preview", hostname: "PENDING", user: "—", ip: "—" },
         }))
       : logs;
 
@@ -89,8 +89,8 @@ export default async function AccountsPage({
 
       {masked ? (
         <div className="mt-4 flex items-center gap-2 rounded-card border border-emerald/20 bg-emerald/[0.05] px-3.5 py-2.5 text-[10.5px] text-emerald">
-          <Lock className="size-3.5" /> Preview cabinet — 5 sample cookies. Credentials, cards
-          and autofills stay operator-only.
+          <Lock className="size-3.5" /> You see the five newest cookies. Credentials, cards and
+          autofills stay operator-only.
         </div>
       ) : null}
 

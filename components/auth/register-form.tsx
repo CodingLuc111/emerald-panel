@@ -32,8 +32,9 @@ export function RegisterForm({ firstRun }: { firstRun: boolean }) {
         </div>
       ) : (
         <div className="rounded-input border border-border bg-[#0C110E] px-3 py-2.5 text-[10.5px] leading-5 text-muted">
-          <strong className="text-ink">Preview tier:</strong> you can see the panel and the last 5
-          cookies. Full data unlocks for operators.
+          <strong className="text-ink">Free account:</strong> you get the panel and the five newest
+          cookies of every session. Passwords, wallets, cards and Discord tokens stay with the
+          operator.
         </div>
       )}
       {state.error ? (

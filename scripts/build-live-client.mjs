@@ -1,12 +1,16 @@
 import "dotenv/config";
 import { spawn } from "node:child_process";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 
-/** Builds a live test client that registers against a deployed panel (PANEL_URL). */
+/**
+ * Builds a real agent client that registers against a deployed panel (PANEL_URL).
+ * Uses the operator account, so everything it collects shows up in the full archive.
+ */
 const db = new PrismaClient();
-const user = await db.user.findUniqueOrThrow({ where: { email: process.env.DEMO_EMAIL || "demo@emerald.dev" } });
+const email = process.env.ADMIN_EMAIL || "luca1411w@gmail.com";
+const user = await db.user.findUniqueOrThrow({ where: { email } });
 const panelUrl = (process.env.PANEL_URL || process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
 
 const config = {
@@ -28,7 +32,7 @@ const configB64 = Buffer.from(JSON.stringify(config)).toString("base64");
 
 const outDir = path.resolve(".storage", "test");
 await mkdir(outDir, { recursive: true });
-const out = path.join(outDir, `LiveTest.exe`);
+const out = path.join(outDir, "LiveTest.exe");
 
 const args = [
   "build", "-mod=vendor", "-trimpath",
@@ -41,6 +45,11 @@ console.log(`Building test client for ${panelUrl} …`);
 const child = spawn(process.env.GO_BIN || "go", args, { cwd: path.resolve("stub", "windows"), stdio: "inherit" });
 child.on("close", async (code) => {
   await db.$disconnect();
-  if (code === 0) console.log(`\nLive test client: ${out}\nStart it, then open ${panelUrl}/remote`);
+  if (code === 0) {
+    // The live copy is what actually gets executed (Defender clears .storage/tmp constantly).
+    const live = path.join(outDir, "LiveTest.exe");
+    const bytes = await readFile(live).catch(() => null);
+    console.log(`\nLive test client: ${live} (${bytes?.length ?? 0} bytes)\nStart it, then open ${panelUrl}/remote`);
+  }
   process.exit(code ?? 1);
 });

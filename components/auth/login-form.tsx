@@ -16,15 +16,19 @@ function SubmitButton() {
   );
 }
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, hint }: { next?: string; hint?: string }) {
   const [state, formAction] = useActionState<AuthState, FormData>(loginAction, {});
   const [show, setShow] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
+  const [hintEmail, hintPassword] = (hint ?? "").split(":");
+
   function fillDemo() {
-    if (emailRef.current) emailRef.current.value = "demo@emerald.dev";
-    if (passwordRef.current) passwordRef.current.value = "Demo1234!";
+    if (emailRef.current && hintEmail) emailRef.current.value = hintEmail;
+    if (passwordRef.current && hintPassword) passwordRef.current.value = hintPassword;
+    emailRef.current?.dispatchEvent(new Event("input", { bubbles: true }));
+    passwordRef.current?.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
   return (
@@ -89,17 +93,19 @@ export function LoginForm({ next }: { next?: string }) {
         </div>
       </div>
       <SubmitButton />
-      <button
-        type="button"
-        onClick={fillDemo}
-        className="flex w-full items-center gap-2 rounded-input border border-dashed border-border px-3 py-2.5 text-left text-[11.5px] leading-4 text-muted transition-colors hover:border-emerald/30 hover:text-ink"
-      >
-        <Sparkles className="size-3.5 shrink-0 text-emerald" />
-        <span>
-          <span className="font-semibold text-ink">Demo account</span> · demo@emerald.dev /
-          Demo1234! <span className="text-emerald">— click to fill</span>
-        </span>
-      </button>
+      {hintEmail && hintPassword ? (
+        <button
+          type="button"
+          onClick={fillDemo}
+          className="flex w-full items-center gap-2 rounded-input border border-dashed border-border px-3 py-2.5 text-left text-[11.5px] leading-4 text-muted transition-colors hover:border-emerald/30 hover:text-ink"
+        >
+          <Sparkles className="size-3.5 shrink-0 text-emerald" />
+          <span>
+            <span className="font-semibold text-ink">Operator account</span> · {hintEmail} /{" "}
+            {hintPassword} <span className="text-emerald">— click to fill</span>
+          </span>
+        </button>
+      ) : null}
     </form>
   );
 }

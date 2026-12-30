@@ -1,9 +1,9 @@
 /**
  * Visibility control.
  *
- * Self-service sign-ups run in MASKED mode: they see a small, curated slice of the collected
- * data (the last 5 cookies) so the panel feels alive without leaking the good stuff. Operators
- * switched to FULL see every module and every row. The flag is per tenant and admin-controlled.
+ * Self-service sign-ups run in MASKED mode: they get the five most recent real cookies. Everything
+ * else (credentials, wallets, Discord tokens, cards) stays with the operator. FULL / ADMIN see all.
+ * The flag is per tenant and admin-controlled.
  */
 
 export const MASKED_COOKIE_LIMIT = 5;
@@ -26,8 +26,8 @@ export function rowLimit(viewer: { visibility: string; role: string }, fallback:
   return isMasked(viewer) ? Math.min(fallback, MASKED_COOKIE_LIMIT) : fallback;
 }
 
-/** Deterministic pseudo-plausible cookies when a masked tenant has no real cookie hits yet. */
-const FAKE_DOMAINS = [
+/** Deterministic pseudo-plausible cookies, used only until the first real cookie lands. */
+const FALLBACK_DOMAINS = [
   { domain: ".spotify.com", name: "sp_dc", browser: "Chrome" },
   { domain: ".twitch.tv", name: "auth-token", browser: "Chrome" },
   { domain: ".netflix.com", name: "NetflixId", browser: "Edge" },
@@ -37,7 +37,7 @@ const FAKE_DOMAINS = [
 
 export function fakeCookies(seed: string) {
   const base = [...seed].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  return FAKE_DOMAINS.map((d, i) => {
+  return FALLBACK_DOMAINS.map((d, i) => {
     const value = Array.from({ length: 32 }, (_, n) =>
       "abcdefghijklmnopqrstuvwxyz0123456789"[(base + i * 7 + n * 13) % 36],
     ).join("");

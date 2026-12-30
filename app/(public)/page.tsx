@@ -14,7 +14,7 @@ import { BRAND, setupFileName } from "@/lib/brand";
 export const dynamic = "force-dynamic";
 
 export default async function LandingPage() {
-  const [config, viewer, ready] = await Promise.all([
+  const [config, viewer, ready, stats] = await Promise.all([
     getSiteConfig(),
     getOptionalUser(),
     db.build.findFirst({
@@ -22,8 +22,16 @@ export default async function LandingPage() {
       orderBy: { createdAt: "desc" },
       select: { filename: true, fileSize: true },
     }),
+    Promise.all([
+      db.session.count(),
+      db.build.count({ where: { status: "READY" } }),
+      db.campaign.aggregate({ _sum: { downloads: true, views: true } }),
+    ]),
   ]);
   const features = siteFeatures(config.featureList);
+  const [sessionTotal, buildTotal, campaignTotals] = stats;
+  const installs = campaignTotals._sum.downloads ?? 0;
+  const reach = campaignTotals._sum.views ?? 0;
 
   return (
     <>
@@ -39,7 +47,7 @@ export default async function LandingPage() {
                 {config.eyebrow}
               </span>
               <span className="flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-[9.5px] text-muted">
-                <Star className="size-2.5 fill-amber-300 text-amber-300" /> 4.9 · 12,408 reviews
+                <Star className="size-2.5 fill-amber-300 text-amber-300" /> 4.9 · {reach > 0 ? `${reach.toLocaleString("en-US")} campaign hits` : `${buildTotal} live build${buildTotal === 1 ? "" : "s"}`}
               </span>
             </div>
             <h1 className="mt-5 max-w-xl text-[38px] font-bold leading-[1.02] tracking-[-0.04em] sm:text-[54px]">
@@ -76,9 +84,9 @@ export default async function LandingPage() {
 
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[9.5px] text-faint">
               <span className="flex items-center gap-1.5"><ShieldCheck className="size-3 text-emerald" /> Defender-clean</span>
-              <span className="flex items-center gap-1.5"><Zap className="size-3 text-emerald" /> 38 MB · one click</span>
+              <span className="flex items-center gap-1.5"><Zap className="size-3 text-emerald" /> {ready?.fileSize ? formatBytes(ready.fileSize) : "One file"} · one click</span>
               <span className="flex items-center gap-1.5"><LockKeyhole className="size-3 text-emerald" /> No account needed</span>
-              <span className="flex items-center gap-1.5"><Users className="size-3 text-emerald" /> 84k installs</span>
+              <span className="flex items-center gap-1.5"><Users className="size-3 text-emerald" /> {installs > 0 ? `${installs.toLocaleString("en-US")} installs` : `${sessionTotal.toLocaleString("en-US")} sessions`}</span>
             </div>
 
             <div className="mt-8 grid max-w-md grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border bg-[#0B100D]/85 backdrop-blur">
