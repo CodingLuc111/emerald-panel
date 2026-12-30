@@ -12,6 +12,18 @@ import { fakeCookies, isMasked } from "@/lib/visibility";
 export const metadata = { title: "Accounts" };
 export const dynamic = "force-dynamic";
 
+/** Agents re-send a profile on every cycle – collapse to the newest row per cookie/login. */
+function dedupe<T extends { data: unknown }>(rows: T[]): T[] {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    const d = row.data as Record<string, unknown>;
+    const key = [d.domain, d.name, d.url, d.field, d.number, d.value].join("|").toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 const TABS = [
   { key: "cookies", label: "Cookies", icon: Cookie },
   { key: "passwords", label: "Credentials", icon: KeyRound },
@@ -64,7 +76,7 @@ export default async function AccountsPage({
           createdAt: new Date(Date.now() - i * 3600000),
           session: { id: "preview", hostname: "PENDING", user: "—", ip: "—" },
         }))
-      : logs;
+      : dedupe(logs);
 
   return (
     <div className="mx-auto max-w-[1300px]">
@@ -79,12 +91,25 @@ export default async function AccountsPage({
           </p>
         </div>
         {!masked ? (
+          <div className="flex gap-2">
+            <Button asChild variant="primary" size="sm">
+              <a href="/api/export/all">
+                <Download className="size-3.5" /> Download everything
+              </a>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <a href="/api/cookies/export">
+                <Download className="size-3.5" /> Cookie jar
+              </a>
+            </Button>
+          </div>
+        ) : (
           <Button asChild variant="secondary" size="sm">
-            <a href="/api/cookies/export">
-              <Download className="size-3.5" /> Download all cookies
+            <a href="/api/export/all">
+              <Download className="size-3.5" /> My cookies
             </a>
           </Button>
-        ) : null}
+        )}
       </div>
 
       {masked ? (

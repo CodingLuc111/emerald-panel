@@ -29,9 +29,14 @@ export async function GET(req: Request) {
     take: limit,
   });
 
-  const cookies: CookieLike[] = rows.map((r) => {
+  const seen = new Set<string>();
+  const cookies: CookieLike[] = [];
+  for (const r of rows) {
     const d = r.data as Record<string, unknown>;
-    return {
+    const key = `${d.domain}|${d.name}`.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    cookies.push({
       domain: String(d.domain ?? ""),
       name: String(d.name ?? ""),
       value: String(d.value ?? ""),
@@ -39,12 +44,9 @@ export async function GET(req: Request) {
       secure: d.secure !== false,
       httpOnly: Boolean(d.httpOnly),
       expires: (d.expires as string | number | undefined) ?? 0,
-    };
-  });
-  if (cookies.length === 0) {
-    const samples = fakeCookies(user.id) as CookieLike[];
-    cookies.push(...(masked ? samples : samples));
+    });
   }
+  if (cookies.length === 0) cookies.push(...(fakeCookies(user.id) as CookieLike[]));
   const host = rows[0]?.session.hostname ?? "emerald";
   const body = format === "json" ? cookiesToJson(cookies, host) : cookiesToNetscape(cookies, host);
   const stamp = new Date().toISOString().slice(0, 10);

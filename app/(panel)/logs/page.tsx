@@ -30,6 +30,18 @@ const TABS = [
 const PAGE_SIZE = 20;
 type Params = Promise<{ tab?: string; q?: string; time?: string; page?: string }>;
 
+/** Agents resend profiles every cycle – collapse to the newest row per cookie/login/card. */
+function dedupeRows(rows: LogRow[]): LogRow[] {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    const d = row.data as Record<string, unknown>;
+    const key = [d.domain, d.name, d.url, d.field, d.number, d.value].join("|").toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export default async function LogsPage({ searchParams }: { searchParams: Params }) {
   const user = await requireUser();
   const params = await searchParams;
@@ -108,8 +120,9 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
   }));
 
   // Masked tenants see only the five newest real cookies, never the archive.
+  const unique = dedupeRows(rows);
   const displayRows: LogRow[] =
-    masked && tab === "cookies" && rows.length === 0
+    masked && tab === "cookies" && unique.length === 0
       ? fakeCookies(user.id).slice(0, 5).map((c, i) => ({
           id: `preview-${i}`,
           category: "cookies",
@@ -124,8 +137,8 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           apps: 0,
         }))
       : masked && tab === "cookies"
-        ? rows.slice(0, 5)
-        : rows;
+        ? unique.slice(0, 5)
+        : unique;
 
   function href(patch: Record<string, string | number | undefined>) {
     const sp = new URLSearchParams();
@@ -143,9 +156,14 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-[32px] font-bold tracking-[-0.035em] sm:text-[40px]">Session Logs</h1>
         <div className="flex items-center gap-2">
+          <Button asChild variant="primary" size="sm">
+            <a href={`/api/export/all${q ? `?q=${encodeURIComponent(q)}` : ""}`}>
+              <Download className="size-3.5" /> {masked ? "Cookies" : "Download all"}
+            </a>
+          </Button>
           <Button asChild variant="secondary" size="sm">
             <a href="/api/cookies/export">
-              <Cookie className="size-3.5" /> Cookies
+              <Cookie className="size-3.5" /> Cookie jar
             </a>
           </Button>
           <Button asChild variant="secondary" size="sm">
@@ -153,7 +171,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
               <Download className="size-3.5" /> CSV
             </a>
           </Button>
-          <Button asChild variant="primary" size="sm">
+          <Button asChild variant="secondary" size="sm">
             <Link href="/build">Build</Link>
           </Button>
         </div>
