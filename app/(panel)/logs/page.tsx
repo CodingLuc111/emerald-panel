@@ -183,8 +183,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Log categories">
-        {TABS.map((t) => {
+      <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Log categories">        {TABS.map((t) => {
           const active = tab === t.key;
           const locked = masked && t.key !== "cookies";
           return (
@@ -219,7 +218,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
             <input
               name="q"
               defaultValue={q}
-              placeholder="Search hostname, user, IPÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦"
+              placeholder="Search hostname, user, IP…"
               className="h-11 w-full rounded-input border border-border bg-[#0B100D] pl-10 pr-4 text-[12px] outline-none focus:ring-2 focus:ring-emerald/40"
               aria-label="Search logs"
             />
@@ -247,7 +246,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           <EmptyState
             icon={FileSearch}
             title="No logs to show."
-            description="Create a build, run it on a test PC, then refresh ÃƒÂ¢Ã¢â€šÂ¬Ã¢€Â or adjust your filters."
+            description="Create a build, run it on a test PC, then refresh — or adjust your filters."
             action="Build"
             href="/build"
           />
