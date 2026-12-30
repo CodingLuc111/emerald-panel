@@ -44,7 +44,7 @@ export default async function DashboardPage() {
     yesterday,
     lastSession,
     online,
-    chartLogs,
+    sessionTimes,
     changelog,
     cookieCount,
     newestCookies,
@@ -62,7 +62,7 @@ export default async function DashboardPage() {
         OR: [{ online: true }, { lastSeen: { gte: new Date(now.getTime() - 120000) } }],
       },
     }),
-    db.logEntry.findMany({ where: { ownerId, createdAt: { gte: since } }, select: { createdAt: true } }),
+    db.session.findMany({ where: { ownerId, createdAt: { gte: since } }, select: { createdAt: true } }),
     db.changelog.findMany({ orderBy: { publishedAt: "desc" }, take: 3 }).catch(() => []),
     db.logEntry.count({ where: { ownerId, category: "cookies" } }),
     masked
@@ -85,7 +85,7 @@ export default async function DashboardPage() {
   });
   const labels = days.map((d) => shortDate(d));
   const values = days.map(
-    (d) => chartLogs.filter((l) => new Date(l.createdAt).toDateString() === d.toDateString()).length,
+    (d) => sessionTimes.filter((l) => new Date(l.createdAt).toDateString() === d.toDateString()).length,
   );
   const period = values.reduce((a, b) => a + b, 0);
 
@@ -193,7 +193,7 @@ export default async function DashboardPage() {
                 <p className="mt-1 text-[11.5px] text-muted">Daily sessions over the last 14 days.</p>
               </div>
               <span className="rounded-md border border-border bg-[#0D1210] px-2.5 py-1 text-[10px] text-muted">
-                {period} this period
+                {period} sessions
               </span>
             </div>
             <div className="px-2 pb-4 pt-2">
