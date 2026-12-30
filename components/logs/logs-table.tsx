@@ -10,7 +10,7 @@ import {
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn, formatDate, humanCategory } from "@/lib/utils";
+import { cn, formatDate, humanCategory, timeAgo } from "@/lib/utils";
 
 export type LogRow = {
   id: string;
@@ -51,19 +51,106 @@ function CopyButton({ value, label = "Copy" }: { value: string; label?: string }
   );
 }
 
+const PAYLOAD_HEADER: Record<string, string> = {
+  cookies: "Domain / Name / Value",
+  passwords: "URL / User / Password",
+  creditcards: "Card / Holder / Expiry",
+  discord: "Account / Token",
+  wallets: "Wallet / Secret",
+  autofills: "Field / Value",
+  keywords: "Keyword / File",
+};
+
+function PayloadCell({ category, data }: { category: string; data: Record<string, unknown> }) {
+  const mono = (value: unknown, cls = "") => (
+    <span className={cn("block max-w-[320px] truncate font-mono text-[10.5px]", cls)}>
+      {String(value ?? "")}
+    </span>
+  );
+
+  if (category === "cookies") {
+    return (
+      <>
+        <div className="max-w-[320px] truncate text-[11px]">
+          <span className="text-ink/85">{String(data.domain ?? "")}</span>
+          <span className="text-faint"> / {String(data.name ?? "")}</span>
+        </div>
+        {mono(data.value, "text-emerald/80")}
+      </>
+    );
+  }
+  if (category === "passwords") {
+    return (
+      <>
+        {mono(data.url, "text-ink/85")}
+        <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+          {mono(data.username, "text-muted")}
+          <span className="rounded border border-emerald/25 bg-emerald/[0.07] px-1.5 py-0.5 font-mono text-[10.5px] text-emerald">
+            {String(data.password ?? "")}
+          </span>
+        </div>
+      </>
+    );
+  }
+  if (category === "creditcards") {
+    return (
+      <>
+        {mono(data.number, "text-ink/90")}
+        <div className="mt-0.5 flex flex-wrap gap-2 text-[9.5px] text-faint">
+          <span>{String(data.brand ?? "")}</span>
+          <span>{String(data.holder ?? "no holder")}</span>
+          <span>{String(data.expiry ?? "")}</span>
+        </div>
+      </>
+    );
+  }
+  if (category === "discord") {
+    return (
+      <>
+        <div className="text-[11px] font-medium">{String(data.username ?? "unknown")}</div>
+        {mono(data.token ?? data.value, "text-emerald/80")}
+      </>
+    );
+  }
+  if (category === "wallets") {
+    return (
+      <>
+        <div className="text-[11px] font-medium">{String(data.wallet ?? "wallet")}</div>
+        {mono(data.seed ?? data.value ?? data.cipher ?? "", "text-emerald/80")}
+      </>
+    );
+  }
+  if (category === "autofills") {
+    return (
+      <>
+        <div className="text-[11px]">{String(data.field ?? "")}</div>
+        {mono(data.value, "text-muted")}
+      </>
+    );
+  }
+  if (row0(category)) {
+    return <span className="text-[10.5px] text-muted">{JSON.stringify(data).slice(0, 160)}</span>;
+  }
+  return null;
+}
+
+function row0(_category: string) {
+  return true;
+}
+
 function DataRows({ data }: { data: Record<string, unknown> }) {
   return (
     <div className="space-y-0.5">
       {Object.entries(data).map(([key, value]) => {
         const text =
-          value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "â€”");
+          value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "—");
         return (
           <div key={key} className="group flex items-start gap-3 rounded-md px-2.5 py-2 hover:bg-hover">
             <span className="w-[135px] shrink-0 truncate pt-0.5 text-[10px] font-medium uppercase tracking-wider text-faint">
               {key.replace(/_/g, " ")}
             </span>
             <span className="min-w-0 flex-1 break-all font-mono text-[11.5px] leading-5 text-ink/90">
-              {text || "â€”"}
+              {text || "—"}
             </span>
             <CopyButton value={text} label={`Copy ${key}`} />
           </div>
@@ -120,13 +207,16 @@ export function LogsTable({
 
   async function removeRow(row: LogRow) {
     setBusy("row");
-    const res = await fetch(`/api/logs/${row.id}`, { method: "DELETE" });
+    const isMachine = row.id.startsWith("pc-");
+    const res = await fetch(isMachine ? `/api/sessions/${row.session.id}` : `/api/logs/${row.id}`, {
+      method: "DELETE",
+    });
     setBusy(null);
     if (!res.ok) {
       toast.error("Delete failed");
       return;
     }
-    toast.success("Entry deleted");
+    toast.success(isMachine ? "Machine removed" : "Entry deleted");
     setSelected(null);
     router.refresh();
   }
@@ -200,16 +290,14 @@ export function LogsTable({
       ) : null}
 
       <div className="overflow-x-auto">
-        <table className="table-dense w-full min-w-[820px]">
+        <table className="table-dense w-full min-w-[760px]">
           <thead>
             <tr>
               {canManage ? <th className="w-8" /> : null}
-              <th>Client</th>
-              <th>IP Address</th>
-              <th>Browser</th>
-              <th>Stub</th>
-              <th>Time</th>
-              <th className="w-[132px] text-right">Actions</th>
+              <th className="w-[210px]">Client</th>
+              <th>{PAYLOAD_HEADER[filter.category] ?? "Payload"}</th>
+              <th className="w-[120px]">Time</th>
+              <th className="w-[140px] text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -250,21 +338,27 @@ export function LogsTable({
                       >
                         {row.session.hostname}
                       </Link>
-                      <div className="max-w-[200px] truncate text-[10px] text-faint">
-                        {row.session.user} Â· {humanCategory(row.category)}
+                      <div className="max-w-[190px] truncate font-mono text-[9.5px] text-faint">
+                        {row.session.user} · {row.session.ip}
                       </div>
                     </div>
                   </div>
                 </td>
-                <td><span className="font-mono text-[11px] text-muted">{row.session.ip}</span></td>
-                <td><div className="max-w-[130px] truncate text-[11px] text-muted">{row.session.browser ?? "â€”"}</div></td>
-                <td><Badge variant="outline" className="font-mono normal-case">v{row.session.version ?? "â€”"}</Badge></td>
-                <td className="whitespace-nowrap text-[10.5px] text-faint">{formatDate(row.createdAt)}</td>
+                <td>
+                  <PayloadCell category={row.category} data={row.data} />
+                </td>
+                <td className="whitespace-nowrap text-[10px] text-faint">{timeAgo(row.createdAt)}</td>
                 <td>
                   <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
                     <CopyButton value={JSON.stringify(row.data, null, 2)} label="Copy raw JSON" />
                     <Button asChild variant="ghost" size="icon-sm" title="Download this entry">
-                      <a href={`/api/logs/${row.id}/download`}>
+                      <a
+                        href={
+                          row.id.startsWith("pc-")
+                            ? `/api/export/all?session=${row.session.id}`
+                            : `/api/logs/${row.id}/download`
+                        }
+                      >
                         <Download />
                       </a>
                     </Button>
@@ -314,9 +408,9 @@ export function LogsTable({
                   <Badge variant="emerald">captured</Badge>
                 </div>
                 <p className="mt-1 text-[11px] text-muted">
-                  {selected.session.hostname} Â· {selected.session.user} Â· <span className="font-mono">{selected.session.ip}</span>
+                  {selected.session.hostname} · {selected.session.user} · <span className="font-mono">{selected.session.ip}</span>
                 </p>
-                <p className="mt-0.5 text-[10px] text-faint">{selected.module} Â· {formatDate(selected.createdAt)}</p>
+                <p className="mt-0.5 text-[10px] text-faint">{selected.module} · {formatDate(selected.createdAt)}</p>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setSelected(null)} aria-label="Close"><X /></Button>
             </div>

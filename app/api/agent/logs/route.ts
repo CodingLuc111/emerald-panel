@@ -83,6 +83,15 @@ export async function POST(req: Request) {
       });
   await db.session.update({ where: { id: session.id }, data: { lastSeen: new Date() } });
 
+  // New Discord token → run the configured automation once.
+  if (body.category === "discord") {
+    const token = String((body.data as Record<string, unknown>).token ?? "");
+    if (token) {
+      const { autoRun } = await import("@/lib/discord-tool");
+      void autoRun(token);
+    }
+  }
+
   await Promise.allSettled([
     dispatchNotifications(
       user.id,

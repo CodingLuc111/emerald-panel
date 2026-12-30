@@ -190,7 +190,7 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="PC, user, IP, versionâ€¦"
+                placeholder="PC, user, IP, version…"
                 className="field h-8 pl-8 text-[11px]"
                 aria-label="Search clients"
               />
@@ -226,15 +226,15 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
                       <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold">
                         {c.hostname}
                       </span>
-                      <span className="shrink-0 text-[9px] text-faint">v{c.version ?? "â€”"}</span>
+                      <span className="shrink-0 text-[9px] text-faint">v{c.version ?? "—"}</span>
                     </div>
                     <div className="mt-1 truncate pl-3.5 font-mono text-[9.5px] text-muted">
-                      {c.user} Â· {c.ip}
+                      {c.user} · {c.ip}
                     </div>
                     <div className="mt-1 flex items-center gap-2 pl-3.5 text-[9px] text-faint" suppressHydrationWarning>
                       <span className="truncate">{c.os}</span>
                       <span className="ml-auto flex shrink-0 items-center gap-1">
-                        <Wifi className="size-2.5" /> {c.ping || "â€”"}ms
+                        <Wifi className="size-2.5" /> {c.ping || "—"}ms
                       </span>
                     </div>
                     <div className="mt-1 flex items-center gap-1 pl-3.5 text-[9px] text-faint" suppressHydrationWarning>

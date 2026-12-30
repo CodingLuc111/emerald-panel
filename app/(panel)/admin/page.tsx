@@ -129,6 +129,9 @@ export default async function AdminPage({
         <div className="ml-auto flex gap-1.5">
           <CreateOperator />
           <Button asChild size="sm" variant="secondary" className="h-8 text-[10.5px]">
+            <Link href="/admin/discord">Discord tool</Link>
+          </Button>
+          <Button asChild size="sm" variant="secondary" className="h-8 text-[10.5px]">
             <Link href="/admin/site">Landing page</Link>
           </Button>
           <Button asChild size="sm" variant="secondary" className="h-8 text-[10.5px]">

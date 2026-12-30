@@ -16,8 +16,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <div className="mx-auto mb-4 flex max-w-[1500px] flex-wrap items-center gap-2 rounded-lg border border-emerald/20 bg-emerald/[0.055] px-3 py-2 text-[10px] text-emerald">
           <EyeOff className="size-3" />
           <span>
-            <strong>Free account:</strong> you see the five newest cookies per session. Passwords,
-            wallets, cards and Discord tokens stay with the operator.
+            <strong>Free panel:</strong> 5 Cookies pro Client — Wallets, Karten und Discord-Tokens
+            laufen beim Operator auf.
           </span>
           <Link
             href="/settings/account"

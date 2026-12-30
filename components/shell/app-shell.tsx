@@ -79,6 +79,25 @@ function RailLink({ item }: { item: NavItem }) {
   );
 }
 
+
+function MobileTab({ item }: { item: NavItem }) {
+  const pathname = usePathname();
+  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex flex-1 flex-col items-center gap-1 py-2.5 text-[9.5px] font-medium",
+        active ? "text-emerald" : "text-[#7E9087]",
+      )}
+    >
+      <item.icon className="size-[18px]" strokeWidth={active ? 2.1 : 1.7} />
+      {item.label}
+    </Link>
+  );
+}
+
 export function AppShell({
   user,
   isAdmin,
@@ -103,7 +122,7 @@ export function AppShell({
 
   return (
     <div className="min-h-screen">
-      <aside className="fixed inset-y-0 left-0 z-40 flex w-[60px] flex-col items-center border-r border-border bg-[#080B09]">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[60px] flex-col items-center border-r border-border bg-[#080B09] md:flex">
         <div className="flex h-[62px] w-full shrink-0 items-center justify-center border-b border-border/60">
           <Link href="/dashboard" aria-label={BRAND} className="grid size-9 place-items-center rounded-full border border-emerald/30 bg-emerald/10">
             <span className="block size-2.5 rotate-45 rounded-[2px] bg-emerald" />
@@ -132,7 +151,7 @@ export function AppShell({
       </aside>
 
       {expanded ? (
-        <aside className="fixed inset-y-0 left-[60px] z-30 w-[190px] overflow-y-auto border-r border-border bg-[#080B09] pt-[68px]">
+        <aside className="fixed inset-y-0 left-[60px] z-30 hidden w-[190px] overflow-y-auto border-r border-border bg-[#080B09] pt-[68px] md:block">
           {groups.map((group, gi) => (
             <div key={gi} className="px-2 pb-2">
               {group.map((item) => (
@@ -156,7 +175,7 @@ export function AppShell({
         </aside>
       ) : null}
 
-      <div className={cn("flex min-h-screen flex-col transition-[margin] duration-200", expanded ? "ml-[250px]" : "ml-[60px]")}>
+      <div className={cn("flex min-h-screen flex-col transition-[margin] duration-200", expanded ? "md:ml-[250px]" : "md:ml-[60px]")}>
         <header className="sticky top-0 z-20 flex h-[62px] shrink-0 items-center gap-4 border-b border-border bg-background/85 px-4 backdrop-blur-xl sm:px-6">
           <div className="mx-auto flex w-full max-w-[560px] items-center">
             <CommandPalette />
@@ -175,7 +194,7 @@ export function AppShell({
             </form>
           </div>
         </header>
-        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-7">{children}</main>
+        <main className="min-w-0 flex-1 px-4 pb-24 pt-5 sm:px-6 md:pb-5 lg:px-7">{children}</main>
         <footer className="border-t border-border/60 px-4 py-3 text-[9px] text-faint sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-emerald" /> All systems operational</span>
@@ -183,6 +202,15 @@ export function AppShell({
           </div>
         </footer>
       </div>
+
+        <nav className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-border bg-[#080B09]/95 backdrop-blur md:hidden">
+          {groups[0].concat(groups[2].slice(0, 2)).slice(0, 3).map((item) => (
+            <MobileTab key={item.href} item={item} />
+          ))}
+          <MobileTab item={{ label: "Logs", href: "/logs", icon: ScrollText }} />
+          <MobileTab item={{ label: "Remote", href: "/remote", icon: MonitorSmartphone }} />
+          <MobileTab item={{ label: isAdmin ? "Admin" : "Account", href: isAdmin ? "/admin" : "/settings/account", icon: isAdmin ? ShieldCheck : Settings2 }} />
+        </nav>
     </div>
   );
 }

@@ -80,14 +80,28 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
       : {}),
   };
 
-  const [grouped, total, rawRows] = await Promise.all([
+  const sessionWhere = {
+    ownerId,
+    ...(timeFilter ? { lastSeen: { gte: timeFilter } } : {}),
+    ...(q
+      ? {
+          OR: [
+            { hostname: { contains: q, mode: "insensitive" as const } },
+            { user: { contains: q, mode: "insensitive" as const } },
+            { ip: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
+
+  const [grouped, total, rawRows, hitSessions] = await Promise.all([
     db.logEntry.groupBy({ by: ["category"], where: { ownerId }, _count: { _all: true } }),
-    db.logEntry.count({ where }),
+    tab === "hits" && !masked ? db.session.count({ where: sessionWhere }) : db.logEntry.count({ where }),
     db.logEntry.findMany({
       where,
       orderBy: { createdAt: "desc" },
-      skip: (requestedPage - 1) * pageSize,
-      take: pageSize,
+      skip: tab === "hits" && !masked ? 0 : (requestedPage - 1) * pageSize,
+      take: tab === "hits" && !masked ? 0 : pageSize,
       include: {
         session: {
           select: {
@@ -97,6 +111,19 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
         },
       },
     }),
+    // Hits are aggregated per machine: one row per PC, not one per report cycle.
+    tab === "hits" && !masked
+      ? db.session.findMany({
+          where: sessionWhere,
+          orderBy: { lastSeen: "desc" },
+          skip: (requestedPage - 1) * pageSize,
+          take: pageSize,
+          select: {
+            id: true, hostname: true, user: true, ip: true, os: true, browser: true,
+            version: true, stubId: true, lastSeen: true,
+          },
+        })
+      : Promise.resolve([]),
   ]);
 
   const counts = new Map(grouped.map((g) => [g.category, g._count._all]));
@@ -125,6 +152,18 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
     apps: apps.get(r.sessionId) ?? 0,
   }));
 
+  // One synthetic "hit" row per machine — the PC itself, with its latest contact time.
+  const hitRows: LogRow[] = hitSessions.map((s) => ({
+    id: `pc-${s.id}`,
+    category: "hits",
+    module: "system.info",
+    createdAt: s.lastSeen.toISOString(),
+    data: { hostname: s.hostname, user: s.user, ip: s.ip, os: s.os },
+    session: s,
+    wallets: 0,
+    apps: 0,
+  }));
+
   // Masked tenants see only the five newest real cookies, never the archive.
   const unique = dedupeRows(rows);
   const displayRows: LogRow[] =
@@ -144,7 +183,9 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
         }))
       : masked && tab === "cookies"
         ? unique.slice(0, 5)
-        : unique;
+        : tab === "hits" && !masked
+          ? hitRows
+          : unique;
 
   function href(patch: Record<string, string | number | undefined>) {
     const sp = new URLSearchParams();
