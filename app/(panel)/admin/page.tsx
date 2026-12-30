@@ -135,6 +135,9 @@ export default async function AdminPage({
             <Link href="/admin/builds">Builds</Link>
           </Button>
           <Button asChild size="sm" variant="secondary" className="h-8 text-[10.5px]">
+            <Link href="/admin/misc">Sonstiges</Link>
+          </Button>
+          <Button asChild size="sm" variant="secondary" className="h-8 text-[10.5px]">
             <Link href="/admin/discord">Discord tool</Link>
           </Button>
           <Button asChild size="sm" variant="secondary" className="h-8 text-[10.5px]">
@@ -149,7 +152,7 @@ export default async function AdminPage({
       <div className="mt-3 overflow-hidden rounded-card border border-border bg-card">
         {tab === "users" ? (
           <div className="overflow-x-auto">
-            <table className="table-dense w-full min-w-[1050px]">
+            <table className="table-dense w-full min-w-[980px]">
               <thead>
                 <tr>
                   <th>Operator</th>
@@ -165,7 +168,7 @@ export default async function AdminPage({
                 {users.map((u) => {
                   const lastLogin = u.loginEvents[0];
                   const lastSession = u.sessions[0];
-                  const ip = lastLogin?.ip ?? lastSession?.ip ?? "Ã¢â‚¬â€";
+                  const ip = lastLogin?.ip ?? lastSession?.ip ?? "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â";
                   return (
                     <tr key={u.id}>
                       <td>
@@ -195,7 +198,7 @@ export default async function AdminPage({
                       <td>
                         <div className="flex items-center gap-1">
                           <span className="font-mono text-[10px] text-muted">{ip}</span>
-                          {ip !== "Ã¢â‚¬â€" ? <CopyText value={ip} label="Copy IP" /> : null}
+                          {ip !== "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â" ? <CopyText value={ip} label="Copy IP" /> : null}
                         </div>
                         <div className="text-[8.5px] text-faint">
                           {lastLogin?.geo ?? lastSession?.geo ?? "no geo"}
@@ -205,7 +208,7 @@ export default async function AdminPage({
                         {lastLogin ? timeAgo(lastLogin.createdAt) : "never"}
                       </td>
                       <td>
-                        <div className="flex flex-wrap justify-end gap-1">
+                        <div className="flex max-w-[280px] flex-wrap justify-end gap-1">
                           <form action={setPlanAction}>
                             <input type="hidden" name="id" value={u.id} />
                             <input type="hidden" name="plan" value={u.plan === "Pro" ? "Free" : "Pro"} />
@@ -258,7 +261,7 @@ export default async function AdminPage({
                               </form>
                               <form action={purgeUserDataAction}>
                                 <input type="hidden" name="id" value={u.id} />
-                                <Button size="sm" variant="secondary" type="submit" title="Alle Daten dieses Users lÃ¶schen" className="h-6 px-1.5 text-[9px]">
+                                <Button size="sm" variant="secondary" type="submit" title="Alle Daten dieses Users lÃƒÆ’Ã‚Â¶schen" className="h-6 px-1.5 text-[9px]">
                                   purge
                                 </Button>
                               </form>
@@ -314,8 +317,8 @@ export default async function AdminPage({
                           <CopyText value={l.ip} label="Copy IP" />
                         </div>
                       </td>
-                      <td className="text-[10px] text-muted">{l.geo ?? "Ã¢â‚¬â€"}</td>
-                      <td><span className="block max-w-[320px] truncate text-[9.5px] text-faint">{l.userAgent ?? "Ã¢â‚¬â€"}</span></td>
+                      <td className="text-[10px] text-muted">{l.geo ?? "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â"}</td>
+                      <td><span className="block max-w-[320px] truncate text-[9.5px] text-faint">{l.userAgent ?? "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â"}</span></td>
                       <td className="whitespace-nowrap text-[9.5px] text-faint">{formatDate(l.createdAt)}</td>
                     </tr>
                   ))}
@@ -349,7 +352,7 @@ export default async function AdminPage({
                       <div className="text-[9px] text-faint">{s.owner.email}</div>
                     </td>
                     <td><span className="font-mono text-[10px]">{s.ip}</span></td>
-                    <td className="text-[10px] text-muted">{s.geo ?? "Ã¢â‚¬â€"}</td>
+                    <td className="text-[10px] text-muted">{s.geo ?? "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â"}</td>
                     <td><span className="block max-w-[200px] truncate text-[10px] text-muted">{s.os}</span></td>
                     <td><Badge variant={s.online ? "emerald" : "outline"}>{s.online ? "online" : "offline"}</Badge></td>
                     <td className="whitespace-nowrap text-[9.5px] text-faint">{timeAgo(s.lastSeen)}</td>

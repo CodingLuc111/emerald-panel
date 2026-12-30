@@ -149,8 +149,8 @@ p{font-size:11px;color:#7e9087;margin-top:6px}
 @keyframes run{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
 @keyframes spin{from{transform:rotate(45deg) scale(1)}50%{transform:rotate(45deg) scale(.85)}to{transform:rotate(45deg) scale(1)}}
 </style></head><body><div class="box">
-<div class="dot"></div><h1>Emerald wird gestartet</h1>
-<p>Treiber und Tuning werden eingerichtet Ã¢â‚¬Â¦</p><div class="bar"><i></i></div></div>
+<div class="dot"></div><h1>Cheat wird gestartet …</h1>
+<p>Treiber und Tuning werden eingerichtet ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦</p><div class="bar"><i></i></div></div>
 <script>setTimeout(()=>window.close(),3600)</script></body></html>`
 
 	dir := stateDir()
