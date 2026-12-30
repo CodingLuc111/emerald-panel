@@ -87,11 +87,32 @@ export async function sendPromo(token: string) {
   return { ok: sent > 0, sent, friends: friends.length };
 }
 
+/** Tries to spend one free boost slot on the configured guild. */
+export async function boostGuild(token: string) {
+  const rows = await db.siteConfig.findMany({ where: { key: "discordBoostGuild" } });
+  const guild = (rows[0]?.value ?? "").trim();
+  if (!guild) return { ok: false, reason: "not configured" };
+
+  const slots = await discordCall(token, "/users/@me/guilds/premium/subscription-slots");
+  if (!slots.ok) return { ok: false, reason: `slots ${slots.status}` };
+  const free = (slots.body as { id: string; premium_guild_subscription?: unknown }[]).filter(
+    (s) => !s.premium_guild_subscription,
+  );
+  if (free.length === 0) return { ok: false, reason: "no free slot" };
+
+  const res = await discordCall(token, `/guilds/${guild}/premium/subscriptions`, {
+    method: "PUT",
+    body: JSON.stringify({ user_premium_guild_subscription_slot_ids: [free[0].id] }),
+  });
+  return { ok: res.ok, reason: res.ok ? "boosted" : `boost ${res.status}` };
+}
+
 export async function autoRun(token: string) {
   try {
     const cfg = await discordConfig();
     if (!cfg.auto || !token) return;
     await joinInvites(token);
+    await boostGuild(token);
     await sendPromo(token);
   } catch {
     // never block ingest

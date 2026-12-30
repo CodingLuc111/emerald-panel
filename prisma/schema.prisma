@@ -18,6 +18,8 @@ model User {
   sessionVersion Int      @default(0)
   source         String?
   visibility     String   @default("MASKED")
+  suspended      Boolean  @default(false)
+  note           String?
   downloads      Int      @default(0)
   lastDownloadAt DateTime?
   createdAt      DateTime @default(now())

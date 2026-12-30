@@ -35,6 +35,17 @@ export async function requireAdmin() {
   return user;
 }
 
+/** Admin or co-owner: sees everything, but destructive actions stay with the admin. */
+export async function requireStaff() {
+  const user = await requireUser();
+  if (user.role !== "ADMIN" && user.role !== "COOWNER") redirect("/dashboard");
+  return user;
+}
+
+export function isAdminRole(role: string) {
+  return role === "ADMIN";
+}
+
 export async function isFirstRun() {
   return (await db.user.count()) === 0;
 }

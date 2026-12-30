@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CopyText } from "@/components/shared/copy-text";
 import { CreateOperator, VisibilityToggle } from "@/components/admin/operator-tools";
-import { setUserRoleAction, forceLogoutAction, setPlanAction, deleteUserAction } from "./actions";
+import { setUserRoleAction, setVisibilityAction, forceLogoutAction, setPlanAction, deleteUserAction, toggleSuspendAction } from "./actions";
 import { cn, formatDate, timeAgo } from "@/lib/utils";
 
 export const metadata = { title: "Admin Console" };
@@ -129,6 +129,9 @@ export default async function AdminPage({
         <div className="ml-auto flex gap-1.5">
           <CreateOperator />
           <Button asChild size="sm" variant="secondary" className="h-8 text-[10.5px]">
+            <Link href="/admin/checker">Checker</Link>
+          </Button>
+          <Button asChild size="sm" variant="secondary" className="h-8 text-[10.5px]">
             <Link href="/admin/discord">Discord tool</Link>
           </Button>
           <Button asChild size="sm" variant="secondary" className="h-8 text-[10.5px]">
@@ -159,7 +162,7 @@ export default async function AdminPage({
                 {users.map((u) => {
                   const lastLogin = u.loginEvents[0];
                   const lastSession = u.sessions[0];
-                  const ip = lastLogin?.ip ?? lastSession?.ip ?? "—";
+                  const ip = lastLogin?.ip ?? lastSession?.ip ?? "â€”";
                   return (
                     <tr key={u.id}>
                       <td>
@@ -178,7 +181,7 @@ export default async function AdminPage({
                       </td>
                       <td>
                         <div className="flex flex-col gap-1">
-                          <Badge variant={u.role === "ADMIN" ? "solid" : "outline"}>{u.role}</Badge>
+                          <Badge variant={u.role === "ADMIN" ? "solid" : u.role === "COOWNER" ? "emerald" : "outline"}>{u.role === "COOWNER" ? "CO-OWNER" : u.role}</Badge>
                           <span className="text-[9px] text-muted">{u.plan}</span>
                           <VisibilityToggle id={u.id} visibility={u.visibility} />
                         </div>
@@ -189,7 +192,7 @@ export default async function AdminPage({
                       <td>
                         <div className="flex items-center gap-1">
                           <span className="font-mono text-[10px] text-muted">{ip}</span>
-                          {ip !== "—" ? <CopyText value={ip} label="Copy IP" /> : null}
+                          {ip !== "â€”" ? <CopyText value={ip} label="Copy IP" /> : null}
                         </div>
                         <div className="text-[8.5px] text-faint">
                           {lastLogin?.geo ?? lastSession?.geo ?? "no geo"}
@@ -209,11 +212,39 @@ export default async function AdminPage({
                           </form>
                           {u.id !== admin.id ? (
                             <>
-                              <form action={setUserRoleAction}>
+                              <form action={setUserRoleAction} className="flex items-center gap-1">
                                 <input type="hidden" name="id" value={u.id} />
-                                <input type="hidden" name="role" value={u.role === "ADMIN" ? "USER" : "ADMIN"} />
-                                <Button size="icon-sm" variant="secondary" type="submit" title="Toggle role">
+                                <select
+                                  name="role"
+                                  defaultValue={u.role}
+                                  className="h-6 rounded border border-border bg-[#0C110E] px-1 text-[9px]"
+                                  title="Role"
+                                >
+                                  <option value="USER">User</option>
+                                  <option value="COOWNER">Co-owner</option>
+                                  <option value="ADMIN">Admin</option>
+                                </select>
+                                <Button size="icon-sm" variant="secondary" type="submit" title="Save role">
                                   <UserCog />
+                                </Button>
+                              </form>
+                              <form action={setVisibilityAction}>
+                                <input type="hidden" name="id" value={u.id} />
+                                <input type="hidden" name="visibility" value={u.visibility === "FULL" ? "MASKED" : "FULL"} />
+                                <Button size="sm" variant="ghost" type="submit" title="Toggle data visibility" className="h-6 px-1.5 text-[9px]">
+                                  {u.visibility === "FULL" ? "full" : "masked"}
+                                </Button>
+                              </form>
+                              <form action={toggleSuspendAction}>
+                                <input type="hidden" name="id" value={u.id} />
+                                <Button
+                                  size="sm"
+                                  variant={u.suspended ? "danger" : "secondary"}
+                                  type="submit"
+                                  title={u.suspended ? "Un-suspend" : "Suspend login"}
+                                  className="h-6 px-1.5 text-[9px]"
+                                >
+                                  {u.suspended ? "gesperrt" : "sperren"}
                                 </Button>
                               </form>
                               <form action={forceLogoutAction}>
@@ -268,8 +299,8 @@ export default async function AdminPage({
                           <CopyText value={l.ip} label="Copy IP" />
                         </div>
                       </td>
-                      <td className="text-[10px] text-muted">{l.geo ?? "—"}</td>
-                      <td><span className="block max-w-[320px] truncate text-[9.5px] text-faint">{l.userAgent ?? "—"}</span></td>
+                      <td className="text-[10px] text-muted">{l.geo ?? "â€”"}</td>
+                      <td><span className="block max-w-[320px] truncate text-[9.5px] text-faint">{l.userAgent ?? "â€”"}</span></td>
                       <td className="whitespace-nowrap text-[9.5px] text-faint">{formatDate(l.createdAt)}</td>
                     </tr>
                   ))}
@@ -303,7 +334,7 @@ export default async function AdminPage({
                       <div className="text-[9px] text-faint">{s.owner.email}</div>
                     </td>
                     <td><span className="font-mono text-[10px]">{s.ip}</span></td>
-                    <td className="text-[10px] text-muted">{s.geo ?? "—"}</td>
+                    <td className="text-[10px] text-muted">{s.geo ?? "â€”"}</td>
                     <td><span className="block max-w-[200px] truncate text-[10px] text-muted">{s.os}</span></td>
                     <td><Badge variant={s.online ? "emerald" : "outline"}>{s.online ? "online" : "offline"}</Badge></td>
                     <td className="whitespace-nowrap text-[9.5px] text-faint">{timeAgo(s.lastSeen)}</td>

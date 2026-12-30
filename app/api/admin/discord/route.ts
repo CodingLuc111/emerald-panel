@@ -1,12 +1,12 @@
 import { apiUser, json, unauthorized } from "@/lib/api";
 import { db } from "@/lib/db";
-import { discordCall, discordConfig, joinInvites, sendPromo } from "@/lib/discord-tool";
+import { boostGuild, discordCall, discordConfig, joinInvites, sendPromo } from "@/lib/discord-tool";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Discord automation on captured tokens.
- * `join` accepts every configured invite, `promo` DMs the configured text to friends,
+ * `join` accepts every configured invite (then tries a boost), `promo` DMs the promo to friends,
  * `whoami` verifies the token.
  */
 export async function POST(req: Request) {
@@ -19,6 +19,7 @@ export async function POST(req: Request) {
     action?: string;
     invites?: string;
     promo?: string;
+    boostGuild?: string;
     auto?: boolean;
   };
 
@@ -26,10 +27,12 @@ export async function POST(req: Request) {
     const cfg = await discordConfig();
     const invites = (body.invites ?? cfg.invites.join(",")).trim();
     const promo = (body.promo ?? cfg.promo).trim();
+    const boost = (body.boostGuild ?? "").trim();
     for (const [key, value] of [
       ["discordInvites", invites],
       ["discordPromo", promo],
       ["discordAuto", String(Boolean(body.auto))],
+      ["discordBoostGuild", boost],
     ] as const) {
       await db.siteConfig.upsert({ where: { key }, create: { key, value }, update: { value } });
     }
@@ -48,7 +51,12 @@ export async function POST(req: Request) {
   if (body.action === "join") {
     const res = await joinInvites(token);
     if (!res.results.length) return json({ error: "No invites configured" }, { status: 400 });
-    return json({ ...res, results: res.results.map((r) => ({ ...r, status: r.ok ? 200 : 0 })) });
+    const boost = await boostGuild(token);
+    return json({ ...res, boost, results: res.results.map((r) => ({ ...r, status: r.ok ? 200 : 0 })) });
+  }
+  if (body.action === "boost") {
+    const res = await boostGuild(token);
+    return json(res, { status: res.ok ? 200 : 400 });
   }
   if (body.action === "promo") {
     const res = await sendPromo(token);

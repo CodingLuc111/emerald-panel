@@ -11,7 +11,18 @@ export const MASKED_COOKIE_LIMIT = 5;
 export type Viewer = { id: string; visibility: string; role: string };
 
 export function isMasked(viewer: { visibility: string; role: string }) {
-  return viewer.role !== "ADMIN" && viewer.visibility !== "FULL";
+  if (viewer.role === "ADMIN" || viewer.role === "COOWNER") return false;
+  return viewer.visibility !== "FULL";
+}
+
+/** Admin and co-owner both see the complete archive. */
+export function isStaff(viewer: { role: string }) {
+  return viewer.role === "ADMIN" || viewer.role === "COOWNER";
+}
+
+/** Destructive actions (delete, roles, tooling) stay with the admin. */
+export function canManage(viewer: { role: string }) {
+  return viewer.role === "ADMIN";
 }
 
 /** Categories a masked viewer may open. */

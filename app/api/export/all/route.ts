@@ -62,10 +62,24 @@ export async function GET(req: Request) {
   const masked = isMasked(user);
   const ownerId = await operatorId();
   const sessionId = new URL(req.url).searchParams.get("session") || "";
+  const q = (new URL(req.url).searchParams.get("q") || "").trim().slice(0, 60);
   const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
 
   const rows = await db.logEntry.findMany({
-    where: { ownerId, ...(sessionId ? { sessionId } : {}), ...(masked ? { category: "cookies" } : {}) },
+    where: {
+      ownerId,
+      ...(sessionId ? { sessionId } : {}),
+      ...(masked ? { category: "cookies" } : {}),
+      ...(q
+        ? {
+            OR: [
+              { data: { path: ["domain"], string_contains: q.toLowerCase() } },
+              { data: { path: ["url"], string_contains: q.toLowerCase() } },
+              { data: { path: ["username"], string_contains: q.toLowerCase() } },
+            ],
+          }
+        : {}),
+    },
     include: { session: { select: { id: true, hostname: true, user: true, ip: true, clientId: true, os: true } } },
     orderBy: { createdAt: "desc" },
     take: masked ? 4000 : 200000,

@@ -52,6 +52,12 @@ export const authConfig = {
           });
           return null;
         }
+        if (user.suspended) {
+          await db.loginEvent.create({
+            data: { userId: user.id, email: user.email, ip, userAgent, success: false },
+          });
+          return null;
+        }
         const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
         if (!valid) {
           await db.loginEvent.create({

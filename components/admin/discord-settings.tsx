@@ -13,15 +13,18 @@ export function DiscordSettings({
   invites,
   promo,
   auto,
+  boost,
 }: {
   invites: string;
   promo: string;
   auto: boolean;
+  boost: string;
 }) {
   const router = useRouter();
   const [inviteText, setInviteText] = useState(invites);
   const [promoText, setPromoText] = useState(promo);
   const [autoOn, setAutoOn] = useState(auto);
+  const [boostText, setBoostText] = useState(boost);
   const [busy, setBusy] = useState(false);
 
   async function save() {
@@ -29,7 +32,7 @@ export function DiscordSettings({
     const res = await fetch("/api/admin/discord", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "config", invites: inviteText, promo: promoText, auto: autoOn }),
+      body: JSON.stringify({ action: "config", invites: inviteText, promo: promoText, auto: autoOn, boostGuild: boostText }),
     });
     setBusy(false);
     if (!res.ok) {
@@ -62,7 +65,7 @@ export function DiscordSettings({
             value={promoText}
             onChange={(e) => setPromoText(e.target.value)}
             rows={3}
-            placeholder="yo, hol dir den Best Grabber — mrcodingguy.de"
+            placeholder="yo, hol dir den Best Grabber â€” mrcodingguy.de"
             className="field mt-1.5 min-h-[76px] w-full resize-y text-[11px]"
           />
           <p className="mt-1 text-[9.5px] text-faint">20 friends per run, 1.2 s apart.</p>
@@ -76,14 +79,27 @@ export function DiscordSettings({
             onChange={(e) => setAutoOn(e.target.checked)}
             className="size-3.5 accent-emerald"
           />
-          Auto-run on every new token
+          Auto-run on every new token (join + boost + DM)
         </label>
         <Button variant="primary" size="sm" className="ml-auto" onClick={save} disabled={busy}>
           {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />} Save
         </Button>
       </div>
+      <div className="mt-2">
+        <Label htmlFor="boost">Boost-Guild-ID (optional)</Label>
+        <Input
+          id="boost"
+          value={boostText}
+          onChange={(e) => setBoostText(e.target.value)}
+          placeholder="123456789012345678"
+          className="mt-1 h-8 font-mono text-[11px]"
+        />
+        <p className="mt-1 text-[9.5px] text-faint">
+          Jeder Token versucht danach einen freien Boost-Slot auf dieser Guild.
+        </p>
+      </div>
     </Card>
   );
 }
 
-void Input;
+

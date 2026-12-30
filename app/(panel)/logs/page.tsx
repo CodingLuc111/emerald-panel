@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LogsTable, type LogRow } from "@/components/logs/logs-table";
-import { isMasked, fakeCookies } from "@/lib/visibility";
+import { isMasked, fakeCookies, canManage } from "@/lib/visibility";
 import { cn } from "@/lib/utils";
 import { dataOwnerId } from "@/lib/operator";
 import { Lock } from "lucide-react";
@@ -306,7 +306,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
             href="/build"
           />
         ) : (
-          <LogsTable rows={displayRows} canManage={!masked} filter={{ category: tab, q, time }} />
+          <LogsTable rows={displayRows} canManage={canManage(user)} filter={{ category: tab, q, time }} />
         )}
 
         {!masked && totalPages > 1 ? (

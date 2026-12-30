@@ -107,14 +107,16 @@ export function AppShell({
   isAdmin: boolean;
   children: React.ReactNode;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const expanded = pinned || hovered;
 
   useEffect(() => {
-    if (localStorage.getItem("emerald.rail") === "expanded") setExpanded(true);
+    if (localStorage.getItem("emerald.rail") === "expanded") setPinned(true);
   }, []);
 
   function toggle() {
-    setExpanded((prev) => {
+    setPinned((prev) => {
       localStorage.setItem("emerald.rail", prev ? "collapsed" : "expanded");
       return !prev;
     });
@@ -122,7 +124,11 @@ export function AppShell({
 
   return (
     <div className="min-h-screen">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[60px] flex-col items-center border-r border-border bg-[#080B09] md:flex">
+      <aside
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        className="fixed inset-y-0 left-0 z-40 hidden w-[60px] flex-col items-center border-r border-border bg-[#080B09] md:flex"
+      >
         <div className="flex h-[62px] w-full shrink-0 items-center justify-center border-b border-border/60">
           <Link href="/dashboard" aria-label={BRAND} className="grid size-9 place-items-center rounded-full border border-emerald/30 bg-emerald/10">
             <span className="block size-2.5 rotate-45 rounded-[2px] bg-emerald" />
@@ -146,7 +152,7 @@ export function AppShell({
         </nav>
 
         <button onClick={toggle} aria-label="Expand navigation" className="mb-2 grid size-8 place-items-center rounded-lg text-faint transition-colors hover:bg-hover hover:text-ink">
-          {expanded ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}
+          {pinned ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}
         </button>
       </aside>
 

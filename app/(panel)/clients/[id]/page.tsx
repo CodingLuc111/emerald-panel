@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Clock, Download, HardDrive, Monitor, Trash2, Wifi, WifiOff } from "lucide-react";
+import { ArrowUpRight, Clock, Cookie, Download, HardDrive, Monitor, Trash2, Wifi, WifiOff } from "lucide-react";
 import { requireUser } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { operatorId } from "@/lib/operator";
-import { isMasked } from "@/lib/visibility";
+import { isMasked, canManage } from "@/lib/visibility";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -92,14 +92,19 @@ export default async function ClientPage({
             </span>
           </h1>
           <p className="mt-1 text-[12px] text-muted">
-            {session.user} · <span className="font-mono">{session.ip}</span>
-            {session.geo ? ` · ${session.geo}` : ""} · {session.os}
+            {session.user} Ã‚Â· <span className="font-mono">{session.ip}</span>
+            {session.geo ? ` Ã‚Â· ${session.geo}` : ""} Ã‚Â· {session.os}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="primary" size="sm">
             <a href={`/api/export/all?session=${id}`}>
               <Download className="size-3.5" /> {masked ? "Cookies" : "Download client"}
+            </a>
+          </Button>
+          <Button asChild variant="secondary" size="sm">
+            <a href={`/api/cookies/export?session=${id}&format=cookieeditor`}>
+              <Cookie className="size-3.5" /> Cookie-Editor
             </a>
           </Button>
           <Button asChild variant="secondary" size="sm">
@@ -114,7 +119,7 @@ export default async function ClientPage({
       <div className="grid gap-3 sm:grid-cols-4">
         {[
           { label: "CAPTURED ROWS", value: totals.toLocaleString("en-US"), Icon: HardDrive },
-          { label: "STUB VERSION", value: session.version ?? "—", Icon: Monitor },
+          { label: "STUB VERSION", value: session.version ?? "Ã¢â‚¬â€", Icon: Monitor },
           { label: "FIRST SEEN", value: formatDate(session.connectedAt).split(",")[0], Icon: Clock },
           { label: "LAST SEEN", value: timeAgo(session.lastSeen), Icon: Clock },
         ].map((stat) => (
@@ -162,7 +167,7 @@ export default async function ClientPage({
             description="The client reports on its next cycle. Run the stub again or pick another category."
           />
         ) : (
-          <LogsTable rows={display} canManage={!masked} filter={{ category: tab, q: "" }} sessionId={id} />
+          <LogsTable rows={display} canManage={canManage(user)} filter={{ category: tab, q: "" }} sessionId={id} />
         )}
       </div>
     </div>
