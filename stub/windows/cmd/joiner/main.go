@@ -11,6 +11,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math"
 	"math/rand"
 	"net/http"
 	"os"
@@ -48,7 +49,7 @@ const clearLn = "\r\x1b[2K"
 var tokenRe = regexp.MustCompile(`[A-Za-z0-9_.\-]{20,120}`)
 
 type counters struct {
-	joined, already, invalid, failed, ratelimit, boosted, limit, captcha, done int64
+	joined, already, invalid, failed, ratelimit, boosted, limit, captcha, done, tries int64
 }
 
 type reporter struct {
@@ -83,10 +84,11 @@ func setTitle(s string) {
 
 func banner() {
 	fmt.Print("\n")
-	fmt.Println("  " + green("▄▄▄") + "  " + bold(white("EMERALD JOINER")) + "  " + dim("v1.1"))
+	fmt.Println("  " + green("▄▄▄") + "  " + bold(white("EMERALD JOINER")) + "  " + dim("v1.2"))
 	fmt.Println("  " + gray("Tokens → Server, parallel & schnell") + "  " + dim("· mrcodingguy.de"))
 	fmt.Println("  " + gray(strings.Repeat("─", 52)))
-	fmt.Println("  " + dim("400er werden nachgefasst, Captcha & 100-Server-Limit landen in eigenen Listen"))
+	fmt.Println("  " + dim("429er werden zurückgestellt statt verbraten, Captcha & 100-Server-Limit in eigenen Listen"))
+	fmt.Println("  " + dim("schneller ohne Namen: -nonames   ·   mehr Druck: -c 20 -delay 30"))
 }
 
 func readTokens(path string) ([]string, error) {
@@ -169,6 +171,15 @@ func waitGate() {
 		}
 		time.Sleep(time.Duration(left) * time.Millisecond)
 	}
+}
+
+// waitText describes the remaining cooldown for the status line.
+func waitText() string {
+	left := gate.Load() - time.Now().UnixMilli()
+	if left <= 0 {
+		return "-"
+	}
+	return fmt.Sprintf("warte %ds", left/1000+1)
 }
 
 type answer struct {
@@ -273,6 +284,7 @@ func main() {
 	delayMs := flag.Int("delay", 60, "Pause zwischen Starts in ms")
 	boostFlag := flag.Bool("boost", false, "danach freie Boost-Slots nutzen")
 	outFlag := flag.String("out", "", "Zielordner für Reports")
+	noNames := flag.Bool("nonames", false, "keine Accountnamen abrufen (schneller)")
 	apiFlag := flag.String("api", defaultAPI, "API-Basis (Test)")
 	flag.Parse()
 	apiBase = strings.TrimRight(*apiFlag, "/")
@@ -309,8 +321,8 @@ func main() {
 	}
 
 	probe := call("", "/invites/"+invite+"?with_counts=true", http.MethodGet, "")
-	if probe.status == 429 {
-		time.Sleep(1500 * time.Millisecond)
+	for try := 0; try < 3 && probe.status == 429; try++ {
+		time.Sleep(time.Duration(1500*(try+1)) * time.Millisecond)
 		probe = call("", "/invites/"+invite+"?with_counts=true", http.MethodGet, "")
 	}
 	if probe.status == 404 {
@@ -319,7 +331,10 @@ func main() {
 		return
 	}
 	if probe.status != 200 {
-		fmt.Println("  " + yellow(fmt.Sprintf("Vorschau nicht ladbar (HTTP %d) — versuche es trotzdem.", probe.status)))
+		fmt.Println("  " + yellow(fmt.Sprintf("Vorschau nicht ladbar (HTTP %d) — wird trotzdem versucht.", probe.status)))
+		if probe.status == 429 {
+			closeGate(math.Max(5, probe.retryAfter))
+		}
 	}
 	guild, channel, guildID := "Unbekannt", "", ""
 	if probe.body != nil {
@@ -410,9 +425,17 @@ func main() {
 	statusLine := func() {
 		total := len(tokens)
 		doneN := atomic.LoadInt64(&stats.done)
+		if doneN > int64(total) {
+			doneN = int64(total)
+		}
+		open := atomic.LoadInt64(&stats.tries) - doneN
 		pct := 0
 		if total > 0 {
 			pct = int(doneN) * 100 / total
+		}
+		counter := fmt.Sprintf("%d/%d", doneN, total)
+		if open > 0 {
+			counter += fmt.Sprintf(" +%d", open)
 		}
 		rate := 0.0
 		if elapsed := time.Since(started).Seconds(); elapsed > 0.05 {
@@ -429,11 +452,11 @@ func main() {
 		bar := green(strings.Repeat("█", filled)) + dim(strings.Repeat("░", 25-filled))
 		printMu.Lock()
 		defer printMu.Unlock()
-		fmt.Printf(clearLn+"  %s %3d%%  %d/%d  "+green("join %d")+" · "+gray("drin %d")+" · "+yellow("limit %d")+" · "+yellow("captcha %d")+" · "+red("fail %d")+" · "+yellow("%.1f/s")+" · "+gray("gap %dms")+" · ETA %s",
-			bar, pct, doneN, total, atomic.LoadInt64(&stats.joined), atomic.LoadInt64(&stats.already),
+		fmt.Printf(clearLn+"  %s %3d%%  %s  "+green("join %d")+" · "+gray("drin %d")+" · "+yellow("limit %d")+" · "+yellow("captcha %d")+" · "+red("fail %d")+" · "+yellow("%.1f/s")+" · "+gray("gap %dms")+" · "+yellow("%s")+" · ETA %s",
+			bar, pct, counter, atomic.LoadInt64(&stats.joined), atomic.LoadInt64(&stats.already),
 			atomic.LoadInt64(&stats.limit), atomic.LoadInt64(&stats.captcha),
 			atomic.LoadInt64(&stats.failed)+atomic.LoadInt64(&stats.invalid), rate,
-			gap.Load(), eta)
+			gap.Load(), waitText(), eta)
 	}
 
 	go func() {
@@ -443,39 +466,77 @@ func main() {
 		}
 	}()
 
-	run := func(token string) {
-		defer atomic.AddInt64(&stats.done, 1)
+	type job struct {
+		token string
+		round int
+	}
+	const maxRounds = 4
+	var queueMu sync.Mutex
+	var retryQueue []job
 
+	requeue := func(j job) {
+		queueMu.Lock()
+		retryQueue = append(retryQueue, j)
+		queueMu.Unlock()
+	}
+	drain := func() []job {
+		queueMu.Lock()
+		defer queueMu.Unlock()
+		out := retryQueue
+		retryQueue = nil
+		return out
+	}
+	waiting := func() int {
+		queueMu.Lock()
+		defer queueMu.Unlock()
+		return len(retryQueue)
+	}
+
+	// cooldown pauses the whole pool; Cloudflare 1015 blocks are per IP, not per token.
+	cooldown := func(seconds float64) {
+		if seconds < 0.5 {
+			seconds = 0.5
+		}
+		if seconds > 60 {
+			seconds = 60
+		}
+		closeGate(seconds)
+		if seconds >= 3 {
+			fmt.Print(clearLn + "  " + yellow(fmt.Sprintf("IP-/API-Limit — warte %ds, offen %d", int(seconds), waiting())) + "\n")
+		}
+	}
+
+	run := func(j job) bool {
 		waitGate()
-		a := call(token, "/invites/"+invite, http.MethodPost, "{}")
-		for try := 0; try < 7 && (a.status == 429 || a.status == 0 || a.status >= 500); try++ {
+		a := call(j.token, "/invites/"+invite, http.MethodPost, "{}")
+
+		// 429 / 5xx / network: put the token back instead of blocking this worker.
+		if a.status == 429 || a.status == 0 || a.status >= 500 {
 			if a.status == 429 {
 				grow()
 			}
-			// Cloudflare sends crazy long retry-after values; back off exponentially on top.
-			pause := a.retryAfter
-			if pause <= 0 {
-				pause = 1
+			if j.round+1 < maxRounds {
+				requeue(job{token: j.token, round: j.round + 1})
+				if a.status == 429 {
+					cooldown(a.retryAfter + rand.Float64()*1.2)
+				}
+				return false
 			}
-			if pause > 8 {
-				pause = 8
+			if a.status == 429 {
+				atomic.AddInt64(&stats.ratelimit, 1)
+				rep.write(j.token, "ratelimit", "", a.describe())
+				reportLine("!", yellow, j.token, "", "Rate Limit")
+				return true
 			}
-			pause *= float64(int(1) << min(try, 4))
-			if pause > 20 {
-				pause = 20
-			}
-			pause += rand.Float64() * 1.2
-			closeGate(pause)
-			waitGate()
-			a = call(token, "/invites/"+invite, http.MethodPost, "{}")
 		}
+
 		if a.status == 200 || a.status == 204 {
 			ease()
 		}
 		// Captcha checks are often flaky on cold sessions — one calm retry saves a lot of tokens.
 		if a.captcha || a.status == 400 {
 			time.Sleep(time.Duration(1200+rand.Intn(800)) * time.Millisecond)
-			retry := call(token, "/invites/"+invite, http.MethodPost, "{}")
+			retry := call(j.token, "/invites/"+invite, http.MethodPost, "{}")
 			if retry.status == 200 || retry.status == 204 || retry.status == 429 || retry.status == 401 {
 				a = retry
 			} else if !retry.captcha && retry.status != 400 {
@@ -486,60 +547,78 @@ func main() {
 		low := strings.ToLower(a.message)
 		switch {
 		case a.status == 200 || a.status == 204:
-			name := whoami(token)
+			name := ""
+			if !*noNames {
+				name = whoami(j.token)
+			}
 			if len(a.body) == 0 {
 				atomic.AddInt64(&stats.already, 1)
-				rep.write(token, "already", name, "bereits Mitglied")
-				reportLine("✔", gray, token, name, "schon drin")
+				rep.write(j.token, "already", name, "bereits Mitglied")
+				reportLine("✔", gray, j.token, name, "schon drin")
 			} else {
 				atomic.AddInt64(&stats.joined, 1)
-				rep.write(token, "joined", name, "beigetreten")
-				reportLine("✔", green, token, name, "beigetreten")
+				rep.write(j.token, "joined", name, "beigetreten")
+				reportLine("✔", green, j.token, name, "beigetreten")
 			}
 			if *boostFlag && guildID != "" && name != "" {
-				boost(token, guildID, &stats, reportLine, rep)
+				boost(j.token, guildID, &stats, reportLine, rep)
 			}
-		case a.status == 429:
-			atomic.AddInt64(&stats.ratelimit, 1)
-			rep.write(token, "ratelimit", "", a.describe())
-			reportLine("!", yellow, token, "", "Rate Limit")
 		case a.status == 401 || a.status == 403:
 			atomic.AddInt64(&stats.invalid, 1)
-			rep.write(token, "invalid", "", a.describe())
-			reportLine("✖", red, token, "", "Token ungültig")
+			rep.write(j.token, "invalid", "", a.describe())
+			reportLine("✖", red, j.token, "", "Token ungültig")
 		case a.captcha:
 			atomic.AddInt64(&stats.captcha, 1)
-			rep.write(token, "captcha", "", "Captcha verlangt — manuell im Browser joinen")
-			reportLine("⚑", yellow, token, "", "Captcha verlangt")
+			rep.write(j.token, "captcha", "", "Captcha verlangt — manuell im Browser joinen")
+			reportLine("⚑", yellow, j.token, "", "Captcha verlangt")
 		case strings.Contains(low, "100 server") || strings.Contains(low, "100 serveurs") || strings.Contains(low, "limite de 100") || a.code == 30001:
 			atomic.AddInt64(&stats.limit, 1)
-			rep.write(token, "limit", "", a.describe())
-			reportLine("◦", gray, token, "", "100-Server-Limit erreicht")
+			rep.write(j.token, "limit", "", a.describe())
+			reportLine("◦", gray, j.token, "", "100-Server-Limit erreicht")
 		default:
 			atomic.AddInt64(&stats.failed, 1)
-			rep.write(token, "failed", "", a.describe())
-			reportLine("✖", red, token, "", a.describe())
+			rep.write(j.token, "failed", "", a.describe())
+			reportLine("✖", red, j.token, "", a.describe())
 		}
+		return true
 	}
 
-	sem := make(chan struct{}, *workers)
-	var wg sync.WaitGroup
+	backlog := make([]job, 0, len(tokens))
 	for _, token := range tokens {
-		if stop.Load() {
-			break
-		}
-		sem <- struct{}{}
-		wg.Add(1)
-		go func(t string) {
-			defer wg.Done()
-			run(t)
-			<-sem
-		}(token)
-		if g := gap.Load(); g > 0 {
-			time.Sleep(time.Duration(g) * time.Millisecond)
-		}
+		backlog = append(backlog, job{token: token})
 	}
-	wg.Wait()
+
+	for round := 1; round <= maxRounds && len(backlog) > 0 && !stop.Load(); round++ {
+		if round > 1 {
+			fmt.Print(clearLn + "  " + gray(fmt.Sprintf("Runde %d — %d offene Token", round, len(backlog))) + "\n")
+			cooldown(math.Max(6, float64(gap.Load())/200))
+			waitGate()
+		}
+		sem := make(chan struct{}, *workers)
+		var wg sync.WaitGroup
+		for _, j := range backlog {
+			if stop.Load() {
+				break
+			}
+			waitGate()
+			sem <- struct{}{}
+			wg.Add(1)
+			go func(j job) {
+				defer wg.Done()
+				atomic.AddInt64(&stats.tries, 1)
+				if run(j) {
+					atomic.AddInt64(&stats.done, 1)
+				}
+				<-sem
+			}(j)
+			if g := gap.Load(); g > 0 {
+				time.Sleep(time.Duration(g) * time.Millisecond)
+			}
+		}
+		wg.Wait()
+		backlog = drain()
+	}
+
 	stop.Store(true)
 	time.Sleep(260 * time.Millisecond)
 	rep.close()

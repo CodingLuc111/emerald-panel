@@ -19,6 +19,12 @@ const server = http.createServer((req, res) => {
       soft = !soft;
       return soft ? send(429, { message: "You are being rate limited.", retry_after: 1 }) : send(200, { guild: {}, channel: {} });
     }
+    if (token.startsWith("storm")) {
+      const n = (hits.get(token) ?? 0) + 1;
+      hits.set(token, n);
+      if (n <= 2) return send(429, { message: "You are being rate limited.", retry_after: 1 }, { "retry-after": "1" });
+      return send(200, { guild: {}, channel: {} });
+    }
     if (token.startsWith("flaky")) return send(500, { message: "Server Error", code: 0 });
     return send(404, { message: "Unknown Invite", code: 10006 });
   }
@@ -27,4 +33,5 @@ const server = http.createServer((req, res) => {
 });
 
 let soft = false;
+const hits = new Map();
 server.listen(3199, () => console.log("mock up"));
