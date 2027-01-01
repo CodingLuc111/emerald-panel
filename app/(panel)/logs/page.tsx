@@ -306,7 +306,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
             <input
               name="q"
               defaultValue={q}
-              placeholder="Search hostname, user, IP�"
+              placeholder="Search PC, user, IP"
               className="h-9 w-full rounded-input border border-border bg-black pl-9 pr-3 text-[12px] outline-none focus:border-[#3a3a3a]"
               aria-label="Search logs"
             />
@@ -351,7 +351,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           <EmptyState
             icon={FileSearch}
             title="No logs to show."
-            description="Create a build, run it on a test PC, then refresh � or adjust your filters."
+            description="Create a build, run it on a test PC, then refresh — or adjust your filters."
             action="Build"
             href="/build"
           />
@@ -364,7 +364,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
               user: s.user,
               ip: s.ip,
               count: apps.get(s.id) ?? 0,
-              preview: [s.os, s.browser, s.version].filter(Boolean).join(" � "),
+              preview: [s.os, s.browser, s.version].filter(Boolean).join(" · "),
               lastAt: s.lastSeen.toISOString(),
             }))}
           />

@@ -39,7 +39,7 @@ export function GroupedTable({ rows, unit }: { rows: GroupRow[]; unit: string })
               </span>
             </div>
             <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-muted">
-              <span className="truncate">{row.user || "�"} � <span className="font-mono">{row.ip}</span></span>
+              <span className="truncate">{row.user || "—"} · <span className="font-mono">{row.ip}</span></span>
               <span className="shrink-0 font-mono text-[10px] text-faint">{stamp(row.lastAt)}</span>
             </div>
             {row.preview ? <div className="mt-1 truncate font-mono text-[9.5px] text-faint">{row.preview}</div> : null}
