@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
-  Cookie, CreditCard, Download, FileSearch, FormInput, Hammer, KeyRound, LayoutGrid, ScrollText,
-  Search, Wallet,
+  Cookie, CreditCard, Download, FileSearch, FormInput, Hammer, KeyRound, LayoutGrid, RefreshCw,
+  ScrollText, Search, Wallet,
 } from "lucide-react";
 import { requireUser } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
@@ -302,7 +302,12 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
             <span className="truncate">{(masked ? displayRows.length : total).toLocaleString("en-US")} results</span>
             {masked ? <Badge variant="emerald">newest 5</Badge> : null}
           </span>
-          <span className="shrink-0 text-faint">
+          <span className="flex shrink-0 items-center gap-1 text-faint">
+            <Button asChild variant="ghost" size="icon-sm" title="Refresh">
+              <a href={href({})}>
+                <RefreshCw />
+              </a>
+            </Button>
             {masked
               ? "newest 5 of " + total.toLocaleString("en-US")
               : "Page " + page + " of " + totalPages}
