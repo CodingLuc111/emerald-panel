@@ -138,7 +138,7 @@ export default async function CheckerPage({
               className={cn(
                 "rounded-full border px-2.5 py-1 text-[10px]",
                 like === preset
-                  ? "border-emerald/40 bg-emerald/10 text-emerald"
+                  ? "border-white/10 bg-white/10 text-ink"
                   : "border-border text-muted hover:border-white/15 hover:text-ink",
               )}
             >
@@ -167,7 +167,7 @@ export default async function CheckerPage({
       ) : (
         <div className="mt-3 space-y-3">
           <div className="flex flex-wrap items-center gap-2 text-[10.5px] text-muted">
-            <span className="rounded-full border border-emerald/25 bg-emerald/10 px-2 py-0.5 text-emerald">
+            <span className="rounded-full border border-white/10 bg-white/10 px-2 py-0.5 text-ink">
               {rows.length} Treffer
             </span>
             <span>{groups.size} Clients</span>
@@ -181,7 +181,7 @@ export default async function CheckerPage({
                 <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5">
                   <Link
                     href={`/clients/${sessionId}`}
-                    className="text-[12px] font-semibold hover:text-emerald"
+                    className="text-[12px] font-semibold hover:text-ink"
                   >
                     {head.hostname}
                   </Link>
@@ -209,7 +209,7 @@ export default async function CheckerPage({
                           <td className="w-[130px] max-w-[130px] truncate text-[10.5px]">
                             {d.name ?? d.username ?? d.brand ?? "—"}
                           </td>
-                          <td className="max-w-[380px] truncate font-mono text-[10px] text-emerald/80">
+                          <td className="max-w-[380px] truncate font-mono text-[10px] text-ink/80">
                             {d.value ?? d.password ?? d.number ?? ""}
                           </td>
                           <td className="w-8">

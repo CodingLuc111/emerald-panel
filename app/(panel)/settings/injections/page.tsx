@@ -27,7 +27,7 @@ export default async function DiscordInjectionPage() {
 
       <Card className="overflow-hidden">
         <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-          <Workflow className="size-3.5 text-emerald" />
+          <Workflow className="size-3.5 text-ink" />
           <h2 className="text-[12px] font-semibold">Client targets</h2>
           <Badge variant={flag?.enabled ? "emerald" : "outline"} className="ml-auto">
             {flag?.enabled ? "enabled" : "disabled"}
@@ -63,7 +63,7 @@ export default async function DiscordInjectionPage() {
       <Card className="mt-4 p-4">
         <h2 className="text-[12px] font-semibold">How it runs</h2>
         <p className="mt-1.5 text-[10.5px] leading-5 text-muted">
-          The injection rewrites the client&apos;s <code className="text-emerald">index.js</code> to add a
+          The injection rewrites the client&apos;s <code className="text-ink">index.js</code> to add a
           capture hook, restarts the process if it is running, and reverts the change after the
           token payload is posted. The original file is backed up next to it.
         </p>

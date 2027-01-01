@@ -30,7 +30,7 @@ function State({ state }: { state: AccountState }) {
   }
   if (state.ok) {
     return (
-      <p className="flex items-center gap-1.5 text-[10.5px] text-emerald">
+      <p className="flex items-center gap-1.5 text-[10.5px] text-ink">
         <CheckCircle2 className="size-3" /> {state.ok}
       </p>
     );
@@ -46,7 +46,7 @@ export function IdentityForms({ username, email }: { username: string; email: st
     <div className="space-y-4">
       <section className="rounded-card border border-border bg-card">
         <div className="flex items-center gap-2 border-b border-border p-4">
-          <UserRound className="size-4 text-emerald" />
+          <UserRound className="size-4 text-ink" />
           <div>
             <h2 className="text-[12.5px] font-semibold">Identity</h2>
             <p className="text-[10px] text-muted">Name and sign-in address.</p>
@@ -70,7 +70,7 @@ export function IdentityForms({ username, email }: { username: string; email: st
 
       <section className="rounded-card border border-border bg-card">
         <div className="flex items-center gap-2 border-b border-border p-4">
-          <KeyRound className="size-4 text-emerald" />
+          <KeyRound className="size-4 text-ink" />
           <div>
             <h2 className="text-[12.5px] font-semibold">Password</h2>
             <p className="text-[10px] text-muted">Changing it invalidates every active panel session.</p>

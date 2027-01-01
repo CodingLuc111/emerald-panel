@@ -20,7 +20,7 @@ export default async function CampaignsPage() {
     <div className="mx-auto max-w-[1000px]">
       <div className="mb-5">
         <div className="mb-2 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-faint">
-          <Globe2 className="size-3.5 text-emerald" /> Spreader
+          <Globe2 className="size-3.5 text-ink" /> Spreader
         </div>
         <h1 className="text-[28px] font-bold tracking-[-0.03em] sm:text-h1">Site Campaigns</h1>
         <p className="mt-2 max-w-2xl text-[12.5px] text-muted">

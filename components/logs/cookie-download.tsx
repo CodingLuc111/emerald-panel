@@ -43,7 +43,7 @@ export function CookieDownload({
     return (
       <div className="flex gap-1">
         <Button variant="ghost" size="icon-sm" onClick={download} aria-label="Download cookie jar" title="Download cookies">
-          {done ? <Check className="text-emerald" /> : <Download />}
+          {done ? <Check className="text-ink" /> : <Download />}
         </Button>
         <Button variant="ghost" size="icon-sm" onClick={copy} aria-label="Copy cookie jar" title="Copy cookies">
           <Clipboard />
@@ -55,7 +55,7 @@ export function CookieDownload({
   return (
     <div className="flex gap-1.5">
       <Button variant="secondary" size="sm" onClick={download}>
-        {done ? <Check className="text-emerald" /> : <Download />} Download cookies
+        {done ? <Check className="text-ink" /> : <Download />} Download cookies
       </Button>
       <Button variant="ghost" size="sm" onClick={copy}>
         <Clipboard /> Copy jar

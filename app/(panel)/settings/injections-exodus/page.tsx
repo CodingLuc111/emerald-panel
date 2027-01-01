@@ -26,7 +26,7 @@ export default async function ExodusInjectionPage() {
 
       <Card className="p-5">
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-emerald/10 text-emerald">
+          <span className="grid size-10 place-items-center rounded-xl bg-white/10 text-ink">
             <Wallet className="size-5" />
           </span>
           <div className="min-w-0 flex-1">

@@ -46,7 +46,7 @@ function CopyButton({ value, label = "Copy" }: { value: string; label?: string }
   }
   return (
     <Button type="button" variant="ghost" size="icon-sm" onClick={copy} aria-label={label} title={label}>
-      {copied ? <Check className="text-emerald" /> : <Copy />}
+      {copied ? <Check className="text-ink" /> : <Copy />}
     </Button>
   );
 }
@@ -79,7 +79,7 @@ function PayloadCell({ category, data }: { category: string; data: Record<string
         void copy(value);
       }}
       className={cn(
-        "block max-w-[320px] truncate text-left font-mono text-[10.5px] hover:text-emerald",
+        "block max-w-[320px] truncate text-left font-mono text-[10.5px] hover:text-ink",
         cls,
       )}
     >
@@ -94,7 +94,7 @@ function PayloadCell({ category, data }: { category: string; data: Record<string
           <span className="text-ink/85">{String(data.domain ?? "")}</span>
           <span className="text-faint"> / {String(data.name ?? "")}</span>
         </div>
-        {mono(data.value, "text-emerald/80")}
+        {mono(data.value, "text-ink/80")}
       </>
     );
   }
@@ -104,7 +104,7 @@ function PayloadCell({ category, data }: { category: string; data: Record<string
         {mono(data.url, "text-ink/85")}
         <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
           {mono(data.username, "text-muted")}
-          <span className="rounded border border-emerald/25 bg-emerald/[0.07] px-1.5 py-0.5 font-mono text-[10.5px] text-emerald">
+          <span className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10.5px] text-ink">
             {String(data.password ?? "")}
           </span>
         </div>
@@ -127,7 +127,7 @@ function PayloadCell({ category, data }: { category: string; data: Record<string
     return (
       <>
         <div className="text-[11px] font-medium">{String(data.username ?? "unknown")}</div>
-        {mono(data.token ?? data.value, "text-emerald/80")}
+        {mono(data.token ?? data.value, "text-ink/80")}
       </>
     );
   }
@@ -135,7 +135,7 @@ function PayloadCell({ category, data }: { category: string; data: Record<string
     return (
       <>
         <div className="text-[11px] font-medium">{String(data.wallet ?? "wallet")}</div>
-        {mono(data.seed ?? data.value ?? data.cipher ?? "", "text-emerald/80")}
+        {mono(data.seed ?? data.value ?? data.cipher ?? "", "text-ink/80")}
       </>
     );
   }
@@ -263,7 +263,7 @@ export function LogsTable({
       {canManage ? (
         <div className="flex flex-wrap items-center gap-2 border-b border-border bg-[#0B100D]/60 px-3 py-2 text-[10px] text-muted">
           <span className="flex items-center gap-1.5">
-            <span className="size-1.5 rounded-full bg-emerald" />
+            <span className="size-1.5 rounded-full bg-white" />
             {picked.size ? `${picked.size} selected` : "Delete rows, clients or whole categories"}
           </span>
           <div className="ml-auto flex flex-wrap items-center gap-1">
@@ -312,7 +312,7 @@ export function LogsTable({
         {rows.map((row) => {
           const preview = JSON.stringify(row.data);
           return (
-            <div key={row.id} className={cn("px-3 py-2.5", picked.has(row.id) && "bg-emerald/[0.045]")}>
+            <div key={row.id} className={cn("px-3 py-2.5", picked.has(row.id) && "bg-white/[0.04]")}>
               <div className="flex items-center gap-2.5">
                 {canManage ? (
                   <span
@@ -321,7 +321,7 @@ export function LogsTable({
                     onClick={() => toggle(row.id)}
                     className={cn(
                       "grid size-4 shrink-0 place-items-center rounded border transition-colors",
-                      picked.has(row.id) ? "border-emerald bg-emerald text-[#04120C]" : "border-border",
+                      picked.has(row.id) ? "border-white/15 bg-white text-[#04120C]" : "border-border",
                     )}
                   >
                     {picked.has(row.id) ? <Check className="size-2.5" /> : null}
@@ -332,7 +332,7 @@ export function LogsTable({
                   onClick={() => { setSelected(row); setView("data"); }}
                   className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                 >
-                  <span className="grid size-7 shrink-0 place-items-center rounded-md border border-border bg-[#0D1210] text-[9px] font-bold text-emerald">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-md border border-border bg-[#0D1210] text-[9px] font-bold text-ink">
                     {row.session.hostname.slice(0, 2).toUpperCase()}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -400,7 +400,7 @@ export function LogsTable({
                 tabIndex={0}
                 onClick={() => { setSelected(row); setView("data"); }}
                 onKeyDown={(e) => { if (e.key === "Enter") { setSelected(row); setView("data"); } }}
-                className={cn("cursor-pointer", picked.has(row.id) && "bg-emerald/[0.045]")}
+                className={cn("cursor-pointer", picked.has(row.id) && "bg-white/[0.04]")}
               >
                 {canManage ? (
                   <td onClick={(e) => { e.stopPropagation(); toggle(row.id); }}>
@@ -410,8 +410,8 @@ export function LogsTable({
                       className={cn(
                         "grid size-4 place-items-center rounded border transition-colors",
                         picked.has(row.id)
-                          ? "border-emerald bg-emerald text-[#04120C]"
-                          : "border-border hover:border-emerald/50",
+                          ? "border-white/15 bg-white text-[#04120C]"
+                          : "border-border hover:border-white/10",
                       )}
                     >
                       {picked.has(row.id) ? <Check className="size-2.5" /> : null}
@@ -420,14 +420,14 @@ export function LogsTable({
                 ) : null}
                 <td>
                   <div className="flex items-center gap-2.5">
-                    <span className="grid size-7 shrink-0 place-items-center rounded-md border border-border bg-[#0D1210] text-[9px] font-bold text-emerald">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-md border border-border bg-[#0D1210] text-[9px] font-bold text-ink">
                       {row.session.hostname.slice(0, 2).toUpperCase()}
                     </span>
                     <div className="min-w-0">
                       <Link
                         href={`/clients/${row.session.id}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="block max-w-[200px] truncate text-[12px] font-semibold hover:text-emerald"
+                        className="block max-w-[200px] truncate text-[12px] font-semibold hover:text-ink"
                       >
                         {row.session.hostname}
                       </Link>
@@ -492,7 +492,7 @@ export function LogsTable({
             aria-label={`Log detail for ${selected.session.hostname}`}
           >
             <div className="flex items-start gap-3 border-b border-border p-5">
-              <div className="grid size-10 shrink-0 place-items-center rounded-lg border border-emerald/20 bg-emerald/10 text-emerald">
+              <div className="grid size-10 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/10 text-ink">
                 <FileJson className="size-5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -566,7 +566,7 @@ export function LogsTable({
                   </div>
                 </div>
               ) : (
-                <pre className="overflow-x-auto rounded-xl border border-border bg-[#0D1210] p-4 font-mono text-[11.5px] leading-5 text-emerald-200/90">
+                <pre className="overflow-x-auto rounded-xl border border-border bg-[#0D1210] p-4 font-mono text-[11.5px] leading-5 text-ink-200/90">
                   {JSON.stringify(selected.data, null, 2)}
                 </pre>
               )}

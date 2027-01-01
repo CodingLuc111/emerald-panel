@@ -14,9 +14,9 @@ export const Slider = React.forwardRef<
     {...props}
   >
     <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-[#24332B]">
-      <SliderPrimitive.Range className="absolute h-full bg-emerald" />
+      <SliderPrimitive.Range className="absolute h-full bg-white" />
     </SliderPrimitive.Track>
-    <SliderPrimitive.Thumb className="block size-4 rounded-full border-2 border-emerald bg-[#08120D] shadow transition-colors hover:bg-emerald/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 focus-visible:ring-offset-background" />
+    <SliderPrimitive.Thumb className="block size-4 rounded-full border-2 border-white/15 bg-[#08120D] shadow transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background" />
   </SliderPrimitive.Root>
 ));
 Slider.displayName = "Slider";

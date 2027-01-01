@@ -34,7 +34,7 @@ export default async function DiscordToolPage() {
     <div className="mx-auto max-w-[1200px]">
       <div className="mb-4">
         <div className="mb-1.5 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-faint">
-          <KeyRound className="size-3.5 text-emerald" /> Discord tool
+          <KeyRound className="size-3.5 text-ink" /> Discord tool
         </div>
         <h1 className="text-[28px] font-bold tracking-[-0.03em] sm:text-h1">Token automation</h1>
         <p className="mt-1.5 text-[12.5px] text-muted">

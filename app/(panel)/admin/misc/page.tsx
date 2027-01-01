@@ -43,7 +43,7 @@ export default async function MiscPage() {
       <Card className="mt-3 flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
           <div className="flex items-center gap-2 text-[12px] font-semibold">
-            <Terminal className="size-3.5 text-emerald" /> Discord Massen-Joiner (EXE)
+            <Terminal className="size-3.5 text-ink" /> Discord Massen-Joiner (EXE)
           </div>
           <p className="mt-1 max-w-xl text-[10.5px] leading-5 text-muted">
             Standalone-Tool für Windows: Token-Datei reinziehen, Invite eintragen, Enter. Parallele
@@ -90,12 +90,12 @@ export default async function MiscPage() {
                   return (
                     <tr key={row.id}>
                       <td className="text-[11px] font-medium">{d.wallet ?? "Wallet"}</td>
-                      <td className="max-w-[320px] truncate font-mono text-[10px] text-emerald/80">
+                      <td className="max-w-[320px] truncate font-mono text-[10px] text-ink/80">
                         {d.cipher ? `[${d.cipher}] ` : ""}
                         {secret}
                       </td>
                       <td className="text-[10px] text-muted">
-                        <Link href={`/clients/${row.session.id}`} className="hover:text-emerald">
+                        <Link href={`/clients/${row.session.id}`} className="hover:text-ink">
                           {row.session.hostname}
                         </Link>
                         <div className="text-[9px] text-faint">{row.session.user}</div>

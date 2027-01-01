@@ -30,7 +30,7 @@ export default async function AdminPublishPage() {
   return (
     <div className="mx-auto max-w-[1000px]">
       <div className="mb-5">
-        <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-emerald">
+        <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink">
           Admin · go live
         </div>
         <h1 className="text-[28px] font-bold tracking-[-0.03em] sm:text-h1">Publish checklist</h1>
@@ -88,7 +88,7 @@ export default async function AdminPublishPage() {
             <div className="flex items-center gap-2">
               <span
                 className={`grid size-5 place-items-center rounded-full ${
-                  item.done ? "bg-emerald/15 text-emerald" : "border border-border text-faint"
+                  item.done ? "bg-white/10 text-ink" : "border border-border text-faint"
                 }`}
               >
                 <ShieldCheck className="size-3" />
@@ -101,7 +101,7 @@ export default async function AdminPublishPage() {
             <p className="mt-2 text-[10px] leading-4 text-muted">{item.body}</p>
             <Link
               href={item.href}
-              className="mt-2 inline-flex items-center gap-1 text-[10px] font-medium text-emerald hover:underline"
+              className="mt-2 inline-flex items-center gap-1 text-[10px] font-medium text-ink hover:underline"
             >
               {item.cta}
             </Link>
@@ -125,7 +125,7 @@ export default async function AdminPublishPage() {
 
       <Card className="mt-4 overflow-hidden">
         <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-          <Hammer className="size-3.5 text-emerald" />
+          <Hammer className="size-3.5 text-ink" />
           <h2 className="text-[11.5px] font-semibold">Latest builds</h2>
         </div>
         <div className="divide-y divide-border/60">

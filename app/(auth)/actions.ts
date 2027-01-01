@@ -13,7 +13,7 @@ import { audit, clientIp, lookupGeo } from "@/lib/audit";
 export type AuthState = { error?: string };
 
 const loginSchema = z.object({
-  email: z.string().email("Enter a valid email address."),
+  identifier: z.string().min(1, "Enter username or email."),
   password: z.string().min(1, "Password is required."),
     next: z.string().optional(),
   ip: z.string().optional(),
@@ -28,7 +28,7 @@ function safeNext(value: string | undefined) {
 export async function loginAction(_: AuthState, formData: FormData): Promise<AuthState> {
   const h = await headers();
   const parsed = loginSchema.safeParse({
-    email: formData.get("email"),
+    identifier: formData.get("identifier") ?? formData.get("email"),
     password: formData.get("password"),
     next: formData.get("next") || undefined,
     ip: clientIp(h),
@@ -38,17 +38,28 @@ export async function loginAction(_: AuthState, formData: FormData): Promise<Aut
     return { error: parsed.error.issues[0]?.message ?? "Check your credentials." };
   }
 
-  const existing = await db.user.findUnique({
-    where: { email: parsed.data.email.toLowerCase() },
-    select: { suspended: true },
+  // Sign in with email or username; the credential provider wants the email.
+  const raw = parsed.data.identifier.trim().toLowerCase();
+  const byEmail = await db.user.findUnique({
+    where: { email: raw },
+    select: { email: true, suspended: true },
   });
+  const match =
+    byEmail ??
+    (await db.user.findFirst({
+      where: { username: { equals: raw, mode: "insensitive" } },
+      select: { email: true, suspended: true },
+      orderBy: { createdAt: "asc" },
+    }));
+  const email = match?.email ?? raw;
+  const existing = match;
   if (existing?.suspended) {
     return { error: "Account gesperrt — der Betreiber muss dich erst wieder freigeben." };
   }
 
   try {
     await signIn("credentials", {
-      email: parsed.data.email.toLowerCase(),
+      email,
       password: parsed.data.password,
       ip: parsed.data.ip,
       ua: parsed.data.ua,

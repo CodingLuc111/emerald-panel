@@ -81,7 +81,7 @@ export function CampaignStudio({
           <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
             Custom path (slug)
           </div>
-          <div className="flex h-12 w-full items-stretch overflow-hidden rounded-input border border-border bg-[#0B100D] focus-within:ring-2 focus-within:ring-emerald/40">
+          <div className="flex h-12 w-full items-stretch overflow-hidden rounded-input border border-border bg-[#0B100D] focus-within:ring-2 focus-within:ring-white/20">
             <span className="flex shrink-0 items-center border-r border-border px-4 font-mono text-[12px] text-faint">
               https://tools.{domain}/
             </span>
@@ -96,7 +96,7 @@ export function CampaignStudio({
           </div>
           <p className="mt-1.5 text-[10px] text-faint">
             Lowercase, numbers and dashes. Leave empty to auto-generate — example:{" "}
-            <button type="button" className="font-mono text-emerald hover:underline" onClick={() => setSlug(template.suggestSlug)}>
+            <button type="button" className="font-mono text-ink hover:underline" onClick={() => setSlug(template.suggestSlug)}>
               {template.suggestSlug}
             </button>
           </p>
@@ -119,7 +119,7 @@ export function CampaignStudio({
                   className={cn(
                     "relative overflow-hidden rounded-card border p-4 text-left transition-all",
                     active
-                      ? "border-emerald/45 bg-[#121B16] shadow-[0_0_0_1px_rgba(52,211,153,0.14)]"
+                      ? "border-white/10 bg-[#121B16] shadow-[0_0_0_1px_rgba(52,211,153,0.14)]"
                       : "border-border bg-card hover:border-[#2B3B33] hover:bg-hover",
                     t.id === "gta6" && "md:col-span-1",
                   )}
@@ -132,7 +132,7 @@ export function CampaignStudio({
                       <div className="mt-1.5 text-[10px] text-faint">{t.sellLine}</div>
                     </div>
                     {active ? (
-                      <span className="grid size-4 shrink-0 place-items-center rounded-full bg-emerald text-[#04120C]">
+                      <span className="grid size-4 shrink-0 place-items-center rounded-full bg-white text-[#04120C]">
                         <Check className="size-2.5" strokeWidth={3} />
                       </span>
                     ) : null}
@@ -194,7 +194,7 @@ export function CampaignStudio({
                   return (
                     <tr key={c.id}>
                       <td>
-                        <Link href={`/${c.slug}`} target="_blank" className="group flex items-center gap-1.5 font-mono text-[11px] text-emerald">
+                        <Link href={`/${c.slug}`} target="_blank" className="group flex items-center gap-1.5 font-mono text-[11px] text-ink">
                           /{c.slug} <ArrowUpRight className="size-3 opacity-50 group-hover:opacity-100" />
                         </Link>
                       </td>
@@ -206,12 +206,12 @@ export function CampaignStudio({
                       </td>
                       <td className="text-[10px] text-faint">{formatDate(c.createdAt).split(",")[0]}</td>
                       <td>
-                        <Link href={url} target="_blank" className="inline-flex items-center gap-1 text-[11px] hover:text-emerald">
+                        <Link href={url} target="_blank" className="inline-flex items-center gap-1 text-[11px] hover:text-ink">
                           <Eye className="size-3" /> {c.views}
                         </Link>
                       </td>
                       <td>
-                        <Link href={url} target="_blank" className="inline-flex items-center gap-1 text-[11px] hover:text-emerald">
+                        <Link href={url} target="_blank" className="inline-flex items-center gap-1 text-[11px] hover:text-ink">
                           <Download className="size-3" /> {c.downloads}
                         </Link>
                       </td>

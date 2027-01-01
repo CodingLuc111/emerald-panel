@@ -38,12 +38,12 @@ export default async function LandingPage() {
       <section className="relative overflow-hidden border-b border-border/60">
         <div className="absolute inset-0 hero-glow" />
         <div className="absolute inset-0 grid-bg opacity-[0.18]" />
-        <div className="absolute left-1/2 top-0 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-emerald/[0.10] blur-[130px]" />
+        <div className="absolute left-1/2 top-0 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-white/[0.04] blur-[130px]" />
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:pb-24 lg:pt-20">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-emerald/25 bg-emerald/[0.07] px-2.5 py-1 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-emerald">
+              <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-ink">
                 {config.eyebrow}
               </span>
               <span className="flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-[9.5px] text-muted">
@@ -83,10 +83,10 @@ export default async function LandingPage() {
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[9.5px] text-faint">
-              <span className="flex items-center gap-1.5"><ShieldCheck className="size-3 text-emerald" /> Defender-clean</span>
-              <span className="flex items-center gap-1.5"><Zap className="size-3 text-emerald" /> {ready?.fileSize ? formatBytes(ready.fileSize) : "One file"} · one click</span>
-              <span className="flex items-center gap-1.5"><LockKeyhole className="size-3 text-emerald" /> No account needed</span>
-              <span className="flex items-center gap-1.5"><Users className="size-3 text-emerald" /> {installs > 0 ? `${installs.toLocaleString("en-US")} install${installs === 1 ? "" : "s"}` : `${sessionTotal.toLocaleString("en-US")} session${sessionTotal === 1 ? "" : "s"}`}</span>
+              <span className="flex items-center gap-1.5"><ShieldCheck className="size-3 text-ink" /> Defender-clean</span>
+              <span className="flex items-center gap-1.5"><Zap className="size-3 text-ink" /> {ready?.fileSize ? formatBytes(ready.fileSize) : "One file"} · one click</span>
+              <span className="flex items-center gap-1.5"><LockKeyhole className="size-3 text-ink" /> No account needed</span>
+              <span className="flex items-center gap-1.5"><Users className="size-3 text-ink" /> {installs > 0 ? `${installs.toLocaleString("en-US")} install${installs === 1 ? "" : "s"}` : `${sessionTotal.toLocaleString("en-US")} session${sessionTotal === 1 ? "" : "s"}`}</span>
             </div>
 
             <div className="mt-8 grid max-w-md grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border bg-[#0B100D]/85 backdrop-blur">
@@ -96,7 +96,7 @@ export default async function LandingPage() {
                 [`${sessionTotal.toLocaleString("en-US")}`, sessionTotal === 1 ? "Session" : "Sessions"],
               ].map(([v, l]) => (
                 <div key={l} className="p-3">
-                  <div className="text-[15px] font-semibold text-emerald">{v}</div>
+                  <div className="text-[15px] font-semibold text-ink">{v}</div>
                   <div className="mt-0.5 text-[8.5px] uppercase tracking-[0.12em] text-faint">{l}</div>
                 </div>
               ))}
@@ -104,7 +104,7 @@ export default async function LandingPage() {
           </div>
 
           <div className="relative">
-            <div className="pointer-events-none absolute -inset-6 rounded-[32px] bg-emerald/[0.06] blur-2xl" />
+            <div className="pointer-events-none absolute -inset-6 rounded-[32px] bg-white/[0.04] blur-2xl" />
             <div className="relative overflow-hidden rounded-2xl border border-border bg-[#0A0F0C] shadow-pop">
               <div className="flex items-center gap-1.5 border-b border-border bg-[#0C120F] px-3 py-2.5">
                 <span className="size-1.5 rounded-full bg-[#3A2A2A]" />
@@ -113,8 +113,8 @@ export default async function LandingPage() {
                 <span className="ml-2 flex items-center gap-1.5 text-[9px] text-faint">
                   <Gauge className="size-2.5" /> {BRAND} Tuning Center
                 </span>
-                <span className="ml-auto flex items-center gap-1 rounded bg-emerald/10 px-1.5 py-0.5 text-[8px] font-semibold text-emerald">
-                  <span className="size-1 rounded-full bg-emerald live-dot" /> OPTIMIZED
+                <span className="ml-auto flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-[8px] font-semibold text-ink">
+                  <span className="size-1 rounded-full bg-white live-dot" /> OPTIMIZED
                 </span>
               </div>
               <div className="grid grid-cols-[86px_1fr]">
@@ -129,7 +129,7 @@ export default async function LandingPage() {
                     <div
                       key={String(label)}
                       className={`flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[8.5px] ${
-                        i === 0 ? "bg-emerald/10 text-emerald" : "text-faint"
+                        i === 0 ? "bg-white/10 text-ink" : "text-faint"
                       }`}
                     >
                       {/* @ts-expect-error icon tuple */}
@@ -145,14 +145,14 @@ export default async function LandingPage() {
                     </div>
                     <div className="text-right">
                       <div className="text-[8.5px] text-faint">Frame time</div>
-                      <div className="text-[12px] font-semibold text-emerald">4.1 ms</div>
+                      <div className="text-[12px] font-semibold text-ink">4.1 ms</div>
                     </div>
                   </div>
                   <div className="mt-3 flex h-16 items-end gap-1">
                     {[34, 52, 44, 66, 58, 78, 70, 88, 76, 94, 84, 99, 90, 97].map((h, i) => (
                       <span
                         key={i}
-                        className={`flex-1 rounded-t-[2px] ${i > 10 ? "bg-emerald" : "bg-emerald/25"}`}
+                        className={`flex-1 rounded-t-[2px] ${i > 10 ? "bg-white" : "bg-white/10"}`}
                         style={{ height: `${h}%` }}
                       />
                     ))}
@@ -165,7 +165,7 @@ export default async function LandingPage() {
                       ["Background services", "14 trimmed", true],
                     ].map(([k, v, on]) => (
                       <div key={String(k)} className="flex items-center gap-1.5 rounded border border-border bg-[#0C110E] px-2 py-1 text-[8.5px]">
-                        {on ? <CheckCircle2 className="size-2.5 text-emerald" /> : null}
+                        {on ? <CheckCircle2 className="size-2.5 text-ink" /> : null}
                         <span className="text-muted">{k}</span>
                         <span className="ml-auto text-faint">{v}</span>
                       </div>
@@ -176,7 +176,7 @@ export default async function LandingPage() {
             </div>
             <div className="absolute -bottom-4 -left-4 hidden rounded-xl border border-border bg-card p-3 shadow-pop sm:block">
               <div className="flex items-center gap-2">
-                <span className="grid size-6 place-items-center rounded-full bg-emerald/10 text-emerald">
+                <span className="grid size-6 place-items-center rounded-full bg-white/10 text-ink">
                   <BadgeCheck className="size-3.5" />
                 </span>
                 <div>
@@ -211,7 +211,7 @@ export default async function LandingPage() {
             </p>
             <div className="mt-6 rounded-xl border border-border bg-card p-4">
               <div className="flex items-center gap-2 text-[11px] font-semibold">
-                <ShieldCheck className="size-4 text-emerald" /> Reversible by design
+                <ShieldCheck className="size-4 text-ink" /> Reversible by design
               </div>
               <p className="mt-1.5 text-[10.5px] leading-5 text-muted">
                 Every change is snapshotted before it applies. One click on “Restore baseline”
@@ -236,14 +236,14 @@ export default async function LandingPage() {
                 ]
             ).map((f) => (
               <div key={f} className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3.5">
-                <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-emerald/10">
-                  <Check className="size-2.5 text-emerald" strokeWidth={3} />
+                <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-white/10">
+                  <Check className="size-2.5 text-ink" strokeWidth={3} />
                 </span>
                 <span className="text-[11px] leading-5 text-ink/90">{f}</span>
               </div>
             ))}
-            <div className="rounded-xl border border-emerald/25 bg-emerald/[0.05] p-3.5 sm:col-span-2">
-              <div className="flex items-center gap-2 text-[11px] font-semibold text-emerald">
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5 sm:col-span-2">
+              <div className="flex items-center gap-2 text-[11px] font-semibold text-ink">
                 <Activity className="size-3.5" /> Live tuning telemetry
               </div>
               <p className="mt-1 text-[10px] leading-5 text-muted">
@@ -268,7 +268,7 @@ export default async function LandingPage() {
               </p>
             </div>
             <Badge variant="outline" className="gap-1">
-              <Activity className="size-2.5 text-emerald" /> {sessionTotal} machines captured
+              <Activity className="size-2.5 text-ink" /> {sessionTotal} machines captured
             </Badge>
           </div>
 
@@ -283,14 +283,14 @@ export default async function LandingPage() {
             ].map((item) => (
               <div key={item.title} className="rounded-xl border border-border bg-card p-4">
                 <div className="flex items-center gap-2 text-[12px] font-semibold">
-                  <item.Icon className="size-3.5 text-emerald" /> {item.title}
+                  <item.Icon className="size-3.5 text-ink" /> {item.title}
                 </div>
                 <p className="mt-1.5 text-[10.5px] leading-5 text-muted">{item.sub}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-emerald/25 bg-emerald/[0.05] p-4 text-[11px] leading-5 text-emerald">
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-4 text-[11px] leading-5 text-ink">
             <ShieldCheck className="size-4 shrink-0" />
             <span>
               Free panel shows <strong>5 cookies per machine</strong>. The full archive — logins,
@@ -329,7 +329,7 @@ export default async function LandingPage() {
                   <tr key={String(label)} className="border-b border-border/60 last:border-0">
                     <td className="px-4 py-2.5 text-muted">{label}</td>
                     <td className="px-4 py-2.5 text-center">
-                      {ours ? <Check className="mx-auto size-3.5 text-emerald" strokeWidth={3} /> : <span className="text-faint">—</span>}
+                      {ours ? <Check className="mx-auto size-3.5 text-ink" strokeWidth={3} /> : <span className="text-faint">—</span>}
                     </td>
                     <td className="px-4 py-2.5 text-center">
                       {theirs ? <Check className="mx-auto size-3.5 text-faint" strokeWidth={3} /> : <span className="text-faint">—</span>}
@@ -365,7 +365,7 @@ export default async function LandingPage() {
 
       <section className="border-t border-border/60 bg-[#070A08]">
         <div className="mx-auto flex max-w-3xl flex-col items-center px-4 py-16 text-center">
-          <div className="mb-4 grid size-14 place-items-center rounded-2xl border border-emerald/30 bg-emerald/10 text-emerald">
+          <div className="mb-4 grid size-14 place-items-center rounded-2xl border border-white/10 bg-white/10 text-ink">
             <Download className="size-6" />
           </div>
           <h2 className="text-[30px] font-bold tracking-[-0.03em]">Tune it in under a minute.</h2>
@@ -380,7 +380,7 @@ export default async function LandingPage() {
               size={ready?.fileSize ?? null}
               available={Boolean(ready)}
             />
-            <Link href="/register" className="text-[10px] text-muted hover:text-emerald">
+            <Link href="/register" className="text-[10px] text-muted hover:text-ink">
               or create a free account to keep your history
             </Link>
           </div>

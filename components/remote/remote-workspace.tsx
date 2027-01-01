@@ -150,7 +150,7 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="mb-2 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-faint">
-              <MonitorSmartphone className="size-3.5 text-emerald" /> Live control
+              <MonitorSmartphone className="size-3.5 text-ink" /> Live control
             </div>
             <h1 className="text-[28px] font-bold tracking-[-0.03em] sm:text-h1">Remote Clients</h1>
             <p className="mt-2 text-[12.5px] text-muted">
@@ -161,7 +161,7 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
             className={cn(
               "flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[10px] font-medium",
               connected
-                ? "border-emerald/25 bg-emerald/[0.06] text-emerald"
+                ? "border-white/10 bg-white/[0.04] text-ink"
                 : "border-amber-400/25 bg-amber-400/[0.06] text-amber-300",
             )}
           >
@@ -177,7 +177,7 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
                 <h2 className="text-[10px] font-semibold uppercase tracking-[0.13em] text-muted">
                   Online clients
                 </h2>
-                <span className="rounded-full bg-emerald/10 px-1.5 py-0.5 text-[9px] font-bold text-emerald">
+                <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-bold text-ink">
                   {online}
                 </span>
               </div>
@@ -212,7 +212,7 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
                     onClick={() => setSelectedId(c.id)}
                     className={cn(
                       "group w-full border-b border-border/50 px-3 py-2.5 text-left transition-colors hover:bg-hover",
-                      selectedId === c.id && "bg-emerald/[0.055]",
+                      selectedId === c.id && "bg-white/[0.04]",
                       !c.online && "opacity-60",
                     )}
                   >
@@ -220,7 +220,7 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
                       <span
                         className={cn(
                           "size-1.5 shrink-0 rounded-full",
-                          c.online ? "bg-emerald live-dot" : "bg-faint",
+                          c.online ? "bg-white live-dot" : "bg-faint",
                         )}
                       />
                       <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold">
@@ -264,7 +264,7 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
           <section className="flex min-h-[520px] min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card">
             <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
               <div className="flex items-center gap-1.5 text-[10.5px] text-muted">
-                <span className={cn("size-1.5 rounded-full", selected?.online ? "bg-emerald live-dot" : "bg-faint")} />
+                <span className={cn("size-1.5 rounded-full", selected?.online ? "bg-white live-dot" : "bg-faint")} />
                 {selected ? selected.hostname : "No clients"}
               </div>
               <span className="text-[9px] text-faint">
@@ -307,7 +307,7 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
                     )}
                   >
                     <button onClick={() => setActive(id)} className="flex items-center gap-1.5">
-                      <tab.icon className={cn("size-3.5", active === id && "text-emerald")} />
+                      <tab.icon className={cn("size-3.5", active === id && "text-ink")} />
                       {tab.label}
                     </button>
                     <button
@@ -323,7 +323,7 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
               {openTabs.length === 0 ? (
                 <button
                   onClick={() => setAddOpen(true)}
-                  className="self-center px-3 py-2 text-[10px] text-faint hover:text-emerald"
+                  className="self-center px-3 py-2 text-[10px] text-faint hover:text-ink"
                 >
                   + Add window
                 </button>
@@ -423,7 +423,7 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
                 }}
                 className="flex items-center gap-2 rounded-lg border border-border bg-[#0D1210] px-3 py-2.5 text-left text-[12px] text-muted hover:bg-hover hover:text-ink"
               >
-                <t.icon className="size-4 text-emerald" /> {t.label}
+                <t.icon className="size-4 text-ink" /> {t.label}
               </button>
             ))}
             {TABS.every((t) => openTabs.includes(t.id)) ? (

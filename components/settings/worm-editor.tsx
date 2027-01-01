@@ -39,7 +39,7 @@ export function WormEditor({
     <div className="space-y-4">
       <div className="flex items-center justify-between rounded-card border border-border bg-card p-5">
         <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-lg border border-emerald/20 bg-emerald/10 text-emerald">
+          <span className="grid size-9 place-items-center rounded-lg border border-white/10 bg-white/10 text-ink">
             <Bot className="size-4" />
           </span>
           <div>
@@ -84,7 +84,7 @@ export function WormEditor({
 
       <div className="rounded-card border border-border bg-card p-5">
         <div className="mb-3 flex items-center gap-2">
-          <Send className="size-3.5 text-emerald" />
+          <Send className="size-3.5 text-ink" />
           <h2 className="text-[12px] font-semibold">Preview</h2>
           <select
             value={preview}
@@ -98,7 +98,7 @@ export function WormEditor({
         </div>
         <div className="rounded-xl bg-[#313338] p-3">
           <div className="flex gap-2.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-emerald text-[12px] font-bold text-[#04120C]">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[12px] font-bold text-[#04120C]">
               E
             </span>
             <div className="min-w-0">

@@ -54,7 +54,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   return (
     <div className="relative flex gap-4 pb-6 last:pb-0">
       <div className="relative flex flex-col items-center">
-        <span className="grid size-7 shrink-0 place-items-center rounded-full border border-emerald/30 bg-emerald/10 text-[10px] font-bold text-emerald">
+        <span className="grid size-7 shrink-0 place-items-center rounded-full border border-white/10 bg-white/10 text-[10px] font-bold text-ink">
           {n}
         </span>
         <span className="mt-2 w-px flex-1 bg-border last:hidden" />
@@ -217,7 +217,7 @@ export function OAuthPanel({
                     <Submit label="Validate" loadingLabel="Checking…" />
                   </div>
                   {app.connected ? (
-                    <div className="flex items-center gap-1.5 text-[10px] text-emerald">
+                    <div className="flex items-center gap-1.5 text-[10px] text-ink">
                       <CheckCircle2 className="size-3" /> Stored and masked. Hover shows the full token.
                     </div>
                   ) : null}
@@ -226,7 +226,7 @@ export function OAuthPanel({
                       <AlertCircle className="mt-0.5 size-3" /> {tokenState.error}
                     </p>
                   ) : null}
-                  {tokenState.ok ? <p className="text-[10px] text-emerald">{tokenState.ok}</p> : null}
+                  {tokenState.ok ? <p className="text-[10px] text-ink">{tokenState.ok}</p> : null}
                 </form>
               </Step>
 
@@ -249,7 +249,7 @@ export function OAuthPanel({
                   <div className="flex items-center gap-2">
                     <Submit label="Save details" loadingLabel="Saving…" />
                     {app.guildId && app.clientSecret ? (
-                      <span className="flex items-center gap-1 text-[9.5px] text-emerald">
+                      <span className="flex items-center gap-1 text-[9.5px] text-ink">
                         <Check className="size-3" /> stored
                       </span>
                     ) : null}
@@ -259,7 +259,7 @@ export function OAuthPanel({
                       <AlertCircle className="mt-0.5 size-3" /> {detailState.error}
                     </p>
                   ) : null}
-                  {detailState.ok ? <p className="text-[10px] text-emerald">{detailState.ok}</p> : null}
+                  {detailState.ok ? <p className="text-[10px] text-ink">{detailState.ok}</p> : null}
                 </form>
               </Step>
 
@@ -298,7 +298,7 @@ export function OAuthPanel({
             <aside className="space-y-3">
               <div className="rounded-card border border-border bg-[#0D1210] p-4">
                 <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-muted">
-                  <Sparkles className="size-3.5 text-emerald" /> How the pull works
+                  <Sparkles className="size-3.5 text-ink" /> How the pull works
                 </div>
                 <ol className="mt-2 space-y-2 text-[9.5px] leading-4 text-faint">
                   <li>1. Captured token opens the OAuth authorize URL.</li>
@@ -370,7 +370,7 @@ export function OAuthPanel({
                               // eslint-disable-next-line @next/next/no-img-element
                               <img src={av} alt="" className="size-6 rounded-full" />
                             ) : (
-                              <span className="grid size-6 place-items-center rounded-full bg-emerald/15 text-[9px] font-bold text-emerald">
+                              <span className="grid size-6 place-items-center rounded-full bg-white/10 text-[9px] font-bold text-ink">
                                 {m.user.username.slice(0, 1).toUpperCase()}
                               </span>
                             )}
@@ -397,7 +397,7 @@ export function OAuthPanel({
             )}
             {app.connected ? (
               <div className="flex items-center gap-1.5 border-t border-border px-4 py-2 text-[9px] text-faint">
-                {membersError ? <Loader2 className="size-2.5" /> : <CheckCircle2 className="size-2.5 text-emerald" />}
+                {membersError ? <Loader2 className="size-2.5" /> : <CheckCircle2 className="size-2.5 text-ink" />}
                 Fetched live from Discord with the bot token.
               </div>
             ) : null}

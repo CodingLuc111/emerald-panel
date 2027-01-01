@@ -178,14 +178,14 @@ export function BuildStudio({ recent, activeModules }: { recent: BuildItem[]; ac
                   className={cn(
                     "relative rounded-xl border p-4 text-left transition-all",
                     activeFormat
-                      ? "border-emerald/60 bg-[#111B15] shadow-[0_0_0_1px_rgba(52,211,153,0.18),inset_0_0_28px_-14px_rgba(52,211,153,0.6)]"
+                      ? "border-white/10 bg-[#111B15] shadow-[0_0_0_1px_rgba(52,211,153,0.18),inset_0_0_28px_-14px_rgba(52,211,153,0.6)]"
                       : "border-border bg-[#0C110E] hover:border-[#2B3B33] hover:bg-hover",
                   )}
                 >
                   <div className="text-[12.5px] font-bold uppercase tracking-[0.04em]">{f.title}</div>
                   <div className="mt-1 text-[10.5px] text-muted">{f.sub}</div>
                   {activeFormat ? (
-                    <span className="absolute right-3 top-3 grid size-4 place-items-center rounded-full bg-emerald text-[#04120C]">
+                    <span className="absolute right-3 top-3 grid size-4 place-items-center rounded-full bg-white text-[#04120C]">
                       <Check className="size-2.5" strokeWidth={3} />
                     </span>
                   ) : null}
@@ -246,7 +246,7 @@ export function BuildStudio({ recent, activeModules }: { recent: BuildItem[]; ac
                   const f = e.dataTransfer.files[0];
                   if (f) selectIcon(f);
                 }}
-                className="flex min-h-[104px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#2B3B33] bg-[#0B100D] p-4 text-center transition-colors hover:border-emerald/50 hover:bg-hover"
+                className="flex min-h-[104px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#2B3B33] bg-[#0B100D] p-4 text-center transition-colors hover:border-white/10 hover:bg-hover"
               >
                 {iconUrl ? (
                   <>
@@ -256,7 +256,7 @@ export function BuildStudio({ recent, activeModules }: { recent: BuildItem[]; ac
                   </>
                 ) : (
                   <>
-                    <ImagePlus className="size-5 text-emerald" />
+                    <ImagePlus className="size-5 text-ink" />
                     <span className="text-[11px] font-medium">Click to upload .ico</span>
                     <span className="text-[8.5px] uppercase tracking-wider text-faint">or drag and drop here</span>
                   </>
@@ -282,9 +282,9 @@ export function BuildStudio({ recent, activeModules }: { recent: BuildItem[]; ac
                   const f = e.dataTransfer.files[0];
                   if (f) setBinder(f);
                 }}
-                className="flex min-h-[104px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#2B3B33] bg-[#0B100D] p-4 text-center transition-colors hover:border-emerald/50 hover:bg-hover"
+                className="flex min-h-[104px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#2B3B33] bg-[#0B100D] p-4 text-center transition-colors hover:border-white/10 hover:bg-hover"
               >
-                <FileUp className="size-5 text-emerald" />
+                <FileUp className="size-5 text-ink" />
                 <span className="text-[11px] font-medium">{binder ? binder.name : "Select .exe to bind"}</span>
                 <span className="text-[8.5px] uppercase tracking-wider text-faint">
                   {binder ? formatBytes(binder.size) : "max binder size: 200 MB"}
@@ -396,7 +396,7 @@ export function BuildStudio({ recent, activeModules }: { recent: BuildItem[]; ac
           {active ? (
             <div className="p-4">
               <div className="mb-2 flex items-center gap-2 text-[11px]">
-                <Loader2 className="size-3.5 animate-spin text-emerald" />
+                <Loader2 className="size-3.5 animate-spin text-ink" />
                 <span className="truncate font-medium">{active.filename}</span>
               </div>
               <Progress value={active.progress} />

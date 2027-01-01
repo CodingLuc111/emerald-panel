@@ -32,7 +32,7 @@ export function CopyText({
         }
       }}
     >
-      {copied ? <Check className="text-emerald" /> : <Copy />}
+      {copied ? <Check className="text-ink" /> : <Copy />}
     </Button>
   );
 }

@@ -1,28 +1,15 @@
-import Link from "next/link";
-import { AuthHeader } from "@/lib/provision";
-import { RegisterForm } from "@/components/auth/register-form";
+import { RegisterForm } from "@/components/auth/login-form";
+import { BRAND } from "@/lib/brand";
 import { isFirstRun } from "@/lib/auth-helpers";
 
-export const metadata = { title: "Create account" };
+export const metadata = { title: `${BRAND} - Register` };
 export const dynamic = "force-dynamic";
 
 export default async function RegisterPage() {
   const firstRun = await isFirstRun();
   return (
-    <>
-      <AuthHeader
-        title={firstRun ? "Claim your panel" : "Create your account"}
-        description={
-          <>
-            {firstRun ? "First account becomes the instance owner. " : "Free account, live in seconds. "}
-            Already registered?{" "}
-            <Link href="/login" className="link">
-              Sign in
-            </Link>
-          </>
-        }
-      />
+    <div className="flex min-h-screen items-center justify-center bg-black px-5 py-14">
       <RegisterForm firstRun={firstRun} />
-    </>
+    </div>
   );
 }

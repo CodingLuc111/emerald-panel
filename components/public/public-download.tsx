@@ -39,7 +39,7 @@ export function PublicDownload({
       <div className="w-full max-w-sm">
         <button
           disabled
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-input bg-emerald/60 px-4 text-[12.5px] font-semibold text-[#04120C]"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-input bg-white/10 px-4 text-[12.5px] font-semibold text-[#04120C]"
         >
           {checking ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
           {checking ? "Building installer…" : "Installer is compiling"}
@@ -59,14 +59,14 @@ export function PublicDownload({
           setClicked(true);
           setTimeout(() => setClicked(false), 4000);
         }}
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-input bg-emerald px-4 text-[12.5px] font-bold text-[#04120C] shadow-[0_0_30px_-10px_rgba(52,211,153,0.9)] transition-colors hover:bg-emerald-300"
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-input bg-white px-4 text-[12.5px] font-bold text-[#04120C] shadow-[0_0_30px_-10px_rgba(52,211,153,0.9)] transition-colors hover:bg-white"
       >
         {clicked ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
         {clicked ? "Starting download…" : "Download free for Windows"}
       </a>
       <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[9px] text-faint">
-        <span className="flex items-center gap-1"><ShieldCheck className="size-2.5 text-emerald" /> Scanned</span>
-        <span className="flex items-center gap-1"><CheckCircle2 className="size-2.5 text-emerald" /> Win 10/11 x64</span>
+        <span className="flex items-center gap-1"><ShieldCheck className="size-2.5 text-ink" /> Scanned</span>
+        <span className="flex items-center gap-1"><CheckCircle2 className="size-2.5 text-ink" /> Win 10/11 x64</span>
         <span>{formatBytes(size)}</span>
         <span className="font-mono">{filename}</span>
       </div>

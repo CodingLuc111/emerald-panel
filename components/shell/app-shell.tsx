@@ -64,10 +64,10 @@ function RailLink({ item }: { item: NavItem }) {
       aria-current={active ? "page" : undefined}
       className={cn(
         "group relative grid size-9 place-items-center rounded-[9px] transition-colors",
-        active ? "bg-emerald/[0.1] text-emerald" : "text-[#7E9087] hover:bg-white/[0.045] hover:text-ink",
+        active ? "bg-white/[0.09] text-white" : "text-[#8a8a8a] hover:bg-white/[0.05] hover:text-ink",
       )}
     >
-      {active ? <span className="absolute -left-[11px] top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-emerald" /> : null}
+      {active ? <span className="absolute -left-[11px] top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-white" /> : null}
       <item.icon className="size-[17px]" strokeWidth={active ? 2.1 : 1.7} />
     </Link>
   );
@@ -89,7 +89,7 @@ function MobileTab({ item }: { item: NavItem }) {
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex flex-1 flex-col items-center gap-1 py-2.5 text-[9.5px] font-medium",
-        active ? "text-emerald" : "text-[#7E9087]",
+        active ? "text-white" : "text-[#8a8a8a]",
       )}
     >
       <item.icon className="size-[18px]" strokeWidth={active ? 2.1 : 1.7} />
@@ -127,11 +127,11 @@ export function AppShell({
       <aside
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className="fixed inset-y-0 left-0 z-40 hidden w-[60px] flex-col items-center border-r border-border bg-[#080B09] md:flex"
+        className="fixed inset-y-0 left-0 z-40 hidden w-[60px] flex-col items-center border-r border-border bg-[#000] md:flex"
       >
         <div className="flex h-[62px] w-full shrink-0 items-center justify-center border-b border-border/60">
-          <Link href="/dashboard" aria-label={BRAND} className="grid size-9 place-items-center rounded-full border border-emerald/30 bg-emerald/10">
-            <span className="block size-2.5 rotate-45 rounded-[2px] bg-emerald" />
+          <Link href="/dashboard" aria-label={BRAND} className="grid size-9 place-items-center rounded-full border border-white/30 bg-white/10">
+            <span className="block size-2.5 rotate-45 rounded-[2px] bg-white" />
           </Link>
         </div>
 
@@ -157,7 +157,7 @@ export function AppShell({
       </aside>
 
       {expanded ? (
-        <aside className="fixed inset-y-0 left-[60px] z-30 hidden w-[190px] overflow-y-auto border-r border-border bg-[#080B09] pt-[68px] md:block">
+        <aside className="fixed inset-y-0 left-[60px] z-30 hidden w-[190px] overflow-y-auto border-r border-border bg-[#000] pt-[68px] md:block">
           {groups.map((group, gi) => (
             <div key={gi} className="px-2 pb-2">
               {group.map((item) => (
@@ -188,7 +188,7 @@ export function AppShell({
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2.5">
             <Link href="/settings/account" className="flex items-center gap-2">
-              <span className="grid size-8 place-items-center rounded-[8px] bg-emerald text-[11px] font-bold text-[#04120C]">
+              <span className="grid size-8 place-items-center rounded-[8px] bg-white text-[11px] font-bold text-black">
                 {initials(user.username)}
               </span>
               <span className="hidden text-[12.5px] font-medium text-ink sm:block">{user.username}</span>
@@ -203,13 +203,13 @@ export function AppShell({
         <main className="min-w-0 flex-1 overflow-x-hidden px-4 pb-24 pt-5 sm:px-6 md:pb-5 lg:px-7">{children}</main>
         <footer className="border-t border-border/60 px-4 py-3 text-[9px] text-faint sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-emerald" /> All systems operational</span>
+            <span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-white" /> All systems operational</span>
             <span className="flex items-center gap-3"><KeyRound className="size-2.5" /> Ctrl+K palette <span>{BRAND} v1.5.7</span></span>
           </div>
         </footer>
       </div>
 
-        <nav className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-border bg-[#080B09]/95 backdrop-blur md:hidden">
+        <nav className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-border bg-black/90 backdrop-blur md:hidden">
           {groups[0].concat(groups[2].slice(0, 2)).slice(0, 3).map((item) => (
             <MobileTab key={item.href} item={item} />
           ))}

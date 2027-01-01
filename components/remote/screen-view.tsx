@@ -95,7 +95,7 @@ export function ScreenView() {
     <div className="flex h-full min-h-[440px] flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-border p-2">
         <div className="flex items-center gap-1.5 rounded-md border border-border bg-[#0D1210] px-2 py-1 text-[10px] text-muted">
-          <span className={cn("size-1.5 rounded-full", streaming ? "bg-emerald live-dot" : "bg-faint")} />
+          <span className={cn("size-1.5 rounded-full", streaming ? "bg-white live-dot" : "bg-faint")} />
           {streaming ? "Streaming" : "Idle"}
           {lastAt ? <span className="text-faint">· {Math.max(0, Math.round((Date.now() - lastAt) / 1000))}s</span> : null}
         </div>
@@ -108,7 +108,7 @@ export function ScreenView() {
                 onClick={() => setFps(n)}
                 className={cn(
                   "rounded px-2 py-1 text-[10px]",
-                  fps === n ? "bg-emerald/15 text-emerald" : "text-muted hover:text-ink",
+                  fps === n ? "bg-white/10 text-ink" : "text-muted hover:text-ink",
                 )}
               >
                 {n}
@@ -147,7 +147,7 @@ export function ScreenView() {
           <div className="relative">
             {streaming && connected ? (
               <div className="flex flex-col items-center gap-3 py-20 text-muted">
-                <Loader2 className="size-6 animate-spin text-emerald" />
+                <Loader2 className="size-6 animate-spin text-ink" />
                 <div className="text-[12px]">Negotiating screen capture…</div>
                 <div className="text-[10px] text-faint">The agent samples the primary display through GDI.</div>
               </div>

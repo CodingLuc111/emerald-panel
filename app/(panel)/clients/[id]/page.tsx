@@ -76,7 +76,7 @@ export default async function ClientPage({
     <div className="mx-auto max-w-[1300px]">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href="/remote" className="text-[10px] uppercase tracking-[0.16em] text-faint hover:text-emerald">
+          <Link href="/remote" className="text-[10px] uppercase tracking-[0.16em] text-faint hover:text-ink">
             Remote clients
           </Link>
           <h1 className="mt-1 flex flex-wrap items-center gap-2 text-[28px] font-bold tracking-[-0.03em] sm:text-[36px]">
@@ -84,7 +84,7 @@ export default async function ClientPage({
             <span
               className={cn(
                 "flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9.5px] font-semibold",
-                online ? "border-emerald/25 bg-emerald/10 text-emerald" : "border-border bg-card text-faint",
+                online ? "border-white/10 bg-white/10 text-ink" : "border-border bg-card text-faint",
               )}
             >
               {online ? <Wifi className="size-2.5" /> : <WifiOff className="size-2.5" />}
@@ -125,7 +125,7 @@ export default async function ClientPage({
         ].map((stat) => (
           <Card key={stat.label} className="p-4">
             <div className="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-faint">
-              <stat.Icon className="size-3 text-emerald" /> {stat.label}
+              <stat.Icon className="size-3 text-ink" /> {stat.label}
             </div>
             <div className="mt-2 truncate text-[18px] font-semibold">{stat.value}</div>
           </Card>
@@ -140,12 +140,12 @@ export default async function ClientPage({
             className={cn(
               "flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium capitalize",
               tab === t
-                ? "border-emerald/35 bg-emerald/10 text-emerald"
+                ? "border-white/10 bg-white/10 text-ink"
                 : "border-border bg-card text-muted hover:text-ink",
             )}
           >
             {t === "creditcards" ? "cards" : t}
-            <span className={cn("rounded-full px-1.5 text-[9px]", tab === t ? "bg-emerald/15" : "bg-[#18211C] text-faint")}>
+            <span className={cn("rounded-full px-1.5 text-[9px]", tab === t ? "bg-white/10" : "bg-[#18211C] text-faint")}>
               {counts.get(t) ?? 0}
             </span>
           </Link>
@@ -155,7 +155,7 @@ export default async function ClientPage({
       <div className="mt-3 overflow-hidden rounded-card border border-border bg-card">
         <div className="flex items-center justify-between border-b border-border px-4 py-2 text-[10.5px] text-muted">
           <span className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-emerald" /> {display.length} shown
+            <span className="size-1.5 rounded-full bg-white" /> {display.length} shown
             {masked ? <Badge variant="emerald">newest 5</Badge> : null}
           </span>
           <span className="text-faint">{counts.get(tab) ?? 0} captured</span>

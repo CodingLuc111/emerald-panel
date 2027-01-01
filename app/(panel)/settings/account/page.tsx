@@ -79,10 +79,10 @@ export default async function AccountPage() {
         </div>
 
         <aside className="space-y-4">
-          <section className="overflow-hidden rounded-card border border-emerald/25 bg-card">
-            <div className="flex items-center justify-between border-b border-emerald/20 bg-emerald/[0.05] px-4 py-3">
+          <section className="overflow-hidden rounded-card border border-white/10 bg-card">
+            <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.04] px-4 py-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-emerald" />
+                <Sparkles className="size-4 text-ink" />
                 <h2 className="text-[12px] font-semibold">Plan & billing</h2>
               </div>
               <Badge variant="solid">{user.plan}</Badge>
@@ -122,7 +122,7 @@ export default async function AccountPage() {
           </section>
 
           <div className="rounded-card border border-border bg-[#0D1210] p-4 text-[9.5px] leading-4 text-muted">
-            <div className="mb-1 flex items-center gap-1.5 font-semibold text-emerald">
+            <div className="mb-1 flex items-center gap-1.5 font-semibold text-ink">
               <ShieldCheck className="size-3" /> Tenant isolation
             </div>
             Every query is scoped by owner_id. Uploads use owner-prefixed storage keys, agent
@@ -131,7 +131,7 @@ export default async function AccountPage() {
 
           <div className="rounded-card border border-border bg-card p-4">
             <div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold text-muted">
-              <Globe2 className="size-3 text-emerald" /> Last sign-in
+              <Globe2 className="size-3 text-ink" /> Last sign-in
             </div>
             {lastLogin ? (
               <div className="space-y-1 text-[10px]">

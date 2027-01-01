@@ -66,7 +66,7 @@ export function MiscTools() {
     <div className="grid gap-3 lg:grid-cols-2">
       <Card className="p-4">
         <div className="flex items-center gap-2 text-[12px] font-semibold">
-          <CreditCard className="size-3.5 text-emerald" /> Karten-Check
+          <CreditCard className="size-3.5 text-ink" /> Karten-Check
         </div>
         <p className="mt-1 text-[10px] leading-5 text-muted">
           Luhn-Prüfung, Marke, Ablaufdatum. 3D Secure hängt am Issuer — Karten ohne Freigabe
@@ -112,17 +112,17 @@ export function MiscTools() {
 
         <div className="mt-3 space-y-1.5 text-[10.5px]">
           <div className="flex items-center gap-2">
-            {valid ? <ShieldCheck className="size-3.5 text-emerald" /> : <ShieldAlert className="size-3.5 text-danger" />}
-            <span className={valid ? "text-emerald" : "text-danger"}>
+            {valid ? <ShieldCheck className="size-3.5 text-ink" /> : <ShieldAlert className="size-3.5 text-danger" />}
+            <span className={valid ? "text-ink" : "text-danger"}>
               {digits.length === 0 ? "Nummer eingeben" : valid ? "Luhn gültig" : "Luhn ungültig"}
             </span>
           </div>
           <div className="flex items-center gap-2 text-muted">
-            {type === "unbekannt" ? <X className="size-3.5 text-faint" /> : <Check className="size-3.5 text-emerald" />}
+            {type === "unbekannt" ? <X className="size-3.5 text-faint" /> : <Check className="size-3.5 text-ink" />}
             Marke: {type}
           </div>
           <div className="flex items-center gap-2 text-muted">
-            {expiry ? expiryOk ? <Check className="size-3.5 text-emerald" /> : <X className="size-3.5 text-danger" /> : null}
+            {expiry ? expiryOk ? <Check className="size-3.5 text-ink" /> : <X className="size-3.5 text-danger" /> : null}
             {expiry ? (expiryOk ? "läuft noch" : "abgelaufen / falsch") : "Ablauf prüfen"}
             {cvv ? ` · CVV ${cvv.length === 3 || cvv.length === 4 ? "ok" : "?"}` : ""}
           </div>

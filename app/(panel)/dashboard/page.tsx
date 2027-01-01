@@ -90,51 +90,42 @@ export default async function DashboardPage() {
   const period = values.reduce((a, b) => a + b, 0);
 
   const kpis = [
-    { label: "CLIENTS", value: totalSessions.toLocaleString("en-US"), foot: "all captured machines", tone: "bg-cyan-400/70" },
-    { label: "TODAY", value: today.toLocaleString("en-US"), foot: `yesterday ${yesterday}`, tone: "bg-emerald/70" },
-    { label: "LAST SEEN", value: lastSession ? timeAgo(lastSession.lastSeen) : "—", foot: "latest contact", tone: "bg-violet-400/70" },
+    { label: "TOTAL SESSIONS", value: totalSessions.toLocaleString("en-US"), foot: "all captured sessions" },
+    { label: "TODAY", value: today.toLocaleString("en-US"), foot: `yesterday ${yesterday}` },
+    { label: "LAST SESSION", value: lastSession ? timeAgo(lastSession.lastSeen) : "—", foot: "latest incoming log" },
     masked
-      ? { label: "COOKIES", value: cookieCount.toLocaleString("en-US"), foot: "5 visible per client", tone: "bg-amber-400/70" }
-      : { label: "WALLETS", value: walletCount.toLocaleString("en-US"), foot: "operator archive", tone: "bg-amber-400/70" },
+      ? { label: "COOKIES", value: cookieCount.toLocaleString("en-US"), foot: "5 visible per client" }
+      : { label: "WALLETS", value: walletCount.toLocaleString("en-US"), foot: "in the archive" },
   ];
-
   return (
     <div className="mx-auto max-w-[1500px]">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="mb-1 flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.16em] text-faint">
-              <span className="size-1.5 rounded-full bg-emerald live-dot" /> {online} live · {totalSessions} Clients
-            </div>
-            <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.03em] sm:text-[32px]">
-              Welcome back, {user.username}
-            </h1>
-            {masked ? (
-              <p className="mt-1.5 max-w-md text-[11.5px] text-muted">
-                Free panel · 5 Cookies pro Client · alles andere beim Operator
-              </p>
-            ) : null}
-          </div>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="primary" size="sm" className="h-8 px-3.5">
-              <Link href="/logs">
-                <ScrollText className="size-3.5" /> Browse logs
-              </Link>
-            </Button>
-          </div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[30px] font-bold leading-tight tracking-[-0.035em] sm:text-[38px]">
+          Welcome back, {user.username}
+        </h1>
+        <div className="flex items-center gap-2">
+          <span className="flex h-10 items-center gap-2 rounded-full border border-white/10 bg-[#0A0A0A] px-4 text-[12px] font-semibold text-ink">
+            <span className={cn("size-2 rounded-full", online > 0 ? "bg-white live-dot" : "bg-[#4a4a4a]")} />
+            {online} remotes online
+          </span>
+          <Button asChild variant="primary" size="sm" className="h-10 gap-2 px-4 text-[12.5px]">
+            <Link href="/logs">
+              <ScrollText className="size-3.5" /> Browse logs
+            </Link>
+          </Button>
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {kpis.map((kpi) => (
-          <Card key={kpi.label} className="px-4 py-3">
-            <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-faint">
-              <span className={cn("size-1.5 rounded-full", kpi.tone)} /> {kpi.label}
+          <Card key={kpi.label} className="p-6">
+            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+              {kpi.label}
             </div>
-            <div className="mt-2 truncate font-mono text-[24px] font-semibold leading-none tabular-nums">
+            <div className="mt-6 truncate text-[34px] font-semibold leading-none tabular-nums tracking-[-0.02em]">
               {kpi.value}
             </div>
-            <div className="mt-2 text-[10px] text-faint">{kpi.foot}</div>
+            <div className="mt-6 font-mono text-[11px] text-faint">{kpi.foot}</div>
           </Card>
         ))}
       </div>
@@ -145,7 +136,7 @@ export default async function DashboardPage() {
             <Card className="overflow-hidden">
               <div className="flex items-center justify-between border-b border-border px-5 py-3">
                 <div className="flex items-center gap-2">
-                  <Lock className="size-3.5 text-emerald" />
+                  <Lock className="size-3.5 text-ink" />
                   <h2 className="text-[13px] font-semibold">Your 5 newest cookies</h2>
                 </div>
                 <Button asChild variant="secondary" size="sm" className="h-7">
@@ -212,14 +203,14 @@ export default async function DashboardPage() {
               ].map((a) => (
                 <Link key={a.href} href={a.href} className="group">
                   <div className="flex h-full items-center gap-3 rounded-xl border border-border bg-[#0C110E] p-4 transition-colors hover:border-[#2B3B33] hover:bg-hover">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-emerald/10 text-emerald">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10 text-ink">
                       <a.icon className="size-4" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="text-[12px] font-semibold">{a.title}</div>
                       <div className="mt-0.5 truncate text-[10.5px] text-muted">{a.sub}</div>
                     </div>
-                    <ArrowUpRight className="size-4 shrink-0 text-faint transition-colors group-hover:text-emerald" />
+                    <ArrowUpRight className="size-4 shrink-0 text-faint transition-colors group-hover:text-ink" />
                   </div>
                 </Link>
               ))}
@@ -234,7 +225,7 @@ export default async function DashboardPage() {
               <p className="mt-1 text-[11px] text-muted">Your workspace identity.</p>
             </div>
             <div className="flex items-center gap-3 px-5 pb-4">
-              <span className="grid size-10 place-items-center rounded-[9px] bg-emerald text-[13px] font-bold text-[#04120C]">
+              <span className="grid size-10 place-items-center rounded-[9px] bg-white text-[13px] font-bold text-[#04120C]">
                 {user.username.slice(0, 1).toUpperCase()}
               </span>
               <div className="min-w-0">
@@ -266,7 +257,7 @@ export default async function DashboardPage() {
           {masked ? (
             <Card className="p-5">
               <div className="flex items-center gap-2 text-[12px] font-semibold">
-                <ShieldCheck className="size-3.5 text-emerald" /> Operator-only
+                <ShieldCheck className="size-3.5 text-ink" /> Operator-only
               </div>
               <ul className="mt-3 space-y-1.5 text-[10.5px] leading-4 text-muted">
                 <li>· Passwords & autofills</li>
@@ -276,7 +267,7 @@ export default async function DashboardPage() {
                 <li>· Full cookie archive</li>
               </ul>
               <div className="mt-3 flex items-center gap-1.5 text-[9.5px] text-faint">
-                <Sparkles className="size-2.5 text-emerald" /> Free accounts keep the panel + 5 cookies
+                <Sparkles className="size-2.5 text-ink" /> Free accounts keep the panel + 5 cookies
               </div>
             </Card>
           ) : (
@@ -289,7 +280,7 @@ export default async function DashboardPage() {
                   ["Cards", cardCount],
                 ].map(([label, value]) => (
                   <div key={String(label)} className="rounded-lg border border-border bg-[#0C110E] p-2">
-                    <div className="text-[15px] font-semibold text-emerald">{value}</div>
+                    <div className="text-[15px] font-semibold text-ink">{value}</div>
                     <div className="text-[8.5px] uppercase tracking-wider text-faint">{label}</div>
                   </div>
                 ))}

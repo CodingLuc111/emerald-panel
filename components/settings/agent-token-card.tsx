@@ -50,7 +50,7 @@ export function AgentTokenCard({ token }: { token: string }) {
           }}
           aria-label="Copy token"
         >
-          {copied ? <Check className="text-emerald" /> : <Clipboard />}
+          {copied ? <Check className="text-ink" /> : <Clipboard />}
         </Button>
       </div>
       <p className="mt-2 text-[9.5px] leading-4 text-faint">

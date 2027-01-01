@@ -5,21 +5,18 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-input text-[13px] font-semibold transition-all duration-150 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 focus-visible:ring-offset-background [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-input text-[13px] font-semibold transition-all duration-150 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-black [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary:
-          "bg-emerald text-[#04120C] shadow-[0_1px_0_rgba(255,255,255,0.2)_inset] hover:bg-emerald-300 active:bg-emerald-500",
-        secondary:
-          "border border-border bg-[#141B18] text-ink hover:border-[#2B3B33] hover:bg-hover",
+        primary: "bg-[#ededed] text-black hover:bg-white active:bg-[#d8d8d8]",
+        secondary: "border border-border bg-[#101011] text-ink hover:border-[#3a3a3a] hover:bg-hover",
         ghost: "text-muted hover:bg-hover hover:text-ink",
-        outline:
-          "border border-emerald/30 bg-emerald/[0.06] text-emerald hover:border-emerald/50 hover:bg-emerald/10",
+        outline: "border border-white/15 bg-white/[0.04] text-ink hover:border-white/25 hover:bg-white/[0.08]",
         danger:
           "bg-danger text-white hover:bg-red-400 active:bg-red-600 shadow-[0_1px_0_rgba(255,255,255,0.18)_inset]",
         "danger-ghost": "text-danger border border-danger/25 bg-danger/[0.06] hover:bg-danger/10",
-        link: "h-auto p-0 text-emerald underline-offset-2 hover:underline",
+        link: "h-auto p-0 text-ink underline-offset-2 hover:underline",
       },
       size: {
         sm: "h-8 px-2.5 text-[12px]",

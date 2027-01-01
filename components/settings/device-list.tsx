@@ -124,7 +124,7 @@ export function DeviceList({ devices }: { devices: Device[] }) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-3">
         <div className="flex items-center gap-1.5 text-[9.5px] text-faint">
-          <ShieldCheck className="size-3 text-emerald" /> Revocation is immediate on the next request.
+          <ShieldCheck className="size-3 text-ink" /> Revocation is immediate on the next request.
         </div>
         <div className="flex gap-1.5">
           <Button

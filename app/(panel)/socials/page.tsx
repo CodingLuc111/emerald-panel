@@ -47,7 +47,7 @@ export default async function SocialsPage({
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="mb-2 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-faint">
-            <Share2 className="size-3.5 text-emerald" /> Social sessions
+            <Share2 className="size-3.5 text-ink" /> Social sessions
           </div>
           <h1 className="text-[28px] font-bold tracking-[-0.03em] sm:text-h1">Socials</h1>
           <p className="mt-2 text-[12.5px] text-muted">
@@ -136,7 +136,7 @@ export default async function SocialsPage({
 
       <div className="mt-4 rounded-card border border-border bg-[#0D1210] p-4 text-[10px] leading-5 text-muted">
         Tokens are captured from local storage after the browser module runs. Check validity by
-        calling <code className="text-emerald">GET /api/v9/users/@me</code> with the token as the
+        calling <code className="text-ink">GET /api/v9/users/@me</code> with the token as the
         Authorization header. Discord may revoke a token when the password changes.
       </div>
     </div>

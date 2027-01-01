@@ -138,12 +138,12 @@ export function CommandPalette() {
                     active === i ? "bg-hover text-ink" : "text-muted",
                   )}
                 >
-                  <item.icon className={cn("size-4", active === i && "text-emerald")} />
+                  <item.icon className={cn("size-4", active === i && "text-ink")} />
                   <span className="text-[12.5px] font-medium">{item.label}</span>
                   <span className="ml-auto text-[9.5px] uppercase tracking-wider text-faint">
                     {item.group}
                   </span>
-                  {active === i ? <ArrowRight className="size-3.5 text-emerald" /> : null}
+                  {active === i ? <ArrowRight className="size-3.5 text-ink" /> : null}
                 </button>
               ))
             )}

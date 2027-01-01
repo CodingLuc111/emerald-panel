@@ -28,13 +28,13 @@ export default async function AdminSitePage() {
     <div className="mx-auto max-w-[1250px]">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-emerald">
+          <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink">
             Admin · public site
           </div>
           <h1 className="text-[28px] font-bold tracking-[-0.03em] sm:text-h1">Landing page</h1>
           <p className="mt-2 max-w-2xl text-[12.5px] text-muted">
             The front door people see from your ads. Copy, installer pin and sign-up switch —
-            everything here is served on <code className="text-emerald">/</code>.
+            everything here is served on <code className="text-ink">/</code>.
           </p>
         </div>
       </div>

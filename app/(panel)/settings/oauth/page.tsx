@@ -49,7 +49,7 @@ export default async function OAuthPage({
       </div>
 
       {params.pulled ? (
-        <div className="mb-4 rounded-card border border-emerald/25 bg-emerald/[0.06] px-3 py-2.5 text-[11px] text-emerald">
+        <div className="mb-4 rounded-card border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[11px] text-ink">
           Pulled @{params.pulled} into the guild.
         </div>
       ) : null}

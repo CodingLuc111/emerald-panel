@@ -8,23 +8,23 @@
   }
 
   * {
-    border-color: #1e2a24;
+    border-color: #262626;
   }
 
   html {
-    background: #0a0c0b;
-    scrollbar-color: #2a3a32 #0a0c0b;
+    background: #000;
+    scrollbar-color: #262626 #000;
   }
 
   body {
-    background: #0a0c0b;
-    color: #e9f1ed;
+    background: #000;
+    color: #ededed;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
-    background: rgba(52, 211, 153, 0.28);
+    background: rgba(255, 255, 255, 0.24);
     color: #ffffff;
   }
 
@@ -33,20 +33,20 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #0a0c0b;
+    background: #000;
   }
   ::-webkit-scrollbar-thumb {
-    background: #24332b;
-    border: 2px solid #0a0c0b;
+    background: #2a2a2a;
+    border: 2px solid #000;
     border-radius: 8px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #35493e;
+    background: #3a3a3a;
   }
 
   :focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px #0a0c0b, 0 0 0 4px #34d399;
+    box-shadow: 0 0 0 2px #000, 0 0 0 4px #ededed;
   }
 
   button,
@@ -68,15 +68,15 @@
   }
 
   .panel-hover {
-    @apply transition-colors duration-150 hover:border-[#2A3A32] hover:bg-hover;
+    @apply transition-colors duration-150 hover:border-[#333] hover:bg-hover;
   }
 
   .field {
-    @apply h-10 w-full rounded-input border border-border bg-[#0D1210] px-3 text-sm text-ink placeholder:text-faint transition-colors focus:border-emerald/60 focus:outline-none focus:ring-2 focus:ring-emerald/40 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply h-10 w-full rounded-input border border-border bg-[#0A0A0A] px-3 text-sm text-ink placeholder:text-faint transition-colors focus:border-[#444] focus:outline-none focus:ring-2 focus:ring-white/20 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .field-area {
-    @apply w-full resize-y rounded-input border border-border bg-[#0D1210] px-3 py-2.5 text-sm leading-6 text-ink placeholder:text-faint transition-colors focus:border-emerald/60 focus:outline-none focus:ring-2 focus:ring-emerald/40 disabled:opacity-50;
+    @apply w-full resize-y rounded-input border border-border bg-[#0A0A0A] px-3 py-2.5 text-sm leading-6 text-ink placeholder:text-faint transition-colors focus:border-[#444] focus:outline-none focus:ring-2 focus:ring-white/20 disabled:opacity-50;
   }
 
   .kpis {
@@ -100,11 +100,11 @@
   }
 
   .nav-tooltip {
-    @apply pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-border bg-[#0D1210] px-2.5 py-1.5 text-[11px] font-medium text-ink opacity-0 shadow-pop transition-opacity duration-150 group-hover:opacity-100;
+    @apply pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-border bg-[#101011] px-2.5 py-1.5 text-[11px] font-medium text-ink opacity-0 shadow-pop transition-opacity duration-150 group-hover:opacity-100;
   }
 
   .link {
-    @apply text-emerald underline-offset-2 hover:underline;
+    @apply text-ink underline underline-offset-2 hover:text-white;
   }
 
   .grain::before {
@@ -156,15 +156,15 @@
 
 .grid-bg {
   background-image:
-    linear-gradient(rgba(30, 42, 36, 0.5) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(30, 42, 36, 0.5) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
 .hero-glow {
   background:
-    radial-gradient(60% 60% at 50% 0%, rgba(52, 211, 153, 0.13), transparent 70%),
-    #0a0c0b;
+    radial-gradient(60% 60% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 70%),
+    #000;
 }
 
 .scrollbar-thin {

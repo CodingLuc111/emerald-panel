@@ -67,7 +67,7 @@ export default function SiteEditor({
       <form action={action} className="space-y-4">
         <div className="rounded-card border border-border bg-card p-5">
           <div className="mb-4 flex items-center gap-2">
-            <ImageIcon className="size-4 text-emerald" />
+            <ImageIcon className="size-4 text-ink" />
             <h2 className="text-[13px] font-semibold">Hero copy</h2>
             <Badge variant="outline" className="ml-auto">public</Badge>
           </div>
@@ -128,7 +128,7 @@ export default function SiteEditor({
           </p>
         ) : null}
         {state.ok ? (
-          <p className="flex items-center gap-1.5 text-[11px] text-emerald">
+          <p className="flex items-center gap-1.5 text-[11px] text-ink">
             <CheckCircle2 className="size-3.5" /> {state.ok}
           </p>
         ) : null}
@@ -143,9 +143,9 @@ export default function SiteEditor({
       </form>
 
       <div className="space-y-4">
-        <div className="rounded-card border border-emerald/25 bg-card p-4">
+        <div className="rounded-card border border-white/10 bg-card p-4">
           <div className="flex items-center gap-2 text-[11.5px] font-semibold">
-            <Download className="size-3.5 text-emerald" /> Live installer
+            <Download className="size-3.5 text-ink" /> Live installer
           </div>
           {pinned ? (
             <div className="mt-2 rounded-lg border border-border bg-[#0C110E] p-3">
@@ -200,10 +200,10 @@ export default function SiteEditor({
         </div>
 
         <div className="rounded-card border border-border bg-[#0D1210] p-4 text-[9.5px] leading-5 text-muted">
-          <div className="mb-1 flex items-center gap-1.5 font-semibold text-emerald">
+          <div className="mb-1 flex items-center gap-1.5 font-semibold text-ink">
             <Smartphone className="size-3" /> Campaign pages
           </div>
-          Niche campaign landing pages live at <code className="text-emerald">/slug</code>. Their copy
+          Niche campaign landing pages live at <code className="text-ink">/slug</code>. Their copy
           comes from the template library, not this page.
           <Button asChild variant="ghost" size="sm" className="mt-2 h-7 w-full text-[9.5px]">
             <Link href="/settings/campaigns">Open campaigns <ExternalLink className="size-3" /></Link>

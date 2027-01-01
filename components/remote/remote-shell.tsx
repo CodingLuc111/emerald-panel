@@ -177,7 +177,7 @@ export function RemoteShell() {
   return (
     <div className="flex h-full min-h-[440px] flex-col">
       <div className="flex items-center gap-2 border-b border-border p-2">
-        <span className={cn("flex items-center gap-1.5 text-[10px]", connected ? "text-emerald" : "text-amber-300")}>
+        <span className={cn("flex items-center gap-1.5 text-[10px]", connected ? "text-ink" : "text-amber-300")}>
           <TerminalSquare className="size-3.5" />
           {connected ? "cmd.exe ready" : "waiting for socket"}
         </span>

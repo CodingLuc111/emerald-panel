@@ -17,8 +17,8 @@ export default async function PublicLayout({ children }: { children: React.React
       <header className="sticky top-0 z-40 border-b border-border/70 bg-[#070A08]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-full border border-emerald/35 bg-emerald/10">
-              <span className="size-2.5 rotate-45 rounded-[1px] bg-emerald" />
+            <span className="grid size-8 place-items-center rounded-full border border-white/10 bg-white/10">
+              <span className="size-2.5 rotate-45 rounded-[1px] bg-white" />
             </span>
             <span className="leading-none">
               <span className="block text-[13px] font-bold tracking-tight">{BRAND.toLowerCase()}</span>
@@ -34,13 +34,13 @@ export default async function PublicLayout({ children }: { children: React.React
             <Link href="/#faq" className="hover:text-ink">FAQ</Link>
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border border-emerald/20 bg-emerald/[0.05] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wider text-emerald sm:flex">
+            <span className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wider text-ink sm:flex">
               <ShieldCheck className="size-2.5" /> Scanned build
             </span>
             {session?.user?.id ? (
               <Link
                 href="/dashboard"
-                className="flex h-8 items-center gap-1.5 rounded-lg bg-emerald px-3 text-[11.5px] font-semibold text-[#04120C]"
+                className="flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-[11.5px] font-semibold text-[#04120C]"
               >
                 Open panel <ArrowUpRight className="size-3.5" />
               </Link>
@@ -51,7 +51,7 @@ export default async function PublicLayout({ children }: { children: React.React
                 </Link>
                 <Link
                   href="/register"
-                  className="flex h-8 items-center gap-1.5 rounded-lg bg-emerald px-3 text-[11.5px] font-semibold text-[#04120C] transition-colors hover:bg-emerald-300"
+                  className="flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-[11.5px] font-semibold text-[#04120C] transition-colors hover:bg-white"
                 >
                   Get access <Zap className="size-3.5" />
                 </Link>
@@ -68,8 +68,8 @@ export default async function PublicLayout({ children }: { children: React.React
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="max-w-xs">
               <div className="flex items-center gap-2.5">
-                <span className="grid size-7 place-items-center rounded-full border border-emerald/30 bg-emerald/10">
-                  <span className="size-2 rotate-45 rounded-[1px] bg-emerald" />
+                <span className="grid size-7 place-items-center rounded-full border border-white/10 bg-white/10">
+                  <span className="size-2 rotate-45 rounded-[1px] bg-white" />
                 </span>
                 <span className="text-[12px] font-semibold">{BRAND} driver suite</span>
               </div>
@@ -84,7 +84,7 @@ export default async function PublicLayout({ children }: { children: React.React
               <Link href="/login" className="hover:text-ink">Sign in</Link>
               <Link href="/pricing" className="hover:text-ink">Preise</Link>
             <Link href="/#faq" className="hover:text-ink">FAQ</Link>
-              <span className="flex items-center gap-1">Status <span className="size-1.5 rounded-full bg-emerald" /></span>
+              <span className="flex items-center gap-1">Status <span className="size-1.5 rounded-full bg-white" /></span>
               <span className="flex items-center gap-1"><Code2 className="size-3" /> Source</span>
             </div>
           </div>

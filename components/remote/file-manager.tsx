@@ -414,7 +414,7 @@ export function FileManager() {
           </Button>
           <Button variant="ghost" size="sm" disabled={!clipboard} onClick={() => void paste()}>
             <Clipboard className="size-3.5" /> Paste
-            {clipboard ? <span className="text-[9px] text-emerald">({clipboard.paths.length})</span> : null}
+            {clipboard ? <span className="text-[9px] text-ink">({clipboard.paths.length})</span> : null}
           </Button>
           <Button
             variant="ghost"
@@ -546,7 +546,7 @@ export function FileManager() {
                   return (
                     <tr
                       key={entry.name}
-                      className={cn("group border-b border-border/50 hover:bg-hover", isSelected && "bg-emerald/[0.06]")}
+                      className={cn("group border-b border-border/50 hover:bg-hover", isSelected && "bg-white/[0.04]")}
                       onDoubleClick={() => {
                         if (entry.isDir) void load(join(path, entry.name));
                         else void downloadFile(join(path, entry.name));
@@ -574,7 +574,7 @@ export function FileManager() {
                             else setSelected(new Set([entry.name]));
                           }}
                         >
-                          <Icon className={cn("size-4 shrink-0", entry.isDir ? "text-emerald" : "text-muted")} />
+                          <Icon className={cn("size-4 shrink-0", entry.isDir ? "text-ink" : "text-muted")} />
                           <span className={cn("truncate", entry.isDir && "font-medium text-ink")}>{entry.name}</span>
                           {entry.hidden ? <BadgeMini>hidden</BadgeMini> : null}
                         </button>
@@ -598,8 +598,8 @@ export function FileManager() {
 
         <div className="flex items-center justify-between border-t border-border px-3 py-1.5 text-[9.5px] text-faint">
           <span>{selected.size} selected · {entries.length} items</span>
-          <span className={cn("flex items-center gap-1", connected ? "text-emerald" : "text-amber-300")}>
-            <span className={cn("size-1.5 rounded-full", connected ? "bg-emerald" : "bg-amber-300")} />
+          <span className={cn("flex items-center gap-1", connected ? "text-ink" : "text-amber-300")}>
+            <span className={cn("size-1.5 rounded-full", connected ? "bg-white" : "bg-amber-300")} />
             {connected ? "socket ready" : "reconnecting"}
           </span>
         </div>

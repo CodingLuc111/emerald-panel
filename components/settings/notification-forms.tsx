@@ -122,7 +122,7 @@ function HookCard({
         </p>
       ) : null}
       {state.ok ? (
-        <p className="mx-5 mb-3 flex items-center gap-1.5 text-[10px] text-emerald">
+        <p className="mx-5 mb-3 flex items-center gap-1.5 text-[10px] text-ink">
           <CheckCircle2 className="size-3" /> {state.ok}
         </p>
       ) : null}
@@ -132,7 +132,7 @@ function HookCard({
         </p>
       ) : null}
       {testState.ok ? (
-        <p className="mx-5 mb-3 flex items-center gap-1.5 text-[10px] text-emerald">
+        <p className="mx-5 mb-3 flex items-center gap-1.5 text-[10px] text-ink">
           <CheckCircle2 className="size-3" /> {testState.ok}
         </p>
       ) : null}

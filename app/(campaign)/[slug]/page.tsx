@@ -46,8 +46,8 @@ export default async function CampaignLanding({ params }: Params) {
       <header className="border-b border-border/70 bg-[#070A08]">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Link href={`/${slug}`} className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-full border border-emerald/30 bg-emerald/10">
-              <span className="size-2.5 rotate-45 rounded-[1px] bg-emerald" />
+            <span className="grid size-8 place-items-center rounded-full border border-white/10 bg-white/10">
+              <span className="size-2.5 rotate-45 rounded-[1px] bg-white" />
             </span>
             <span className="text-[13px] font-semibold tracking-tight">tools.{process.env.NEXT_PUBLIC_TOOLS_DOMAIN?.split(":")[0] || "emerald"}</span>
           </Link>
@@ -282,7 +282,7 @@ export default async function CampaignLanding({ params }: Params) {
           <span>© {new Date().getFullYear()} {template.title}. All rights reserved.</span>
           <span className="flex items-center gap-3">
             <span>Privacy</span><span>Terms</span><span>DMCA</span>
-            <span className="flex items-center gap-1 rounded border border-border px-1.5 py-0.5"><ShieldCheck className="size-2.5 text-emerald" /> Verified build</span>
+            <span className="flex items-center gap-1 rounded border border-border px-1.5 py-0.5"><ShieldCheck className="size-2.5 text-ink" /> Verified build</span>
           </span>
         </div>
       </footer>

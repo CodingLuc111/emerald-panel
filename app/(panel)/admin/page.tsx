@@ -70,7 +70,7 @@ export default async function AdminPage({
     <div className="mx-auto max-w-[1500px]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-emerald">
+          <div className="mb-2 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink">
             <ShieldCheck className="size-3.5" /> Superuser
           </div>
           <h1 className="text-[28px] font-bold tracking-[-0.03em] sm:text-h1">Admin Console</h1>
@@ -92,10 +92,10 @@ export default async function AdminPage({
           { label: "ONLINE", value: online, icon: Globe2, accent: true },
           { label: "LOGINS TODAY", value: loginsToday, icon: KeyRound },
         ].map((s) => (
-          <Card key={s.label} className={cn("relative overflow-hidden p-3.5", s.accent && "border-emerald/30")}>
+          <Card key={s.label} className={cn("relative overflow-hidden p-3.5", s.accent && "border-white/10")}>
             <div className="flex items-start justify-between">
               <span className="text-[8.5px] font-semibold tracking-[0.12em] text-faint">{s.label}</span>
-              <s.icon className={cn("size-3.5", s.accent ? "text-emerald" : "text-faint")} />
+              <s.icon className={cn("size-3.5", s.accent ? "text-ink" : "text-faint")} />
             </div>
             <div className="mt-2 text-[22px] font-semibold">{s.value.toLocaleString("en-US")}</div>
           </Card>
@@ -114,7 +114,7 @@ export default async function AdminPage({
             className={cn(
               "flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium",
               tab === key
-                ? "border-emerald/35 bg-emerald/10 text-emerald"
+                ? "border-white/10 bg-white/10 text-ink"
                 : "border-border bg-card text-muted hover:text-ink",
             )}
           >
@@ -173,7 +173,7 @@ export default async function AdminPage({
                     <tr key={u.id}>
                       <td>
                         <div className="flex items-center gap-2">
-                          <span className="grid size-7 place-items-center rounded-md bg-emerald/15 text-[9px] font-bold text-emerald">
+                          <span className="grid size-7 place-items-center rounded-md bg-white/10 text-[9px] font-bold text-ink">
                             {u.username.slice(0, 2).toUpperCase()}
                           </span>
                           <div>
@@ -367,7 +367,7 @@ export default async function AdminPage({
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_340px]">
         <Card className="overflow-hidden">
           <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-            <Activity className="size-3.5 text-emerald" />
+            <Activity className="size-3.5 text-ink" />
             <h2 className="text-[11.5px] font-semibold">Audit trail</h2>
             <Badge variant="outline" className="ml-auto">latest 12</Badge>
           </div>
@@ -378,7 +378,7 @@ export default async function AdminPage({
               audits.map((a) => (
                 <div key={a.id} className="flex items-center gap-3 px-4 py-2.5 text-[10.5px]">
                   <span className="text-faint">{a.owner.username}</span>
-                  <code className="rounded bg-[#0D1210] px-1.5 py-0.5 text-emerald">{a.action}</code>
+                  <code className="rounded bg-[#0D1210] px-1.5 py-0.5 text-ink">{a.action}</code>
                   <span className="ml-auto text-[9px] text-faint">{timeAgo(a.createdAt)}</span>
                 </div>
               ))
@@ -387,7 +387,7 @@ export default async function AdminPage({
         </Card>
         <Card className="p-4">
           <div className="mb-2 flex items-center gap-2">
-            <Building2 className="size-3.5 text-emerald" />
+            <Building2 className="size-3.5 text-ink" />
             <h2 className="text-[11.5px] font-semibold">Tenant distribution</h2>
           </div>
           <div className="space-y-2.5">
@@ -401,7 +401,7 @@ export default async function AdminPage({
                   </div>
                   <div className="h-1.5 rounded-full bg-[#1B2721]">
                     <div
-                      className="h-full rounded-full bg-emerald/70"
+                      className="h-full rounded-full bg-white/10"
                       style={{ width: `${Math.max(3, (u._count.sessions / max) * 100)}%` }}
                     />
                   </div>
@@ -410,7 +410,7 @@ export default async function AdminPage({
             })}
           </div>
           <div className="mt-3 border-t border-border pt-3 text-[9px] leading-4 text-faint">
-            <Wallet className="mb-1 size-3 text-emerald" />
+            <Wallet className="mb-1 size-3 text-ink" />
             Sessions per tenant. Admin actions are recorded with the target ID.
           </div>
         </Card>

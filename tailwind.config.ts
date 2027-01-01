@@ -10,11 +10,11 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#0A0C0B",
-        card: "#111614",
-        "card-elevated": "#131A17",
-        border: "#1E2A24",
-        hover: "#16201B",
+        background: "#000000",
+        card: "#0A0A0A",
+        "card-elevated": "#101011",
+        border: "#262626",
+        hover: "#171718",
         emerald: {
           DEFAULT: "#34D399",
           50: "#ECFDF5",
@@ -30,12 +30,12 @@ const config: Config = {
         },
         danger: "#EF4444",
         "danger-dim": "#3A1618",
-        ink: "#E9F1ED",
-        muted: "#8B9A93",
-        faint: "#5A6862",
+        ink: "#EDEDED",
+        muted: "#9A9A9A",
+        faint: "#727272",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "DM Sans", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "Consolas", "monospace"],
       },
       fontSize: {
@@ -43,12 +43,12 @@ const config: Config = {
         h2: ["28px", { lineHeight: "34px", fontWeight: "600", letterSpacing: "-0.02em" }],
       },
       borderRadius: {
-        card: "14px",
-        input: "10px",
+        card: "12px",
+        input: "6px",
       },
       boxShadow: {
-        focus: "0 0 0 2px #34D399",
-        card: "0 1px 0 0 rgba(255,255,255,0.02) inset",
+        focus: "0 0 0 2px rgba(255,255,255,0.55)",
+        card: "none",
         pop: "0 24px 64px -12px rgba(0,0,0,0.8)",
       },
       keyframes: {

@@ -18,7 +18,7 @@ export default async function SupportPage() {
     <div className="mx-auto max-w-[1000px]">
       <div className="mb-4">
         <div className="mb-2 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-faint">
-          <Headphones className="size-3.5 text-emerald" /> Direct line
+          <Headphones className="size-3.5 text-ink" /> Direct line
         </div>
         <h1 className="text-[28px] font-bold tracking-[-0.03em] sm:text-h1">Chat / Support</h1>
         <p className="mt-2 text-[12.5px] text-muted">Private thread with the operator team.</p>

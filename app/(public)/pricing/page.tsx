@@ -74,10 +74,10 @@ export default function PricingPage() {
         {TIERS.map((tier) => (
           <Card
             key={tier.name}
-            className={tier.highlight ? "relative border-emerald/40 p-5" : "p-5"}
+            className={tier.highlight ? "relative border-white/10 p-5" : "p-5"}
           >
             {tier.highlight ? (
-              <span className="absolute -top-2.5 left-4 rounded-full bg-emerald px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#04120C]">
+              <span className="absolute -top-2.5 left-4 rounded-full bg-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#04120C]">
                 Beliebt
               </span>
             ) : null}
@@ -91,7 +91,7 @@ export default function PricingPage() {
             <ul className="mt-4 space-y-1.5">
               {tier.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-2 text-[10.5px] leading-4 text-muted">
-                  <Check className="mt-0.5 size-3 shrink-0 text-emerald" /> {feature}
+                  <Check className="mt-0.5 size-3 shrink-0 text-ink" /> {feature}
                 </li>
               ))}
             </ul>
@@ -112,7 +112,7 @@ export default function PricingPage() {
       <p className="mt-6 text-center text-[10px] text-faint">
         Freischaltung erfolgt manuell nach Zahlungseingang — einfach im Panel unter Account
         anfragen.{" "}
-        <Link href="/" className="text-emerald hover:underline">
+        <Link href="/" className="text-ink hover:underline">
           zurück zur Startseite
         </Link>
       </p>

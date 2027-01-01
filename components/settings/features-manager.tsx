@@ -126,7 +126,7 @@ export function FeaturesManager({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search all features…"
-            className="h-11 w-full rounded-xl border border-border bg-[#0B100D] pl-10 pr-4 text-[12px] text-ink outline-none placeholder:text-faint focus:ring-2 focus:ring-emerald/40"
+            className="h-11 w-full rounded-xl border border-border bg-[#0B100D] pl-10 pr-4 text-[12px] text-ink outline-none placeholder:text-faint focus:ring-2 focus:ring-white/20"
           />
         </div>
         <Button variant="secondary" size="md" onClick={() => bulk(true)}>Enable all</Button>
@@ -198,7 +198,7 @@ export function FeaturesManager({
                             onClick={() => setDataType(b.key, t.key, !on)}
                             className={cn(
                               "rounded-full border px-2.5 py-1 text-[10px] font-medium transition-colors",
-                              on ? "border-emerald/30 bg-emerald/10 text-emerald" : "border-border text-faint hover:text-ink",
+                              on ? "border-white/10 bg-white/10 text-ink" : "border-border text-faint hover:text-ink",
                             )}
                           >
                             {t.label}

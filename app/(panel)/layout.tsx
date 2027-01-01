@@ -13,7 +13,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       isAdmin={user.role === "ADMIN"}
     >
       {masked ? (
-        <div className="mx-auto mb-4 flex max-w-[1500px] flex-wrap items-center gap-2 rounded-lg border border-emerald/20 bg-emerald/[0.055] px-3 py-2 text-[10px] text-emerald">
+        <div className="mx-auto mb-4 flex max-w-[1500px] flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[10px] text-ink">
           <EyeOff className="size-3" />
           <span>
             <strong>Free panel:</strong> 5 Cookies pro Client — Wallets, Karten und Discord-Tokens
@@ -21,7 +21,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </span>
           <Link
             href="/settings/account"
-            className="ml-auto flex items-center gap-1 rounded-full border border-emerald/30 px-2 py-0.5 text-[9px] font-semibold hover:bg-emerald/10"
+            className="ml-auto flex items-center gap-1 rounded-full border border-white/10 px-2 py-0.5 text-[9px] font-semibold hover:bg-white/10"
           >
             <Sparkles className="size-2.5" /> Upgrade
           </Link>

@@ -26,7 +26,7 @@ export function RegisterForm({ firstRun }: { firstRun: boolean }) {
   return (
     <form action={formAction} className="space-y-3.5">
       {firstRun ? (
-        <div className="rounded-input border border-emerald/25 bg-emerald/[0.06] px-3 py-2.5 text-[10.5px] leading-5 text-emerald">
+        <div className="rounded-input border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[10.5px] leading-5 text-ink">
           <strong>Instance owner detected.</strong> This is the first account, so it gets admin
           rights and full data visibility automatically.
         </div>
@@ -123,7 +123,7 @@ export function RegisterForm({ firstRun }: { firstRun: boolean }) {
       </div>
       <SubmitButton />
       <p className="flex items-center justify-center gap-1 text-[9.5px] text-faint">
-        <CheckCircle2 className="size-2.5 text-emerald" /> No credit card · cancel anytime ·
+        <CheckCircle2 className="size-2.5 text-ink" /> No credit card · cancel anytime ·
         <ArrowRight className="size-2.5" /> instant panel
       </p>
     </form>

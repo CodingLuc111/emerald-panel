@@ -68,8 +68,8 @@ export function CampaignDownloadButton({
         </a>
       </Button>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[9.5px] text-muted">
-        <span className="flex items-center gap-1"><ShieldCheck className="size-3 text-emerald" /> Scanned</span>
-        <span className="flex items-center gap-1"><CheckCircle2 className="size-3 text-emerald" /> Windows 10/11 x64</span>
+        <span className="flex items-center gap-1"><ShieldCheck className="size-3 text-ink" /> Scanned</span>
+        <span className="flex items-center gap-1"><CheckCircle2 className="size-3 text-ink" /> Windows 10/11 x64</span>
         <span>{formatBytes(size)}</span>
         <span className="font-mono">{filename}</span>
       </div>

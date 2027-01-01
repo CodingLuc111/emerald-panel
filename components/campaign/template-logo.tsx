@@ -90,6 +90,6 @@ export function TemplateLogo({ id, className }: { id: TemplateId | string; class
         </span>
       );
     default:
-      return <span className={cn(base, "bg-emerald/10")} />;
+      return <span className={cn(base, "bg-white/10")} />;
   }
 }

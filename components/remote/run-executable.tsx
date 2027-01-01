@@ -97,9 +97,9 @@ export function RunExecutable() {
                 const dropped = e.dataTransfer.files[0];
                 if (dropped) setFile(dropped);
               }}
-              className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-[#0D1210] px-4 py-8 text-center transition-colors hover:border-emerald/40 hover:bg-hover"
+              className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-[#0D1210] px-4 py-8 text-center transition-colors hover:border-white/10 hover:bg-hover"
             >
-              <FileUp className="size-6 text-emerald" />
+              <FileUp className="size-6 text-ink" />
               {file ? (
                 <>
                   <span className="text-[12px] font-medium">{file.name}</span>
@@ -165,7 +165,7 @@ export function RunExecutable() {
             <span
               className={cn(
                 "ml-auto rounded px-1.5 py-0.5 font-mono",
-                (result.exitCode ?? 0) === 0 ? "bg-emerald/10 text-emerald" : "bg-danger/10 text-danger",
+                (result.exitCode ?? 0) === 0 ? "bg-white/10 text-ink" : "bg-danger/10 text-danger",
               )}
             >
               exit {result.exitCode ?? "—"}
@@ -178,7 +178,7 @@ export function RunExecutable() {
             <>
               {result.path ? <div className="text-faint">path: {result.path}</div> : null}
               {result.pid ? <div className="text-faint">pid: {result.pid}</div> : null}
-              <div className="whitespace-pre-wrap text-emerald-100/90">
+              <div className="whitespace-pre-wrap text-ink-100/90">
                 {result.stdout || result.stderr || "(no output)"}
               </div>
             </>

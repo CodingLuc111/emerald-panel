@@ -85,7 +85,7 @@ export default async function AccountsPage({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="mb-2 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-faint">
-            <Users className="size-3.5 text-emerald" /> Captured identity
+            <Users className="size-3.5 text-ink" /> Captured identity
           </div>
           <h1 className="text-[28px] font-bold tracking-[-0.03em] sm:text-h1">Accounts</h1>
           <p className="mt-2 text-[12.5px] text-muted">
@@ -115,7 +115,7 @@ export default async function AccountsPage({
       </div>
 
       {masked ? (
-        <div className="mt-4 flex items-center gap-2 rounded-card border border-emerald/20 bg-emerald/[0.05] px-3.5 py-2.5 text-[10.5px] text-emerald">
+        <div className="mt-4 flex items-center gap-2 rounded-card border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[10.5px] text-ink">
           <Lock className="size-3.5" /> You see the five newest cookies. Credentials, cards and
           autofills stay operator-only.
         </div>
@@ -131,7 +131,7 @@ export default async function AccountsPage({
               className={cn(
                 "flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium",
                 tab === t.key
-                  ? "border-emerald/35 bg-emerald/10 text-emerald"
+                  ? "border-white/10 bg-white/10 text-ink"
                   : "border-border bg-card text-muted hover:text-ink",
                 locked && "opacity-55",
               )}

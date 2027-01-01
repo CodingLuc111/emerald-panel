@@ -69,12 +69,12 @@ export function SupportChat({
     <div className="flex h-[calc(100vh-220px)] min-h-[520px] overflow-hidden rounded-card border border-border bg-card">
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
-          <span className="grid size-8 place-items-center rounded-full bg-emerald/10 text-emerald">
+          <span className="grid size-8 place-items-center rounded-full bg-white/10 text-ink">
             <Headphones className="size-4" />
           </span>
           <div>
             <div className="flex items-center gap-2 text-[12px] font-semibold">
-              Emerald Support <span className="size-1.5 rounded-full bg-emerald live-dot" />
+              Emerald Support <span className="size-1.5 rounded-full bg-white live-dot" />
             </div>
             <div className="text-[9.5px] text-faint">Typically replies in 12 minutes · private thread</div>
           </div>
@@ -88,7 +88,7 @@ export function SupportChat({
                 <span
                   className={cn(
                     "grid size-7 shrink-0 place-items-center rounded-full text-[9px] font-bold",
-                    mine ? "bg-emerald text-[#04120C]" : "border border-emerald/20 bg-emerald/10 text-emerald",
+                    mine ? "bg-white text-[#04120C]" : "border border-white/10 bg-white/10 text-ink",
                   )}
                 >
                   {mine ? username.slice(0, 1).toUpperCase() : <Headphones className="size-3.5" />}
@@ -98,7 +98,7 @@ export function SupportChat({
                     className={cn(
                       "inline-block rounded-xl px-3.5 py-2.5 text-left text-[11.5px] leading-5",
                       mine
-                        ? "rounded-tr-sm bg-emerald text-[#04120C]"
+                        ? "rounded-tr-sm bg-white text-[#04120C]"
                         : "rounded-tl-sm border border-border bg-[#0D1210] text-ink",
                     )}
                   >
@@ -143,14 +143,14 @@ export function SupportChat({
 
       <aside className="hidden w-[220px] shrink-0 border-l border-border bg-[#0B100D] p-3 lg:block">
         <div className="mb-2 flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-wider text-faint">
-          <Sparkles className="size-3 text-emerald" /> Quick topics
+          <Sparkles className="size-3 text-ink" /> Quick topics
         </div>
         <div className="space-y-1.5">
           {QUICK.map((q) => (
             <button
               key={q}
               onClick={() => setText(q)}
-              className="w-full rounded-lg border border-border bg-card px-2.5 py-2 text-left text-[9.5px] leading-4 text-muted hover:border-emerald/30 hover:text-ink"
+              className="w-full rounded-lg border border-border bg-card px-2.5 py-2 text-left text-[9.5px] leading-4 text-muted hover:border-white/10 hover:text-ink"
             >
               {q}
             </button>
