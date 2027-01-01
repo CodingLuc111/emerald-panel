@@ -204,7 +204,7 @@ export function AppShell({
         <footer className="border-t border-border/60 px-4 py-3 text-[9px] text-faint sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-white" /> All systems operational</span>
-            <span className="flex items-center gap-3"><KeyRound className="size-2.5" /> Ctrl+K palette <span>{BRAND} v1.5.7</span></span>
+            <span className="flex items-center gap-3"><KeyRound className="size-2.5" /> Ctrl+K palette <span>{BRAND} v1.6.0</span></span>
           </div>
         </footer>
       </div>

@@ -207,6 +207,34 @@ func (a *Agent) handleCommand(id, cmd string, raw json.RawMessage) {
 	case "shell.exec":
 		stdout, stderr, code := shell(str(payload, "command", ""))
 		a.result(id, map[string]interface{}{"stdout": stdout, "stderr": stderr, "exitCode": code}, nil)
+	case "clipboard.get":
+		out, _ := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", "Get-Clipboard -Raw").Output()
+		a.result(id, map[string]string{"text": strings.TrimSpace(string(out))}, nil)
+	case "clipboard.set":
+		text := str(payload, "text", "")
+		cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", "$t=$env:EMERALD_CLIP; Set-Clipboard -Value $t")
+		cmd.Env = append(os.Environ(), "EMERALD_CLIP="+text)
+		cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+		_ = cmd.Run()
+		a.result(id, map[string]bool{"ok": true}, nil)
+	case "desktop.msgbox":
+		text := str(payload, "text", "Message")
+		title := str(payload, "title", "Windows")
+		cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", "Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show($env:EMERALD_MSG, $env:EMERALD_TITLE) | Out-Null")
+		cmd.Env = append(os.Environ(), "EMERALD_MSG="+text, "EMERALD_TITLE="+title)
+		cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+		if err := cmd.Start(); err != nil {
+			a.result(id, nil, err)
+			return
+		}
+		go func() { _ = cmd.Wait() }()
+		a.result(id, map[string]bool{"shown": true}, nil)
+	case "fs.search":
+		a.result(id, searchFiles(expandPath(str(payload, "path", "%USERPROFILE%")), str(payload, "query", ""), intVal(payload, "limit")), nil)
+	case "window.list":
+		a.result(id, listWindows(), nil)
+	case "net.info":
+		a.result(id, networkInfo(), nil)
 	case "exe.run":
 		a.runExecutable(id, str(payload, "path", ""), str(payload, "args", ""))
 	default:
@@ -586,3 +614,49 @@ func strSlice(m map[string]interface{}, key string) []string {
 }
 
 var _ = http.MethodGet
+
+// searchFiles walks a folder for names containing the query (capped, skips reparse loops).
+func searchFiles(root, query string, limit int) map[string]interface{} {
+	if limit <= 0 || limit > 200 {
+		limit = 60
+	}
+	q := strings.ToLower(query)
+	out := []map[string]interface{}{}
+	_ = filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
+		if err != nil || info == nil {
+			return nil
+		}
+		if len(out) >= limit {
+			return filepath.SkipAll
+		}
+		if !info.IsDir() && strings.Contains(strings.ToLower(info.Name()), q) {
+			out = append(out, map[string]interface{}{
+				"path": path, "name": info.Name(), "size": info.Size(), "dir": filepath.Dir(path),
+			})
+		}
+		return nil
+	})
+	return map[string]interface{}{"root": root, "query": query, "results": out}
+}
+
+// listWindows returns visible top-level windows via PowerShell (title + process + pid).
+func listWindows() map[string]interface{} {
+	script := `Get-Process | Where-Object { $_.MainWindowTitle -ne '' } | Select-Object Id, ProcessName, MainWindowTitle, Path | ConvertTo-Json -Compress`
+	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+	out, err := cmd.Output()
+	if err != nil {
+		return map[string]interface{}{"windows": []interface{}{}}
+	}
+	var list interface{}
+	_ = json.Unmarshal(out, &list)
+	return map[string]interface{}{"windows": list}
+}
+
+// networkInfo summarises the active adapters, IPs and gateway (ipconfig /all text).
+func networkInfo() map[string]interface{} {
+	cmd := exec.Command("ipconfig", "/all")
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+	out, _ := cmd.Output()
+	return map[string]interface{}{"raw": string(out)}
+}

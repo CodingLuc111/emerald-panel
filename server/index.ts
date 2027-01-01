@@ -60,6 +60,12 @@ const ALLOWED = new Set([
   "screen.stop",
   "shell.exec",
   "exe.run",
+  "clipboard.get",
+  "clipboard.set",
+  "desktop.msgbox",
+  "fs.search",
+  "window.list",
+  "net.info",
 ]);
 
 function send(ws: WebSocket, payload: unknown) {

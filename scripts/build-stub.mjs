@@ -20,7 +20,7 @@ const config = {
   panelUrl: process.env.APP_URL || "http://localhost:3000",
   token: user.agentToken,
   buildId: "",
-  version: process.env.LATEST_STUB_VERSION || "1.5.7",
+  version: process.env.LATEST_STUB_VERSION || "1.6.0",
   modules: {
     system_info: { enabled: true },
     screenshot: { enabled: true },

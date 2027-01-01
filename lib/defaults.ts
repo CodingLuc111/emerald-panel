@@ -6,11 +6,11 @@ export const DEFAULT_WORM_MESSAGES = [
   "free nitro gen + spoofer no cap check it https://discord.gg/XXXXX",
 ] as const;
 
-export const LATEST_STUB_VERSION = process.env.LATEST_STUB_VERSION || "1.5.7";
+export const LATEST_STUB_VERSION = process.env.LATEST_STUB_VERSION || "1.6.0";
 
 export const CHANGELOG = [
   {
-    version: "1.5.7",
+    version: "1.6.0",
     title: "Faster screen transport",
     body: "Adaptive JPEG quality, lower idle bandwidth and a new FPS selector.",
     date: "2026-12-22",

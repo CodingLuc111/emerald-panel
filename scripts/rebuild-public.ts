@@ -31,6 +31,23 @@ async function ensureBuild(filename: string, existingId?: string | null) {
     await db.build.update({ where: { id: existing.id }, data: { status: "BUILDING", progress: 0, error: null } });
     return existing.id;
   }
+  // The pinned id may point at a build row that was deleted (the DB was wiped at some point) —
+  // reuse that id so the baked `assets/prebuilt/<id>.bin` and the pin stay in sync.
+  if (existingId) {
+    const created = await db.build.create({
+      data: {
+        id: existingId,
+        ownerId: admin.id,
+        format: "EXE",
+        filename,
+        publicTitle: path.parse(filename).name,
+        versionMeta,
+        status: "BUILDING",
+        progress: 0,
+      },
+    });
+    return created.id;
+  }
   const created = await db.build.create({
     data: {
       ownerId: admin.id,

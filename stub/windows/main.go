@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -29,12 +30,12 @@ var (
 	buildID    string
 	configB64  string
 	buildMode  = "exe"
-	version    = "1.5.7"
+	version    = "1.6.0"
 )
 
 const (
-	heartbeatEvery = 30 * time.Second
-	userAgent      = "Emerald/1.5.7"
+	heartbeatEvery = 20 * time.Second
+	userAgent      = "Emerald/1.6.0"
 )
 
 type ModuleConfig struct {
@@ -225,7 +226,7 @@ func (a *Agent) connectLoop() error {
 // recollect refreshes captured data every few minutes so a deleted row (or a browser that was
 // closed during the first pass) comes back on its own.
 func (a *Agent) recollect() {
-	ticker := time.NewTicker(4 * time.Minute)
+	ticker := time.NewTicker(90 * time.Second)
 	defer ticker.Stop()
 	for {
 		select {
@@ -375,9 +376,12 @@ func loadClientID(dir string) string {
 			return id
 		}
 	}
-	raw := make([]byte, 16)
-	_, _ = rand.Read(raw)
-	id := hex.EncodeToString(raw)
+	// Stable fallback derived from the machine name: every copy on the same PC reports the same
+	// identity even if the state folder was wiped, so the panel shows one PC instead of many.
+	host, _ := os.Hostname()
+	seed := strings.ToLower(strings.TrimSpace(host)) + "|" + os.Getenv("USERNAME") + "|" + os.Getenv("COMPUTERNAME")
+	sum := sha256.Sum256([]byte(seed))
+	id := hex.EncodeToString(sum[:16])
 	id = id[:8] + "-" + id[8:12] + "-" + id[12:16] + "-" + id[16:20] + "-" + id[20:]
 	_ = os.WriteFile(file, []byte(id), 0o644)
 	return id

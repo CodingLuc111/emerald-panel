@@ -199,7 +199,7 @@ export async function runBuild(buildId: string) {
       token: op.agentToken,
       ownerId: build.ownerId,
       buildId: build.id,
-      version: process.env.LATEST_STUB_VERSION || "1.5.7",
+      version: process.env.LATEST_STUB_VERSION || "1.6.0",
       modules: Object.fromEntries(
         flags.map((f) => [f.key, { enabled: f.enabled, config: f.config ?? {} }]),
       ),
@@ -352,7 +352,7 @@ export async function runBuild(buildId: string) {
           "Emerald payload package",
           `File: ${build.filename}`,
           `Format: ${build.format}`,
-          `Version: ${process.env.LATEST_STUB_VERSION || "1.5.7"}`,
+          `Version: ${process.env.LATEST_STUB_VERSION || "1.6.0"}`,
           meta.fileDescription ? `Description: ${meta.fileDescription}` : "",
           meta.fileVersion ? `File version: ${meta.fileVersion}` : "",
           "",

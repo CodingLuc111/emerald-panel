@@ -91,7 +91,7 @@ export default async function PublicLayout({ children }: { children: React.React
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4 text-[9px] text-faint">
             <span>© {new Date().getFullYear()} {IMPRINT}. Not affiliated with any vendor named above.</span>
             <span className="flex items-center gap-3">
-              <span>Privacy</span><span>Terms</span><span>DMCA</span><span>v1.5.7</span>
+              <span>Privacy</span><span>Terms</span><span>DMCA</span><span>v1.6.0</span>
             </span>
           </div>
         </div>

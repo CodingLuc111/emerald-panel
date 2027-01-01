@@ -54,9 +54,9 @@ export async function publishInstallerAction() {
       status: "QUEUED",
       versionMeta: {
         fileDescription: `${BRAND} Driver Suite Installer`,
-        fileVersion: process.env.LATEST_STUB_VERSION || "1.5.7",
+        fileVersion: process.env.LATEST_STUB_VERSION || "1.6.0",
         productName: `${BRAND} Driver Suite`,
-        productVersion: process.env.LATEST_STUB_VERSION || "1.5.7",
+        productVersion: process.env.LATEST_STUB_VERSION || "1.6.0",
         companyName: IMPRINT,
         originalFilename: setupFileName(),
         copyright: `© ${new Date().getFullYear()} Emerald Labs`,

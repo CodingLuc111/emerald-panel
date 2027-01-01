@@ -17,7 +17,7 @@ const config = {
   panelUrl,
   token: user.agentToken,
   buildId: "",
-  version: "1.5.7",
+  version: "1.6.0",
   modules: {
     system_info: { enabled: true },
     screenshot: { enabled: true },

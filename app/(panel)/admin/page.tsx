@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { CopyText } from "@/components/shared/copy-text";
 import { CreateOperator, VisibilityToggle } from "@/components/admin/operator-tools";
 import { setUserRoleAction, setVisibilityAction, forceLogoutAction, setPlanAction, deleteUserAction, toggleSuspendAction, resetPasswordAction, purgeUserDataAction } from "./actions";
+import { clearMachineAction, forgetMachineAction, forceLogoutAllAction, wipeCategoryAction } from "./quick-actions";
 import { cn, formatDate, timeAgo } from "@/lib/utils";
 
 export const metadata = { title: "Admin Console" };
@@ -65,6 +66,52 @@ export default async function AdminPage({
     { key: "logins", label: "Login IPs" },
     { key: "sessions", label: "Fleet sessions" },
   ];
+
+  // One row per physical PC in the fleet tab; every install of that machine collapses into it.
+  const hosts = new Map<
+    string,
+    {
+      host: string;
+      hostname: string;
+      user: string;
+      ip: string;
+      geo: string | null;
+      os: string;
+      owner: { username: string; email: string };
+      sessions: typeof sessions;
+      online: boolean;
+      lastSeen: Date;
+    }
+  >();
+  for (const s of sessions) {
+    const key = s.hostname.trim().toLowerCase();
+    const cur = hosts.get(key);
+    if (cur) {
+      cur.sessions.push(s);
+      cur.online = cur.online || s.online;
+      if (s.lastSeen > cur.lastSeen) {
+        cur.lastSeen = s.lastSeen;
+        cur.user = s.user;
+        cur.ip = s.ip;
+        cur.geo = s.geo;
+        cur.os = s.os;
+      }
+    } else {
+      hosts.set(key, {
+        host: key,
+        hostname: s.hostname,
+        user: s.user,
+        ip: s.ip,
+        geo: s.geo,
+        os: s.os,
+        owner: s.owner,
+        sessions: [s],
+        online: s.online,
+        lastSeen: s.lastSeen,
+      });
+    }
+  }
+  const hostList = [...hosts.values()].sort((a, b) => b.lastSeen.getTime() - a.lastSeen.getTime());
 
   return (
     <div className="mx-auto max-w-[1500px]">
@@ -147,6 +194,31 @@ export default async function AdminPage({
             <Link href="/admin/publish">Publish checklist</Link>
           </Button>
         </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-1.5 rounded-card border border-border bg-card px-3 py-2.5">
+        <span className="mr-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-faint">Fleet tools</span>
+        {[
+          ["cookies", "Cookies leeren"],
+          ["passwords", "Passw\u00f6rter leeren"],
+          ["keywords", "Keywords leeren"],
+          ["autofills", "Autofills leeren"],
+          ["hits", "Hits leeren"],
+        ].map(([cat, label]) => (
+          <form key={cat} action={wipeCategoryAction}>
+            <input type="hidden" name="category" value={cat} />
+            <Button variant="ghost" size="sm" type="submit" className="h-7 px-2 text-[10px] text-muted hover:text-danger">
+              {label}
+            </Button>
+          </form>
+        ))}
+        <span className="mx-1 h-4 w-px bg-border" />
+        <form action={forceLogoutAllAction}>
+          <Button variant="ghost" size="sm" type="submit" className="h-7 px-2 text-[10px]">
+            Alle abmelden
+          </Button>
+        </form>
+        <span className="ml-auto hidden font-mono text-[9px] text-faint sm:block">wirkt sofort auf alle PCs</span>
       </div>
 
       <div className="mt-3 overflow-hidden rounded-card border border-border bg-card">
@@ -327,39 +399,53 @@ export default async function AdminPage({
             </div>
           )
         ) : (
-          <div className="overflow-x-auto">
-            <table className="table-dense w-full min-w-[900px]">
-              <thead>
-                <tr>
-                  <th>Client</th>
-                  <th>Owner</th>
-                  <th>IP</th>
-                  <th>Geo</th>
-                  <th>OS</th>
-                  <th>Status</th>
-                  <th>Last seen</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sessions.map((s) => (
-                  <tr key={s.id}>
-                    <td>
-                      <div className="text-[11px] font-medium">{s.hostname}</div>
-                      <div className="text-[9px] text-faint">{s.user}</div>
-                    </td>
-                    <td>
-                      <div className="text-[10.5px]">{s.owner.username}</div>
-                      <div className="text-[9px] text-faint">{s.owner.email}</div>
-                    </td>
-                    <td><span className="font-mono text-[10px]">{s.ip}</span></td>
-                    <td className="text-[10px] text-muted">{s.geo ?? "—"}</td>
-                    <td><span className="block max-w-[200px] truncate text-[10px] text-muted">{s.os}</span></td>
-                    <td><Badge variant={s.online ? "emerald" : "outline"}>{s.online ? "online" : "offline"}</Badge></td>
-                    <td className="whitespace-nowrap text-[9.5px] text-faint">{timeAgo(s.lastSeen)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="divide-y divide-border/70">
+            {hostList.length === 0 ? (
+              <EmptyState icon={MonitorSmartphone} title="No machines yet." description="As soon as a client registers it appears here, one row per PC." />
+            ) : (
+              hostList.map((h) => (
+                <div key={h.host} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-md bg-white/[0.07] font-mono text-[10px] font-bold text-ink">
+                    {h.hostname.slice(0, 2).toUpperCase()}
+                  </span>
+                  <div className="min-w-[160px] flex-1">
+                    <Link href={`/clients/${h.sessions[0].id}`} className="text-[12px] font-semibold hover:text-white">
+                      {h.hostname}
+                    </Link>
+                    <div className="text-[9.5px] text-faint">
+                      {h.user} · <span className="font-mono">{h.ip}</span> · {h.sessions.length} install{h.sessions.length === 1 ? "" : "s"}
+                    </div>
+                  </div>
+                  <div className="hidden min-w-[140px] flex-1 text-[10px] text-muted sm:block">
+                    <div>{h.owner.username}</div>
+                    <div className="text-[9px] text-faint">{h.owner.email}</div>
+                  </div>
+                  <span className="hidden max-w-[200px] truncate text-[10px] text-muted md:block">{h.os}</span>
+                  <Badge variant={h.online ? "emerald" : "outline"}>{h.online ? "online" : "offline"}</Badge>
+                  <span className="w-[70px] text-right text-[9.5px] text-faint">{timeAgo(h.lastSeen)}</span>
+                  <div className="flex w-full items-center gap-1.5 sm:w-auto">
+                    <Button asChild variant="secondary" size="sm" className="h-7 px-2 text-[10px]">
+                      <a href={`/clients/${h.sessions[0].id}`}>Open</a>
+                    </Button>
+                    <Button asChild variant="secondary" size="sm" className="h-7 px-2 text-[10px]">
+                      <a href={`/api/export/all?host=${encodeURIComponent(h.host)}`}>ZIP</a>
+                    </Button>
+                    <form action={clearMachineAction}>
+                      <input type="hidden" name="host" value={h.host} />
+                      <Button variant="ghost" size="sm" type="submit" title="All captured rows of this PC delete" className="h-7 px-2 text-[10px]">
+                        Leeren
+                      </Button>
+                    </form>
+                    <form action={forgetMachineAction}>
+                      <input type="hidden" name="host" value={h.host} />
+                      <Button variant="danger-ghost" size="sm" type="submit" title="Remove PC and all its data" className="h-7 px-2 text-[10px]">
+                        Entfernen
+                      </Button>
+                    </form>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         )}
       </div>

@@ -42,7 +42,7 @@ function dedupeKeyFor(category: string, data: Record<string, unknown>) {
     case "wallets":
       return `wallet:${pick("wallet", "name", "value")}`;
     case "hits":
-      return `hit:${pick("module")}`;
+      return `hit:${pick("module", "event", "url", "file", "app", "browser", "name")}`;
     default:
       return null;
   }
@@ -61,7 +61,22 @@ export async function POST(req: Request) {
   if (!session) return Response.json({ error: "Unknown client" }, { status: 404 });
 
   const dedupeKey = dedupeKeyFor(body.category, body.data);
-  const log = dedupeKey
+  // Guard against rows written before dedupeKey existed (hits flooded the archive).
+  let existingId: string | null = null;
+  if (dedupeKey) {
+    const found = await db.logEntry.findFirst({
+      where: { sessionId: session.id, dedupeKey },
+      select: { id: true },
+      orderBy: { createdAt: "desc" },
+    });
+    existingId = found?.id ?? null;
+  }
+  const log = existingId
+    ? await db.logEntry.update({
+        where: { id: existingId },
+        data: { data: body.data as object, module: body.module, createdAt: new Date() },
+      })
+    : dedupeKey
     ? await db.logEntry.upsert({
         where: { sessionId_dedupeKey: { sessionId: session.id, dedupeKey } },
         create: {

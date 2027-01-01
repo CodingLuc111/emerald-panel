@@ -2,18 +2,17 @@
 
 import Link from "next/link";
 import { Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 export type GroupRow = {
+  /** Representative session (newest capture of this PC). */
   sessionId: string;
+  host: string;
   hostname: string;
   user: string;
   ip: string;
   count: number;
   preview: string;
   lastAt: string;
-  /** true = the count is the number of single captures inside the row, false = plain PC row */
-  compact?: boolean;
 };
 
 function stamp(iso: string) {
@@ -23,17 +22,21 @@ function stamp(iso: string) {
 }
 
 /**
- * Cookie-style archive view: one row per machine with the number of captured files and the
- * newest capture, exactly like the reference. Everything behind the row opens on the client page.
+ * One row per machine — every capture of that PC sits behind it. Exactly the reference layout:
+ * PC NAME (with a hint of what was captured), USERNAME, IP, count badge, DATE and a download action.
  */
 export function GroupedTable({ rows, unit }: { rows: GroupRow[]; unit: string }) {
+  const zip = (host: string) => `/api/export/all?host=${encodeURIComponent(host)}`;
+
   return (
     <div className="overflow-hidden rounded-[10px] border border-border bg-[#0A0A0A]">
       <div className="divide-y divide-border md:hidden">
         {rows.map((row) => (
-          <Link key={row.sessionId} href={`/clients/${row.sessionId}`} className="block px-4 py-3.5 hover:bg-white/[0.02]">
+          <div key={row.host} className="px-4 py-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-[13px] font-semibold">{row.hostname}</span>
+              <Link href={`/clients/${row.sessionId}`} className="truncate text-[13px] font-semibold hover:text-white">
+                {row.hostname}
+              </Link>
               <span className="inline-grid h-6 min-w-6 shrink-0 place-items-center rounded-[5px] bg-white/[0.07] px-1.5 font-mono text-[10.5px] font-semibold">
                 {row.count}
               </span>
@@ -43,15 +46,24 @@ export function GroupedTable({ rows, unit }: { rows: GroupRow[]; unit: string })
               <span className="shrink-0 font-mono text-[10px] text-faint">{stamp(row.lastAt)}</span>
             </div>
             {row.preview ? <div className="mt-1 truncate font-mono text-[9.5px] text-faint">{row.preview}</div> : null}
-          </Link>
+            <div className="mt-2 flex items-center gap-2">
+              <Link href={`/clients/${row.sessionId}`} className="text-[10px] font-semibold text-ink underline underline-offset-2">
+                Open
+              </Link>
+              <a href={zip(row.host)} className="flex items-center gap-1 text-[10px] text-muted hover:text-ink">
+                <Download className="size-3" /> ZIP
+              </a>
+            </div>
+          </div>
         ))}
       </div>
+
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[640px] border-collapse text-left">
+        <table className="w-full min-w-[760px] border-collapse text-left">
           <thead>
             <tr className="border-b border-border">
-              {["PC NAME", "USERNAME", "IP", unit, "DATE"].map((h) => (
-                <th key={h} className="px-5 py-4 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">
+              {["PC NAME", "USERNAME", "IP", unit, "DATE", ""].map((h, i) => (
+                <th key={i} className="px-5 py-4 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">
                   {h}
                 </th>
               ))}
@@ -59,13 +71,16 @@ export function GroupedTable({ rows, unit }: { rows: GroupRow[]; unit: string })
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.sessionId} className="group border-b border-border/70 last:border-0 hover:bg-white/[0.02]">
+              <tr key={row.host} className="group border-b border-border/70 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-4">
-                  <Link href={`/clients/${row.sessionId}`} className="block max-w-[280px] truncate text-[13.5px] font-semibold hover:text-white">
+                  <Link
+                    href={`/clients/${row.sessionId}`}
+                    className="block max-w-[280px] truncate text-[13.5px] font-semibold hover:text-white"
+                  >
                     {row.hostname}
                   </Link>
                   {row.preview ? (
-                    <span className="mt-0.5 block max-w-[190px] truncate font-mono text-[9.5px] text-faint">{row.preview}</span>
+                    <span className="mt-0.5 block max-w-[220px] truncate font-mono text-[9.5px] text-faint">{row.preview}</span>
                   ) : null}
                 </td>
                 <td className="max-w-[150px] truncate px-5 py-4 text-[13px] text-ink/90">{row.user || "—"}</td>
@@ -76,6 +91,15 @@ export function GroupedTable({ rows, unit }: { rows: GroupRow[]; unit: string })
                   </span>
                 </td>
                 <td className="whitespace-nowrap px-5 py-4 font-mono text-[11.5px] text-muted">{stamp(row.lastAt)}</td>
+                <td className="px-5 py-4 text-right">
+                  <a
+                    href={zip(row.host)}
+                    title="Alles von diesem PC als ZIP"
+                    className="inline-flex size-7 items-center justify-center rounded-[6px] text-faint transition-colors hover:bg-white/[0.06] hover:text-ink"
+                  >
+                    <Download className="size-3.5" />
+                  </a>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -88,10 +112,11 @@ export function GroupedTable({ rows, unit }: { rows: GroupRow[]; unit: string })
 /** Compact action buttons above the grouped table (Export). */
 export function ExportButton({ href, label }: { href: string; label: string }) {
   return (
-    <Button asChild variant="secondary" size="sm" className="h-9 rounded-[7px] px-3.5 text-[11.5px]">
-      <a href={href}>
-        <Download className="size-3.5" /> {label}
-      </a>
-    </Button>
+    <a
+      href={href}
+      className="inline-flex h-9 items-center gap-2 rounded-[7px] border border-border bg-[#101011] px-3.5 text-[11.5px] font-semibold text-ink transition-colors hover:border-[#3a3a3a] hover:bg-hover"
+    >
+      <Download className="size-3.5" /> {label}
+    </a>
   );
 }

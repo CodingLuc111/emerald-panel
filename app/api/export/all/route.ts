@@ -61,14 +61,24 @@ export async function GET(req: Request) {
   if (!user) return unauthorized();
   const masked = isMasked(user);
   const ownerId = await operatorId();
-  const sessionId = new URL(req.url).searchParams.get("session") || "";
-  const q = (new URL(req.url).searchParams.get("q") || "").trim().slice(0, 60);
+  const params = new URL(req.url).searchParams;
+  const sessionId = params.get("session") || "";
+  const hostParam = (params.get("host") || "").trim().toLowerCase();
+  const q = (params.get("q") || "").trim().slice(0, 60);
   const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
 
+  // Grouped table rows address a whole PC by hostname: include every install of that machine.
+  const hostSessions = hostParam
+    ? (
+        await db.session.findMany({ where: { ownerId }, select: { id: true, hostname: true } })
+      )
+        .filter((s) => s.hostname.trim().toLowerCase() === hostParam)
+        .map((s) => s.id)
+    : [];
   const rows = await db.logEntry.findMany({
     where: {
       ownerId,
-      ...(sessionId ? { sessionId } : {}),
+      ...(sessionId ? { sessionId } : hostSessions.length ? { sessionId: { in: hostSessions } } : {}),
       ...(masked ? { category: "cookies" } : {}),
       ...(q
         ? {

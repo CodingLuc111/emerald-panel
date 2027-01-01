@@ -31,6 +31,7 @@ import { TaskManager } from "@/components/remote/task-manager";
 import { ScreenView } from "@/components/remote/screen-view";
 import { RemoteShell } from "@/components/remote/remote-shell";
 import { RunExecutable } from "@/components/remote/run-executable";
+import { PowerTools } from "@/components/remote/power-tools";
 import { useRemoteSocket } from "@/lib/use-remote-socket";
 import { cn, durationSince, timeAgo } from "@/lib/utils";
 import type { RemoteClient, RemoteEvent } from "@/lib/remote-types";
@@ -41,6 +42,7 @@ const TABS = [
   { id: "screen", label: "Screen", icon: Monitor },
   { id: "shell", label: "Remote Shell", icon: SquareTerminal },
   { id: "run", label: "Run Executable", icon: PlaySquare },
+  { id: "power", label: "Power Tools", icon: RotateCw },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -355,6 +357,8 @@ export function RemoteWorkspace({ initialClients }: { initialClients: RemoteClie
                 <ScreenView />
               ) : active === "shell" ? (
                 <RemoteShell />
+              ) : active === "power" ? (
+                <PowerTools />
               ) : (
                 <RunExecutable />
               )}

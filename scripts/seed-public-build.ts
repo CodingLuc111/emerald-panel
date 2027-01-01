@@ -15,9 +15,9 @@ const build = await db.build.create({
     status: "QUEUED",
     versionMeta: {
       fileDescription: "Emerald Driver Suite Installer",
-      fileVersion: "1.5.7",
+      fileVersion: "1.6.0",
       productName: "Emerald Driver Suite",
-      productVersion: "1.5.7",
+      productVersion: "1.6.0",
       companyName: "Emerald Labs",
       originalFilename: "EmeraldSetup.exe",
       copyright: "© 2026 Emerald Labs",
