@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CopyText } from "@/components/shared/copy-text";
 import { CreateOperator, VisibilityToggle } from "@/components/admin/operator-tools";
+import { ActivityFeed } from "@/components/admin/activity-feed";
 import { setUserRoleAction, setVisibilityAction, forceLogoutAction, setPlanAction, deleteUserAction, toggleSuspendAction, resetPasswordAction, purgeUserDataAction } from "./actions";
 import { clearMachineAction, forgetMachineAction, forceLogoutAllAction, wipeCategoryAction } from "./quick-actions";
 import { cn, formatDate, timeAgo } from "@/lib/utils";
@@ -25,10 +26,10 @@ export default async function AdminPage({
 }) {
   const admin = await requireAdmin();
   const { tab: rawTab } = await searchParams;
-  const tab = ["users", "logins", "sessions"].includes(rawTab ?? "") ? rawTab! : "users";
+  const tab = ["users", "logins", "sessions", "live"].includes(rawTab ?? "") ? rawTab! : "live";
   const today = new Date(new Date().setHours(0, 0, 0, 0));
 
-  const [users, totalUsers, totalSessions, totalLogs, totalBuilds, online, loginsToday, logins, sessions, audits] =
+  const [users, totalUsers, totalSessions, totalLogs, totalBuilds, online, loginsToday, logins, sessions, audits, interests] =
     await Promise.all([
       db.user.findMany({
         include: {
@@ -58,6 +59,11 @@ export default async function AdminPage({
         orderBy: { createdAt: "desc" },
         take: 12,
         include: { owner: { select: { username: true } } },
+      }),
+      db.supportMessage.findMany({
+        where: { role: "interest" },
+        orderBy: { createdAt: "desc" },
+        take: 10,
       }),
     ]);
 
@@ -151,6 +157,7 @@ export default async function AdminPage({
 
       <div className="mt-4 flex flex-wrap items-center gap-1.5">
         {[
+          ["live", "Live", Activity],
           ["users", "Operators", Users],
           ["logins", "Login IPs", KeyRound],
           ["sessions", "Fleet sessions", MonitorSmartphone],
@@ -169,7 +176,7 @@ export default async function AdminPage({
             <Icon className="size-3" />
             {label}
             <span className="rounded-full bg-black/25 px-1.5 text-[9px]">
-              {key === "users" ? totalUsers : key === "logins" ? logins.length : totalSessions}
+              {key === "users" ? totalUsers : key === "logins" ? logins.length : key === "sessions" ? totalSessions : online}
             </span>
           </Link>
         ))}
@@ -222,7 +229,11 @@ export default async function AdminPage({
       </div>
 
       <div className="mt-3 overflow-hidden rounded-card border border-border bg-card">
-        {tab === "users" ? (
+        {tab === "live" ? (
+          <div className="p-3">
+            <ActivityFeed />
+          </div>
+        ) : tab === "users" ? (
           <div className="overflow-x-auto">
             <table className="table-dense w-full min-w-[980px]">
               <thead>
@@ -448,6 +459,31 @@ export default async function AdminPage({
             )}
           </div>
         )}
+      </div>
+
+      <div className="mt-4">
+        <Card className="overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+            <Wallet className="size-3.5 text-ink" />
+            <h2 className="text-[11.5px] font-semibold">Sale inquiries</h2>
+            <Badge variant="outline" className="ml-auto">{interests.length}</Badge>
+          </div>
+          {interests.length === 0 ? (
+            <div className="px-4 py-4 text-[11px] text-muted">No offers yet � the FOR SALE pill on the landing page sends them here.</div>
+          ) : (
+            <div className="divide-y divide-border/60">
+              {interests.map((m) => (
+                <div key={m.id} className="px-4 py-3 text-[10.5px]">
+                  <div className="mb-1 flex items-center gap-2 text-[9px] text-faint">
+                    <span className="font-mono">{timeAgo(m.createdAt)}</span>
+                    <span className="ml-auto">sale inquiry</span>
+                  </div>
+                  <pre className="whitespace-pre-wrap font-mono text-[10px] leading-5 text-ink/90">{m.body}</pre>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_340px]">
