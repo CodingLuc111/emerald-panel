@@ -94,7 +94,7 @@ export function SessionsTable({ rows }: { rows: SessionRow[] }) {
                 <td className="whitespace-nowrap px-4 py-3 text-[10.5px] text-faint">{timeAgo(row.lastSeen)}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-1">
-                    <Button asChild variant="ghost" size="icon-sm" title="Archiv dieses Clients">
+                    <Button asChild variant="ghost" size="icon-sm" title="Alles von diesem PC (ZIP)">
                       <a href={`/api/export/all?session=${row.id}`}>
                         <Download />
                       </a>

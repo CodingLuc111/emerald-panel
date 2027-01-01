@@ -174,6 +174,8 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
     })
     .sort((a, b) => b.lastAt.localeCompare(a.lastAt));
   const totalCaptures = groupedRows.reduce((sum, r) => sum + r.count, 0);
+  // Compact recent account chips for the toolbar (Bombay lists the owners right in the filter bar).
+  const ownerChips = [...new Map(rawRows.map((r) => [r.sessionId, { id: r.sessionId, name: r.session.user || r.session.hostname }])).values()].slice(0, 12);
   const totalPages = Math.max(1, Math.ceil((tab === "hits" ? total : groupedRows.length || total) / pageSize));
   const page = Math.min(requestedPage, totalPages);
 
@@ -373,7 +375,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3 text-[11.5px] text-muted">
               <span>{totalCaptures.toLocaleString("en-US")} {TAB_UNIT[tab] ?? "files"} across {groupedRows.length.toLocaleString("en-US")} logs</span>
               <span className="flex items-center gap-2">
-                <span className="font-mono text-[10px] text-faint">page {page}/{totalPages}</span>
+                <span className="hidden font-mono text-[10px] text-faint md:inline">page {page}/{totalPages}</span>
                 <ExportButton
                   href={tab === "cookies" ? "/api/cookies/export" : `/api/logs/export?tab=${tab}&format=csv${q ? `&q=${encodeURIComponent(q)}` : ""}${time !== "all" ? `&time=${time}` : ""}`}
                   label={tab === "cookies" ? "Export All" : "Export CSV"}
