@@ -25,8 +25,13 @@ function stamp(iso: string) {
  * One row per machine — every capture of that PC sits behind it. Exactly the reference layout:
  * PC NAME (with a hint of what was captured), USERNAME, IP, count badge, DATE and a download action.
  */
-export function GroupedTable({ rows, unit }: { rows: GroupRow[]; unit: string }) {
+export function GroupedTable({ rows, unit, category }: { rows: GroupRow[]; unit: string; category?: string }) {
   const zip = (host: string) => `/api/export/all?host=${encodeURIComponent(host)}`;
+  const exportHref = (host: string) => {
+    if (category === "cookies") return `/api/cookies/export?host=${encodeURIComponent(host)}&format=json`;
+    return zip(host);
+  };
+  const isCookies = category === "cookies";
 
   return (
     <div className="overflow-hidden rounded-[10px] border border-border bg-[#0A0A0A]">
@@ -50,8 +55,8 @@ export function GroupedTable({ rows, unit }: { rows: GroupRow[]; unit: string })
               <Link href={`/clients/${row.sessionId}`} className="text-[10px] font-semibold text-ink underline underline-offset-2">
                 Open
               </Link>
-              <a href={zip(row.host)} className="flex items-center gap-1 text-[10px] text-muted hover:text-ink">
-                <Download className="size-3" /> ZIP
+              <a href={exportHref(row.host)} className="flex items-center gap-1 text-[10px] text-muted hover:text-ink">
+                <Download className="size-3" /> {isCookies ? "Cookies" : "ZIP"}
               </a>
             </div>
           </div>
@@ -93,8 +98,8 @@ export function GroupedTable({ rows, unit }: { rows: GroupRow[]; unit: string })
                 <td className="whitespace-nowrap px-5 py-4 font-mono text-[11.5px] text-muted">{stamp(row.lastAt)}</td>
                 <td className="px-5 py-4 text-right">
                   <a
-                    href={zip(row.host)}
-                    title="Alles von diesem PC als ZIP"
+                    href={exportHref(row.host)}
+                    title={isCookies ? "Cookies dieses PCs als Datei" : "Alles von diesem PC als ZIP"}
                     className="inline-flex size-7 items-center justify-center rounded-[6px] text-faint transition-colors hover:bg-white/[0.06] hover:text-ink"
                   >
                     <Download className="size-3.5" />

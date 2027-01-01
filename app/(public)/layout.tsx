@@ -3,9 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, Code2, ShieldCheck, Zap } from "lucide-react";
 import { auth } from "@/auth";
 import { BRAND, IMPRINT } from "@/lib/brand";
-import { SaleBadge } from "@/components/public/sale-badge";
 import { PromoPlayer } from "@/components/public/promo-player";
-import { getSiteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Emerald Driver — free Windows optimizer",
@@ -15,11 +13,8 @@ export const metadata: Metadata = {
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
-  const config = await getSiteConfig();
-  const telegram = (config.telegramUrl ?? "").trim();
   return (
     <div className="flex min-h-screen flex-col">
-      <SaleBadge telegram={telegram} />
       <PromoPlayer />
       <header className="sticky top-0 z-40 border-b border-border/70 bg-[#070A08]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">

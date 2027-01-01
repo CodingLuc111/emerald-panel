@@ -201,12 +201,7 @@ export function AppShell({
           </div>
         </header>
         <main className="min-w-0 flex-1 overflow-x-hidden px-4 pb-24 pt-5 sm:px-6 md:pb-5 lg:px-7">{children}</main>
-        <footer className="border-t border-border/60 px-4 py-3 text-[9px] text-faint sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-white" /> All systems operational</span>
-            <span className="flex items-center gap-3"><KeyRound className="size-2.5" /> Ctrl+K palette <span>{BRAND} v1.6.0</span></span>
-          </div>
-        </footer>
+
       </div>
 
         <nav className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-border bg-black/90 backdrop-blur md:hidden">

@@ -235,7 +235,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
                 <span>{hitsTotal.toLocaleString("en-US")} hits across {hitList.length.toLocaleString("en-US")} PCs</span>
                 <ExportButton href={`/api/export/all${q ? `?q=${encodeURIComponent(q)}` : ""}`} label="Download all" />
               </div>
-              <GroupedTable unit="HITS" rows={pageRows} />
+              <GroupedTable unit="HITS" rows={pageRows} category="hits" />
             </>
           )}
 
@@ -520,9 +520,9 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
   }
 
   const exportHref = masked
-    ? "/api/cookies/export"
+    ? "/api/export/all"
     : tab === "cookies"
-      ? `/api/cookies/export${q ? `?q=${encodeURIComponent(q)}` : ""}`
+      ? `/api/export/all${q ? `?q=${encodeURIComponent(q)}` : ""}`
       : `/api/logs/export?tab=${tab}&format=csv${q ? `&q=${encodeURIComponent(q)}` : ""}${time !== "all" ? `&time=${time}` : ""}`;
 
   return (
@@ -574,10 +574,10 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
               </span>
               <span className="flex items-center gap-2">
                 <span className="hidden font-mono text-[10px] text-faint md:inline">page {page}/{totalPages}</span>
-                <ExportButton href={exportHref} label={masked ? "Export" : tab === "cookies" ? "Export All" : "Export CSV"} />
+                <ExportButton href={exportHref} label={masked ? "Export ZIP" : tab === "cookies" ? "Export ZIP" : "Export CSV"} />
               </span>
             </div>
-            {masked ? <LogsTable rows={filteredRows} canManage={false} filter={{ category: tab, q, time }} /> : <GroupedTable unit={TAB_UNIT[tab] ?? "FILES"} rows={pageRows} />}
+            {masked ? <LogsTable rows={filteredRows} canManage={false} filter={{ category: tab, q, time }} /> : <GroupedTable unit={TAB_UNIT[tab] ?? "FILES"} rows={pageRows} category={tab} />}
           </>
         )}
 
@@ -620,8 +620,8 @@ function LogsChrome({ tab, q, time, masked, href, tabCount, subtitle, children, 
               <Download />
             </a>
           </Button>
-          <Button asChild variant="ghost" size="icon-sm" title="Cookie-Jar">
-            <a href="/api/cookies/export">
+          <Button asChild variant="ghost" size="icon-sm" title="Cookies als ZIP (Sample-Layout)">
+            <a href="/api/export/all">
               <Cookie />
             </a>
           </Button>

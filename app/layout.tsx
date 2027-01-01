@@ -3,6 +3,7 @@ import { DM_Sans, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BRAND } from "@/lib/brand";
+import { SaleBadgeGlobal } from "@/components/public/sale-badge-global";
 import "./globals.css";
 
 const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className={`${sans.variable} ${mono.variable} min-h-screen font-sans`}>
         <TooltipProvider delayDuration={250}>
           {children}
+          <SaleBadgeGlobal />
           <Toaster
             theme="dark"
             position="bottom-right"
