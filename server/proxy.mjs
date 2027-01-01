@@ -17,8 +17,8 @@ nextProxy.on("error", (err, _req, res) => {
 wsProxy.on("error", (err) => console.error("[proxy] ws error", err.message));
 
 const server = http.createServer((req, res) => {
-  // Instant health answer: Render's 5 s probe must not touch the Next container at all.
-  if (req.url === "/healthz" || req.url === "/healthz/") {
+  // Instant health answers: Render's 5 s probe must never touch the Next container.
+  if (req.url === "/healthz" || req.url === "/healthz/" || req.url === "/api/health") {
     res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
     res.end(JSON.stringify({ ok: true, uptime: Math.round(process.uptime()) }));
     return;

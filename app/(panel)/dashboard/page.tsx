@@ -92,7 +92,7 @@ export default async function DashboardPage() {
   const kpis = [
     { label: "CLIENTS", value: totalSessions.toLocaleString("en-US"), foot: "all captured machines", tone: "bg-cyan-400/70" },
     { label: "TODAY", value: today.toLocaleString("en-US"), foot: `yesterday ${yesterday}`, tone: "bg-emerald/70" },
-    { label: "LAST SEEN", value: lastSession ? timeAgo(lastSession.lastSeen) : "â€”", foot: "latest contact", tone: "bg-violet-400/70" },
+    { label: "LAST SEEN", value: lastSession ? timeAgo(lastSession.lastSeen) : "—", foot: "latest contact", tone: "bg-violet-400/70" },
     masked
       ? { label: "COOKIES", value: cookieCount.toLocaleString("en-US"), foot: "5 visible per client", tone: "bg-amber-400/70" }
       : { label: "WALLETS", value: walletCount.toLocaleString("en-US"), foot: "operator archive", tone: "bg-amber-400/70" },
@@ -104,14 +104,14 @@ export default async function DashboardPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="mb-1 flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.16em] text-faint">
-              <span className="size-1.5 rounded-full bg-emerald live-dot" /> {online} live Â· {totalSessions} Clients
+              <span className="size-1.5 rounded-full bg-emerald live-dot" /> {online} live · {totalSessions} Clients
             </div>
             <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.03em] sm:text-[32px]">
               Welcome back, {user.username}
             </h1>
             {masked ? (
               <p className="mt-1.5 max-w-md text-[11.5px] text-muted">
-                Free panel Â· 5 Cookies pro Client Â· alles andere beim Operator
+                Free panel · 5 Cookies pro Client · alles andere beim Operator
               </p>
             ) : null}
           </div>
@@ -154,7 +154,7 @@ export default async function DashboardPage() {
               </div>
               {newestCookies.length === 0 ? (
                 <p className="px-5 py-6 text-[11.5px] text-muted">
-                  No cookie captured yet â€” download the installer and run it once.
+                  No cookie captured yet — download the installer and run it once.
                 </p>
               ) : (
                 <table className="table-dense w-full">
@@ -240,7 +240,7 @@ export default async function DashboardPage() {
               <div className="min-w-0">
                 <div className="truncate text-[12.5px] font-semibold">{user.username}</div>
                 <div className="truncate text-[10.5px] text-muted">
-                  {user.role === "ADMIN" ? "Operator Â· full access" : "Free Â· cookies only"}
+                  {user.role === "ADMIN" ? "Operator · full access" : "Free · cookies only"}
                 </div>
               </div>
               <Badge variant="outline" className="ml-auto">{user.plan}</Badge>
@@ -269,11 +269,11 @@ export default async function DashboardPage() {
                 <ShieldCheck className="size-3.5 text-emerald" /> Operator-only
               </div>
               <ul className="mt-3 space-y-1.5 text-[10.5px] leading-4 text-muted">
-                <li>Â· Passwords & autofills</li>
-                <li>Â· Discord tokens</li>
-                <li>Â· Crypto wallets & seeds</li>
-                <li>Â· Bank cards</li>
-                <li>Â· Full cookie archive</li>
+                <li>· Passwords & autofills</li>
+                <li>· Discord tokens</li>
+                <li>· Crypto wallets & seeds</li>
+                <li>· Bank cards</li>
+                <li>· Full cookie archive</li>
               </ul>
               <div className="mt-3 flex items-center gap-1.5 text-[9.5px] text-faint">
                 <Sparkles className="size-2.5 text-emerald" /> Free accounts keep the panel + 5 cookies

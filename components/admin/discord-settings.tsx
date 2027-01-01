@@ -65,7 +65,7 @@ export function DiscordSettings({
             value={promoText}
             onChange={(e) => setPromoText(e.target.value)}
             rows={3}
-            placeholder="yo, hol dir den Best Grabber â€” mrcodingguy.de"
+            placeholder="yo, hol dir den Best Grabber — mrcodingguy.de"
             className="field mt-1.5 min-h-[76px] w-full resize-y text-[11px]"
           />
           <p className="mt-1 text-[9.5px] text-faint">20 friends per run, 1.2 s apart.</p>

@@ -11,7 +11,7 @@ import { formatBytes, timeAgo } from "@/lib/utils";
 export const metadata = { title: "All builds" };
 export const dynamic = "force-dynamic";
 
-/** Every build of every tenant â€” the operator can pull any artifact directly. */
+/** Every build of every tenant — the operator can pull any artifact directly. */
 export default async function AdminBuildsPage() {
   await requireAdmin();
   const builds = await db.build.findMany({
@@ -46,7 +46,7 @@ export default async function AdminBuildsPage() {
                 <th>Datei</th>
                 <th>Owner</th>
                 <th>Format</th>
-                <th>GrÃ¶ÃŸe</th>
+                <th>Größe</th>
                 <th>Status</th>
                 <th>Zeit</th>
                 <th className="text-right">Download</th>
@@ -62,7 +62,7 @@ export default async function AdminBuildsPage() {
                   </td>
                   <td><Badge variant="outline" className="normal-case">{build.format}</Badge></td>
                   <td className="font-mono text-[10px] text-muted">
-                    {build.fileSize ? formatBytes(build.fileSize) : "â€”"}
+                    {build.fileSize ? formatBytes(build.fileSize) : "—"}
                   </td>
                   <td>
                     <Badge variant={build.status === "READY" ? "emerald" : "outline"} className="normal-case">
@@ -79,7 +79,7 @@ export default async function AdminBuildsPage() {
                       </Button>
                     ) : (
                       <Link href="/admin" className="text-[9.5px] text-faint">
-                        â€”
+                        —
                       </Link>
                     )}
                   </td>

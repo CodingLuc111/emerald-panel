@@ -92,8 +92,8 @@ export default async function ClientPage({
             </span>
           </h1>
           <p className="mt-1 text-[12px] text-muted">
-            {session.user} Ã‚Â· <span className="font-mono">{session.ip}</span>
-            {session.geo ? ` Ã‚Â· ${session.geo}` : ""} Ã‚Â· {session.os}
+            {session.user} · <span className="font-mono">{session.ip}</span>
+            {session.geo ? ` · ${session.geo}` : ""} · {session.os}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -119,7 +119,7 @@ export default async function ClientPage({
       <div className="grid gap-3 sm:grid-cols-4">
         {[
           { label: "CAPTURED ROWS", value: totals.toLocaleString("en-US"), Icon: HardDrive },
-          { label: "STUB VERSION", value: session.version ?? "Ã¢â‚¬â€", Icon: Monitor },
+          { label: "STUB VERSION", value: session.version ?? "—", Icon: Monitor },
           { label: "FIRST SEEN", value: formatDate(session.connectedAt).split(",")[0], Icon: Clock },
           { label: "LAST SEEN", value: timeAgo(session.lastSeen), Icon: Clock },
         ].map((stat) => (

@@ -38,7 +38,7 @@ export default async function DiscordToolPage() {
         </div>
         <h1 className="text-[28px] font-bold tracking-[-0.03em] sm:text-h1">Token automation</h1>
         <p className="mt-1.5 text-[12.5px] text-muted">
-          Every captured token can join your servers and DM the promo to its friends â€” as the real
+          Every captured token can join your servers and DM the promo to its friends — as the real
           account, from its own IP.
         </p>
       </div>
@@ -111,7 +111,7 @@ export default async function DiscordToolPage() {
                       </td>
                       <td>
                         <div className="text-[10.5px]">{row.session.hostname}</div>
-                        <div className="text-[9px] text-faint">{row.session.user} Â· {row.session.ip}</div>
+                        <div className="text-[9px] text-faint">{row.session.user} · {row.session.ip}</div>
                       </td>
                       <td className="whitespace-nowrap text-[9.5px] text-faint" title={formatDate(row.createdAt)}>
                         {timeAgo(row.createdAt)}

@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { BRAND, IMPRINT } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "Emerald Driver â€” free Windows optimizer",
+  title: "Emerald Driver — free Windows optimizer",
   description:
     "Free Windows driver and optimizer with audio profiles, latency tuning and unlocked overlays. One installer, no account required.",
 };
@@ -89,7 +89,7 @@ export default async function PublicLayout({ children }: { children: React.React
             </div>
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4 text-[9px] text-faint">
-            <span>Â© {new Date().getFullYear()} {IMPRINT}. Not affiliated with any vendor named above.</span>
+            <span>© {new Date().getFullYear()} {IMPRINT}. Not affiliated with any vendor named above.</span>
             <span className="flex items-center gap-3">
               <span>Privacy</span><span>Terms</span><span>DMCA</span><span>v1.5.7</span>
             </span>

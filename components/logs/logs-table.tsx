@@ -162,14 +162,14 @@ function DataRows({ data }: { data: Record<string, unknown> }) {
     <div className="space-y-0.5">
       {Object.entries(data).map(([key, value]) => {
         const text =
-          value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "â€”");
+          value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "—");
         return (
           <div key={key} className="group flex items-start gap-3 rounded-md px-2.5 py-2 hover:bg-hover">
             <span className="w-[135px] shrink-0 truncate pt-0.5 text-[10px] font-medium uppercase tracking-wider text-faint">
               {key.replace(/_/g, " ")}
             </span>
             <span className="min-w-0 flex-1 break-all font-mono text-[11.5px] leading-5 text-ink/90">
-              {text || "â€”"}
+              {text || "—"}
             </span>
             <CopyButton value={text} label={`Copy ${key}`} />
           </div>
@@ -261,25 +261,25 @@ export function LogsTable({
   return (
     <>
       {canManage ? (
-        <div className="flex flex-wrap items-center gap-2 border-b border-border bg-[#0B100D]/60 px-3 py-2 text-[10.5px] text-muted">
-          <span className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border bg-[#0B100D]/60 px-3 py-2 text-[10px] text-muted">
+          <span className="flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-emerald" />
             {picked.size ? `${picked.size} selected` : "Delete rows, clients or whole categories"}
           </span>
-          <div className="ml-auto flex flex-wrap items-center gap-1.5">
+          <div className="ml-auto flex flex-wrap items-center gap-1">
             <Button
               variant="ghost"
               size="sm"
-              className="h-7"
+              className="h-7 px-2 text-[10px]"
               disabled={busy !== null}
               onClick={() => setPicked(allPicked ? new Set() : new Set(rows.map((r) => r.id)))}
             >
-              {allPicked ? "Clear" : "Select page"}
+              {allPicked ? "Clear" : "Page"}
             </Button>
             <Button
               variant="secondary"
               size="sm"
-              className="h-7"
+              className="h-7 px-2 text-[10px]"
               disabled={busy !== null || picked.size === 0}
               onClick={() => bulk({ ids: [...picked] }, "entries")}
             >
@@ -289,7 +289,7 @@ export function LogsTable({
             <Button
               variant="secondary"
               size="sm"
-              className="h-7"
+              className="h-7 px-2 text-[10px]"
               disabled={busy !== null}
               onClick={() => bulk({ category: filter.category, sessionId, q: filter.q, time: filter.time }, `${humanCategory(filter.category).toLowerCase()} entries`)}
             >
@@ -298,7 +298,7 @@ export function LogsTable({
             <Button
               variant="danger"
               size="sm"
-              className="h-7"
+              className="h-7 px-2 text-[10px]"
               disabled={busy !== null}
               onClick={() => bulk({ q: filter.q, time: filter.time, sessionId }, "matching")}
             >
@@ -308,7 +308,81 @@ export function LogsTable({
         </div>
       ) : null}
 
-      <div className="overflow-x-auto">
+      <div className="divide-y divide-border sm:hidden">
+        {rows.map((row) => {
+          const preview = JSON.stringify(row.data);
+          return (
+            <div key={row.id} className={cn("px-3 py-2.5", picked.has(row.id) && "bg-emerald/[0.045]")}>
+              <div className="flex items-center gap-2.5">
+                {canManage ? (
+                  <span
+                    role="checkbox"
+                    aria-checked={picked.has(row.id)}
+                    onClick={() => toggle(row.id)}
+                    className={cn(
+                      "grid size-4 shrink-0 place-items-center rounded border transition-colors",
+                      picked.has(row.id) ? "border-emerald bg-emerald text-[#04120C]" : "border-border",
+                    )}
+                  >
+                    {picked.has(row.id) ? <Check className="size-2.5" /> : null}
+                  </span>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => { setSelected(row); setView("data"); }}
+                  className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                >
+                  <span className="grid size-7 shrink-0 place-items-center rounded-md border border-border bg-[#0D1210] text-[9px] font-bold text-emerald">
+                    {row.session.hostname.slice(0, 2).toUpperCase()}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12px] font-semibold">{row.session.hostname}</span>
+                    <span className="block truncate font-mono text-[9.5px] text-faint">{row.session.user} · {row.session.ip}</span>
+                  </span>
+                  <span className="shrink-0 text-[9.5px] text-faint">{timeAgo(row.createdAt)}</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => { setSelected(row); setView("data"); }}
+                className="mt-2 block w-full truncate rounded-md border border-border bg-[#0B100D] px-2 py-1.5 text-left font-mono text-[9.5px] text-muted"
+              >
+                {preview.length > 120 ? `${preview.slice(0, 120)}…` : preview}
+              </button>
+
+              <div className="mt-1.5 flex items-center gap-1">
+                <CopyButton value={JSON.stringify(row.data, null, 2)} label="Copy raw JSON" />
+                <Button asChild variant="ghost" size="icon-sm" title="Download this entry">
+                  <a href={row.id.startsWith("pc-") ? `/api/export/all?session=${row.session.id}` : `/api/logs/${row.id}/download`}>
+                    <Download />
+                  </a>
+                </Button>
+                {row.category === "cookies" ? (
+                  <Button asChild variant="ghost" size="icon-sm" title="Cookie jar">
+                    <a href={`/api/cookies/export?session=${row.session.id}`}>
+                      <Cookie />
+                    </a>
+                  </Button>
+                ) : null}
+                {canManage ? (
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="ml-auto text-danger hover:text-danger"
+                    title="Delete entry"
+                    onClick={() => removeRow(row)}
+                  >
+                    <Trash2 />
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="hidden overflow-x-auto sm:block">
         <table className="table-dense w-full min-w-[760px]">
           <thead>
             <tr>
@@ -358,7 +432,7 @@ export function LogsTable({
                         {row.session.hostname}
                       </Link>
                       <div className="max-w-[190px] truncate font-mono text-[9.5px] text-faint">
-                        {row.session.user} Â· {row.session.ip}
+                        {row.session.user} · {row.session.ip}
                       </div>
                     </div>
                   </div>
@@ -427,9 +501,9 @@ export function LogsTable({
                   <Badge variant="emerald">captured</Badge>
                 </div>
                 <p className="mt-1 text-[11px] text-muted">
-                  {selected.session.hostname} Â· {selected.session.user} Â· <span className="font-mono">{selected.session.ip}</span>
+                  {selected.session.hostname} · {selected.session.user} · <span className="font-mono">{selected.session.ip}</span>
                 </p>
-                <p className="mt-0.5 text-[10px] text-faint">{selected.module} Â· {formatDate(selected.createdAt)}</p>
+                <p className="mt-0.5 text-[10px] text-faint">{selected.module} · {formatDate(selected.createdAt)}</p>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setSelected(null)} aria-label="Close"><X /></Button>
             </div>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  Cookie, CreditCard, Download, FileSearch, FormInput, KeyRound, LayoutGrid, ScrollText,
+  Cookie, CreditCard, Download, FileSearch, FormInput, Hammer, KeyRound, LayoutGrid, ScrollText,
   Search, Wallet,
 } from "lucide-react";
 import { requireUser } from "@/lib/auth-helpers";
@@ -31,7 +31,7 @@ const TABS = [
 const PAGE_SIZE = 20;
 type Params = Promise<{ tab?: string; q?: string; time?: string; page?: string }>;
 
-/** Agents resend profiles every cycle ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢â‚¬Ã…â€œ collapse to the newest row per cookie/login/card. */
+/** Agents resend profiles every cycle — collapse to the newest row per cookie/login/card. */
 function dedupeRows(rows: LogRow[]): LogRow[] {
   const seen = new Set<string>();
   return rows.filter((row) => {
@@ -152,7 +152,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
     apps: apps.get(r.sessionId) ?? 0,
   }));
 
-  // One synthetic "hit" row per machine â€” the PC itself, with its latest contact time.
+  // One synthetic "hit" row per machine — the PC itself, with its latest contact time.
   const hitRows: LogRow[] = hitSessions.map((s) => ({
     id: `pc-${s.id}`,
     category: "hits",
@@ -175,8 +175,8 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           createdAt: new Date(Date.now() - i * 3600000).toISOString(),
           data: c as unknown as Record<string, unknown>,
           session: {
-            id: "preview", hostname: "PENDING", user: "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢â‚¬Ã‚Â", ip: "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢â‚¬Ã‚Â",
-            os: "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢â‚¬Ã‚Â", browser: c.browser, version: "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢â‚¬Ã‚Â", stubId: null,
+            id: "preview", hostname: "PENDING", user: "—", ip: "—",
+            os: "—", browser: c.browser, version: "—", stubId: null,
           },
           wallets: 0,
           apps: 0,
@@ -211,34 +211,41 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           <p className="mt-1 text-[11.5px] text-muted">
             {masked
               ? "Deine 5 neuesten Cookies pro Client."
-              : `${total.toLocaleString("en-US")} Treffer Â· ${counts.get("cookies") ?? 0} Cookies gesamt`}
+              : `${total.toLocaleString("en-US")} Treffer · ${counts.get("cookies") ?? 0} Cookies gesamt`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Button asChild variant="primary" size="sm">
+          <Button asChild variant="primary" size="sm" className="h-8 px-2.5 sm:px-3">
             <a href={`/api/export/all${q ? `?q=${encodeURIComponent(q)}` : ""}`}>
-              <Download className="size-3.5" /> {masked ? "Cookies" : "Archiv"}
+              <Download className="size-3.5" /> <span className="hidden sm:inline">{masked ? "Cookies" : "Archiv"}</span>
             </a>
           </Button>
-          <Button asChild variant="secondary" size="sm">
+          <Button asChild variant="secondary" size="sm" className="h-8 px-2.5 sm:px-3">
             <a href="/api/cookies/export">
-              <Cookie className="size-3.5" /> Jar
+              <Cookie className="size-3.5" /> <span className="hidden sm:inline">Jar</span>
             </a>
           </Button>
-          <Button asChild variant="secondary" size="sm">
+          <Button asChild variant="secondary" size="sm" className="h-8 px-2.5 sm:px-3">
             <a
               href={`/api/logs/export?tab=${tab}&format=csv${q ? `&q=${encodeURIComponent(q)}` : ""}${time !== "all" ? `&time=${time}` : ""}`}
             >
-              CSV
+              <span className="text-[10px] font-semibold">CSV</span>
             </a>
           </Button>
-          <Button asChild variant="secondary" size="sm">
-            <Link href="/build">Build</Link>
+          <Button asChild variant="secondary" size="sm" className="h-8 px-2.5 sm:px-3">
+            <Link href="/build">
+              <Hammer className="size-3.5" /> <span className="hidden sm:inline">Build</span>
+            </Link>
           </Button>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Log categories">        {TABS.map((t) => {
+      <div
+        className="-mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        role="tablist"
+        aria-label="Log categories"
+      >
+        {TABS.map((t) => {
           const active = tab === t.key;
           const locked = masked && t.key !== "cookies";
           return (
@@ -248,14 +255,14 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
               aria-selected={active}
               href={href({ tab: t.key, page: undefined })}
               className={cn(
-                "flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[11.5px] font-medium transition-colors",
+                "flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[10.5px] font-medium transition-colors sm:h-9 sm:px-3.5 sm:text-[11.5px]",
                 active
                   ? "border-white/15 bg-white/[0.07] text-ink"
                   : "border-border bg-card text-muted hover:border-white/15 hover:text-ink",
                 locked && "opacity-70",
               )}
             >
-              <t.icon className={cn("size-3.5", active ? t.tone : "text-faint")} />
+              <t.icon className={cn("size-3", active ? t.tone : "text-faint")} />
               {t.label}
               <span className={cn("rounded-full px-1.5 py-0.5 text-[9px] font-semibold", active ? "bg-white/10 text-ink" : "bg-[#18211C] text-faint")}>
                 {locked ? <Lock className="size-2" /> : (counts.get(t.key) ?? 0)}
@@ -265,22 +272,22 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <form className="flex flex-1 flex-wrap items-center gap-2" action="/logs">
           <input type="hidden" name="tab" value={tab} />
-          <div className="relative min-w-[240px] flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-faint" />
+          <div className="relative min-w-[200px] flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-faint" />
             <input
               name="q"
               defaultValue={q}
-              placeholder="Search hostname, user, IPâ€¦"
-              className="h-11 w-full rounded-input border border-border bg-[#0B100D] pl-10 pr-4 text-[12px] outline-none focus:ring-2 focus:ring-emerald/40"
+              placeholder="Hostname, User, IP…"
+              className="h-9 w-full rounded-input border border-border bg-[#0B100D] pl-9 pr-3 text-[11.5px] outline-none focus:ring-2 focus:ring-emerald/40"
               aria-label="Search logs"
             />
           </div>
-          <div className="flex h-11 items-center gap-1 rounded-input border border-border bg-card p-1">
+          <div className="flex h-9 items-center gap-0.5 rounded-input border border-border bg-card p-0.5">
             {[["today", "Today"], ["week", "Week"], ["all", "All"]].map(([v, l]) => (
-              <Link key={v} href={href({ time: v, page: undefined })} className={cn("rounded-md px-3 py-1.5 text-[11px] font-medium", time === v ? "bg-[#1C2A23] text-ink" : "text-muted hover:text-ink")}>
+              <Link key={v} href={href({ time: v, page: undefined })} className={cn("rounded px-2.5 py-1 text-[10.5px] font-medium", time === v ? "bg-[#1C2A23] text-ink" : "text-muted hover:text-ink")}>
                 {l}
               </Link>
             ))}
@@ -289,12 +296,13 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
       </div>
 
       <div className="mt-3 overflow-hidden rounded-card border border-border bg-card">
-        <div className="flex items-center justify-between border-b border-border px-4 py-2 text-[10.5px] text-muted">
-          <span className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-emerald" /> {(masked ? displayRows.length : total).toLocaleString("en-US")} results
+        <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2 text-[10px] text-muted">
+          <span className="flex min-w-0 items-center gap-2 truncate">
+            <span className="size-1.5 shrink-0 rounded-full bg-emerald" />
+            <span className="truncate">{(masked ? displayRows.length : total).toLocaleString("en-US")} results</span>
             {masked ? <Badge variant="emerald">newest 5</Badge> : null}
           </span>
-          <span className="text-faint">
+          <span className="shrink-0 text-faint">
             {masked
               ? "newest 5 of " + total.toLocaleString("en-US")
               : "Page " + page + " of " + totalPages}
@@ -305,7 +313,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
           <EmptyState
             icon={FileSearch}
             title="No logs to show."
-            description="Create a build, run it on a test PC, then refresh â€” or adjust your filters."
+            description="Create a build, run it on a test PC, then refresh — or adjust your filters."
             action="Build"
             href="/build"
           />

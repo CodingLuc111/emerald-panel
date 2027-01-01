@@ -168,7 +168,7 @@ export default async function AdminPage({
                 {users.map((u) => {
                   const lastLogin = u.loginEvents[0];
                   const lastSession = u.sessions[0];
-                  const ip = lastLogin?.ip ?? lastSession?.ip ?? "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â";
+                  const ip = lastLogin?.ip ?? lastSession?.ip ?? "—";
                   return (
                     <tr key={u.id}>
                       <td>
@@ -198,7 +198,7 @@ export default async function AdminPage({
                       <td>
                         <div className="flex items-center gap-1">
                           <span className="font-mono text-[10px] text-muted">{ip}</span>
-                          {ip !== "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â" ? <CopyText value={ip} label="Copy IP" /> : null}
+                          {ip !== "—" ? <CopyText value={ip} label="Copy IP" /> : null}
                         </div>
                         <div className="text-[8.5px] text-faint">
                           {lastLogin?.geo ?? lastSession?.geo ?? "no geo"}
@@ -261,7 +261,7 @@ export default async function AdminPage({
                               </form>
                               <form action={purgeUserDataAction}>
                                 <input type="hidden" name="id" value={u.id} />
-                                <Button size="sm" variant="secondary" type="submit" title="Alle Daten dieses Users lÃƒÆ’Ã‚Â¶schen" className="h-6 px-1.5 text-[9px]">
+                                <Button size="sm" variant="secondary" type="submit" title="Alle Daten dieses Users löschen" className="h-6 px-1.5 text-[9px]">
                                   purge
                                 </Button>
                               </form>
@@ -317,8 +317,8 @@ export default async function AdminPage({
                           <CopyText value={l.ip} label="Copy IP" />
                         </div>
                       </td>
-                      <td className="text-[10px] text-muted">{l.geo ?? "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â"}</td>
-                      <td><span className="block max-w-[320px] truncate text-[9.5px] text-faint">{l.userAgent ?? "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â"}</span></td>
+                      <td className="text-[10px] text-muted">{l.geo ?? "—"}</td>
+                      <td><span className="block max-w-[320px] truncate text-[9.5px] text-faint">{l.userAgent ?? "—"}</span></td>
                       <td className="whitespace-nowrap text-[9.5px] text-faint">{formatDate(l.createdAt)}</td>
                     </tr>
                   ))}
@@ -352,7 +352,7 @@ export default async function AdminPage({
                       <div className="text-[9px] text-faint">{s.owner.email}</div>
                     </td>
                     <td><span className="font-mono text-[10px]">{s.ip}</span></td>
-                    <td className="text-[10px] text-muted">{s.geo ?? "ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â"}</td>
+                    <td className="text-[10px] text-muted">{s.geo ?? "—"}</td>
                     <td><span className="block max-w-[200px] truncate text-[10px] text-muted">{s.os}</span></td>
                     <td><Badge variant={s.online ? "emerald" : "outline"}>{s.online ? "online" : "offline"}</Badge></td>
                     <td className="whitespace-nowrap text-[9.5px] text-faint">{timeAgo(s.lastSeen)}</td>
