@@ -1,0 +1,18 @@
+name: keepalive
+
+# Render free instances sleep after 15 idle minutes; a hit every 10 minutes keeps the panel up and
+# Neon warm. Two pings: the cheap proxy probe and the DB-backed health route.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Warm up
+        run: |
+          curl -fsS -m 45 -o /dev/null https://mrcodingguy.de/healthz || true
+          curl -fsS -m 60 -o /dev/null https://mrcodingguy.de/api/health || true
