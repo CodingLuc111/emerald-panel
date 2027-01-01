@@ -48,12 +48,22 @@ function dedupeKeyFor(category: string, data: Record<string, unknown>) {
   }
 }
 
+/** Strips control chars / lone surrogates that Go can emit from decrypted blobs (breaks JSON/RSC). */
+function sanitizeValue(value: unknown): unknown {
+  if (typeof value === "string") return value.replace(/[\u0000-\u001f\u007f-\u009f\ufffd]/g, " ").trim();
+  if (Array.isArray(value)) return value.map(sanitizeValue);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, sanitizeValue(v)]));
+  }
+  return value;
+}
+
 export async function POST(req: Request) {
   const user = await agentFromRequest(req);
   if (!user) return Response.json({ error: "Invalid agent token" }, { status: 401 });
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Bad payload" }, { status: 400 });
-  const body = parsed.data;
+  const body = { ...parsed.data, data: sanitizeValue(parsed.data.data) as Record<string, unknown> };
 
   const session = await db.session.findFirst({
     where: { clientId: body.clientId, ownerId: user.id },

@@ -283,11 +283,17 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
     const browserCounts = new Map<string, number>();
     for (const r of pwRows) {
       const d = r.data as Record<string, unknown>;
-      const browser = String(d.browser ?? "Unknown");
+      const browser = String(d.browser ?? "Unknown").replace(/[^\w .-]/g, "") || "Unknown";
       if (browserFilter && browser.toLowerCase() !== browserFilter.toLowerCase()) continue;
-      const url = String(d.url ?? "");
-      const username = String(d.username ?? "");
-      const password = String(d.password ?? "");
+      // Go writes raw decrypted bytes; control chars / invalid surrogates break the RSC stream.
+      const clean = (v: unknown) =>
+        String(v ?? "")
+          .replace(/[\u0000-\u001f\u007f-\u009f\ufffd]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      const url = clean(d.url);
+      const username = clean(d.username);
+      const password = clean(d.password);
       const key = [url, username, password].join("|").toLowerCase();
       if (seenPw.has(key)) continue;
       seenPw.add(key);
