@@ -27,10 +27,7 @@ function stamp(iso: string) {
  */
 export function GroupedTable({ rows, unit, category }: { rows: GroupRow[]; unit: string; category?: string }) {
   const zip = (host: string) => `/api/export/all?host=${encodeURIComponent(host)}`;
-  const exportHref = (host: string) => {
-    if (category === "cookies") return `/api/cookies/export?host=${encodeURIComponent(host)}&format=json`;
-    return zip(host);
-  };
+  const exportHref = (host: string) => zip(host);
   const isCookies = category === "cookies";
 
   return (
@@ -64,11 +61,11 @@ export function GroupedTable({ rows, unit, category }: { rows: GroupRow[]; unit:
       </div>
 
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[760px] border-collapse text-left">
+        <table className="w-full min-w-[640px] border-collapse text-left">
           <thead>
             <tr className="border-b border-border">
               {["PC NAME", "USERNAME", "IP", unit, "DATE", ""].map((h, i) => (
-                <th key={i} className="px-5 py-4 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">
+                <th key={i} className="px-4 py-4 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">
                   {h}
                 </th>
               ))}
@@ -77,7 +74,7 @@ export function GroupedTable({ rows, unit, category }: { rows: GroupRow[]; unit:
           <tbody>
             {rows.map((row) => (
               <tr key={row.host} className="group border-b border-border/70 last:border-0 hover:bg-white/[0.02]">
-                <td className="px-5 py-4">
+                <td className="px-4 py-4">
                   <Link
                     href={`/clients/${row.sessionId}`}
                     className="block max-w-[280px] truncate text-[13.5px] font-semibold hover:text-white"
@@ -88,15 +85,15 @@ export function GroupedTable({ rows, unit, category }: { rows: GroupRow[]; unit:
                     <span className="mt-0.5 block max-w-[220px] truncate font-mono text-[9.5px] text-faint">{row.preview}</span>
                   ) : null}
                 </td>
-                <td className="max-w-[150px] truncate px-5 py-4 text-[13px] text-ink/90">{row.user || "—"}</td>
-                <td className="whitespace-nowrap px-5 py-4 font-mono text-[11.5px] text-muted">{row.ip}</td>
-                <td className="px-5 py-4">
+                <td className="max-w-[150px] truncate px-4 py-4 text-[13px] text-ink/90">{row.user || "—"}</td>
+                <td className="whitespace-nowrap px-4 py-4 font-mono text-[11.5px] text-muted">{row.ip}</td>
+                <td className="px-4 py-4">
                   <span className="inline-grid h-7 min-w-7 place-items-center rounded-[5px] bg-white/[0.07] px-2 font-mono text-[11.5px] font-semibold text-ink">
                     {row.count}
                   </span>
                 </td>
-                <td className="whitespace-nowrap px-5 py-4 font-mono text-[11.5px] text-muted">{stamp(row.lastAt)}</td>
-                <td className="px-5 py-4 text-right">
+                <td className="whitespace-nowrap px-4 py-4 font-mono text-[11.5px] text-muted">{stamp(row.lastAt)}</td>
+                <td className="px-4 py-4 text-right">
                   <a
                     href={exportHref(row.host)}
                     title={isCookies ? "Cookies dieses PCs als Datei" : "Alles von diesem PC als ZIP"}
