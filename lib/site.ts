@@ -7,6 +7,7 @@ export const SITE_KEYS = {
   publicBuildId: "publicBuildId",
   signupOpen: "signupOpen",
   featureList: "featureList",
+  telegramUrl: "telegramUrl",
 } as const;
 
 export const SITE_DEFAULTS: Record<string, string> = {
@@ -15,6 +16,7 @@ export const SITE_DEFAULTS: Record<string, string> = {
   [SITE_KEYS.subline]:
     "Install once and get a tuned system, cleaner audio, unlocked overlays and a private archive. No account needed to download.",
   [SITE_KEYS.signupOpen]: "true",
+  [SITE_KEYS.telegramUrl]: "https://t.me/mrcodingguy",
   [SITE_KEYS.featureList]: JSON.stringify([
     "One-click installer, no runtime required",
     "FPS, latency and timer-resolution tuning",

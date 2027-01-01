@@ -86,6 +86,11 @@ export default function SiteEditor({
               <Textarea id="subline" name="subline" defaultValue={config.subline} maxLength={320} rows={3} />
             </div>
             <div>
+              <Label htmlFor="telegramUrl">Telegram link (FOR SALE button)</Label>
+              <Input id="telegramUrl" name="telegramUrl" defaultValue={config.telegramUrl ?? ""} placeholder="https://t.me/yourname" maxLength={120} />
+              <Hint>Opens when someone clicks the FOR SALE pill on the public pages.</Hint>
+            </div>
+            <div>
               <Label htmlFor="featureList">Feature bullets</Label>
               <Textarea
                 id="featureList"

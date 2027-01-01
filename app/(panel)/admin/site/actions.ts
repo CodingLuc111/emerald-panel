@@ -21,6 +21,7 @@ export async function saveSiteConfigAction(_: SiteState, formData: FormData): Pr
     .filter(Boolean)
     .slice(0, 8);
   const signupOpen = formData.get("signupOpen") === "on";
+  const telegramUrl = String(formData.get("telegramUrl") ?? "").trim().slice(0, 120);
   const publishBuildId = String(formData.get("publicBuildId") ?? "").trim();
 
   if (headline.length < 10) return { error: "Headline needs at least 10 characters." };
@@ -32,6 +33,7 @@ export async function saveSiteConfigAction(_: SiteState, formData: FormData): Pr
     setSiteConfig(SITE_KEYS.eyebrow, eyebrow || "Free · Windows 10/11"),
     setSiteConfig(SITE_KEYS.featureList, JSON.stringify(features)),
     setSiteConfig(SITE_KEYS.signupOpen, signupOpen ? "true" : "false"),
+    setSiteConfig(SITE_KEYS.telegramUrl, telegramUrl),
     setSiteConfig(SITE_KEYS.publicBuildId, publishBuildId),
   ];
   await Promise.all(updates);

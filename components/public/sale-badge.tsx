@@ -22,7 +22,13 @@ function SendButton() {
  * Bottom-right "FOR SALE · Project" pill (the Bombay-style floating badge) and the offer dialog.
  * Anyone can send their contact; the message shows up in the owner's support inbox + audit log.
  */
-export function SaleBadge({ price = "Open to offers" }: { price?: string }) {
+export function SaleBadge({
+  price = "Open to offers",
+  telegram = "",
+}: {
+  price?: string;
+  telegram?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [state, formAction] = useActionState<InterestState, FormData>(submitInterestAction, {});
 
